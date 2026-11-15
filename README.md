@@ -127,7 +127,7 @@ Canonical reverse functions always derive IAST from visible Brahmic text. Smart 
 - [Dart](./dart/README.md)
 - [JavaScript](./javascript/README.md)
 - [Python](./python/README.md)
-- [PHP](./php/README.md)
+- [PHP implementation and usage](https://github.com/jayeshmepani/indic-script-converter-php#readme) — maintained as the `php/` Git submodule.
 
 ## License
 
