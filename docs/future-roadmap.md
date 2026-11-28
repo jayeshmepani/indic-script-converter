@@ -64,15 +64,17 @@ Whenever pronunciation—rather than orthographic spelling—is analyzed, sound 
 - **Phonemic vs. Phonetic Notation:** Distinguish underlying contrastive **phonemes** enclosed in slashes (`/ /`) from surface **phonetic realizations** enclosed in square brackets (`[ ]`), recording dialect, reference dictionary, and competing attested variants.
 - **Core Structural Symbols:** Mark primary stress (`ˈ`), secondary stress (`ˌ`), segmental length (`ː`), and explicit syllable boundaries (`.`).
 - **Suprasegmental Features:** Pitch, intonation, juncture, vowel length, and prominence operate above individual segments and must be represented separately from segmental grapheme inventories.
-- **Acoustic Phonetics from Aligned Audio:** Measure speaking rate ($\text{syllables/s}$ with and without pauses; $\text{words/min}$), pause duration distribution, fundamental frequency $F_0$ median and range in semitones:
-
-    $$
-    12\log_2(f/f_{\mathrm{ref}})
-    $$
-
-    intensity ($\mathrm{dB}$) under calibrated recording, and breath-group lengths, explicitly annotating performance errors and alignment uncertainty.
-
 - **Rhythm Timing:** Classifications such as stress-timed, syllable-timed, and mora-timed rhythm describe empirical linguistic _tendencies_, not categorical physical laws.
+
+#### Acoustic Phonetics from Aligned Audio
+
+Measure speaking rate ($\text{syllables/s}$ with and without pauses; $\text{words/min}$), pause duration distribution, fundamental frequency $F_0$ median and range in semitones:
+
+$$
+12\log_2(f/f_{\mathrm{ref}})
+$$
+
+intensity ($\mathrm{dB}$) under calibrated recording, and breath-group lengths, explicitly annotating performance errors and alignment uncertainty.
 
 ---
 
@@ -126,22 +128,28 @@ Moving from orthography to principled phonological segmentation requires explici
 - **Sonority Sequencing & Cluster Modeling:** Assign language-specific ordinal sonority ranks to phonemes, then count sonority rises and falls across syllable positions and identify cluster violations against a declared syllable-structure profile. Vowel quality and consonant-cluster complexity are strictly descriptive phonological properties, not intrinsic aesthetic scores.
 - **Phoneme Profile Statistics:** Compute sound-inventory statistics strictly over IPA or a declared phonemic inventory—never over raw letters:
     - Relative phoneme and natural-class frequencies: $\frac{\text{phoneme or class count}}{\text{total classified phonemes}}$.
-    - Vowel-to-consonant ratio: $V/C$ ($C>0$).
+    - Vowel-to-consonant ratio: $V/C$ ($C\gt 0$).
     - Plosive, fricative, and sibilant densities, alongside empirical entropy of phoneme frequencies.
 - **Dictionary + G2P Resolution & Homograph Disambiguation:** For phonological conversion, combine curated pronunciation lexicons with grapheme-to-phoneme (G2P) fallback for out-of-vocabulary (OOV) words, part-of-speech-sensitive homograph disambiguation, and historical phonological evidence. For Indic scripts, this requires orthography-to-phonology rules incorporating language-specific schwa handling, syllabification, and quantity rather than raw vowel-sign counting.
-- **Weighted Phonological Edit Distance & Traceback Algorithm:** Edit distance is the minimum number of insertions, deletions, and substitutions needed to transform one sequence into another. For weighted phonological sequence comparison, compute:
 
-    $$
-    \frac{\text{weighted phone edit distance}}{\text{maximum length}}
-    $$
+#### Weighted Phonological Edit Distance & Traceback Algorithm
 
-    with explicit substitution weights, threshold, and validation. Across candidate pronunciation paths and legal templates, compute minimum weighted edit cost while retaining traceback; label strict compliance only when $\text{cost} = 0$ under the licensed template. A heuristic tolerance (e.g., one substitution) is not evidence of a legal substitution.
+Edit distance is the minimum number of insertions, deletions, and substitutions needed to transform one sequence into another. For weighted phonological sequence comparison, compute:
 
-- **Three-Valued Decision Rule Across Candidate Pronunciations:** When evaluating a target phonological or structural pattern across all plausible pronunciations of a word or utterance:
-    - Zero distance ($\text{cost} = 0$) indicates an exact match to an authorized pattern.
-    - If **all** plausible pronunciations match, record a **pass**.
-    - If **none** match, record a **failure**.
-    - If plausible pronunciations **disagree**, retain **uncertainty** rather than collapsing to a single arbitrary guess or treating arbitrary substitutions as authorized licenses.
+$$
+\frac{\text{weighted phone edit distance}}{\text{maximum length}}
+$$
+
+with explicit substitution weights, threshold, and validation. Across candidate pronunciation paths and legal templates, compute minimum weighted edit cost while retaining traceback; label strict compliance only when $\text{cost} = 0$ under the licensed template. A heuristic tolerance (e.g., one substitution) is not evidence of a legal substitution.
+
+#### Three-Valued Decision Rule Across Candidate Pronunciations
+
+When evaluating a target phonological or structural pattern across all plausible pronunciations of a word or utterance:
+
+- Zero distance ($\text{cost} = 0$) indicates an exact match to an authorized pattern.
+- If **all** plausible pronunciations match, record a **pass**.
+- If **none** match, record a **failure**.
+- If plausible pronunciations **disagree**, retain **uncertainty** rather than collapsing to a single arbitrary guess or treating arbitrary substitutions as authorized licenses.
 
 ---
 
@@ -188,13 +196,15 @@ Real-world South Asian and multilingual text frequently mixes Devanagari, Gujara
 - **Independent Language & Script Assignment:** Assign **language** and **script** independently per span. Never infer language or pronunciation from script alone.
 - **Valid Mixed Registers:** Treat Hinglish, Roman Urdu, Gujarati-English, and transliterated Hindi as legitimate linguistic registers—never as orthographic errors merely for lacking diacritics or mixing scripts.
 - **Borrowings vs. Code-Switches:** Distinguish established lexical borrowings/loanwords from genuine code-switches under an explicit policy, identify matrix-language syntax where defensible, inspect grammatical agreement across switch boundaries, and mark ambiguous or uncertain tokens explicitly.
-- **Formal Code-Switch Rate:** Report language-span proportions and quantify language alternation over comparable adjacent pairs (retaining loanwords and ambiguous tokens as policy-defined classes):
-
-    $$
-    \text{switch rate} = \frac{\text{adjacent pairs with different languages}}{\text{comparable adjacent pairs}}
-    $$
-
 - **Separate Script-Transition Tracking:** Report script-change transitions (e.g., Devanagari → Latin → Devanagari) separately from language-switch rates, because a script transition can occur within a single language (e.g., Hindi in Devanagari followed by transliterated Hindi in Latin) and a language switch can occur within a single script.
+
+#### Formal Code-Switch Rate
+
+Report language-span proportions and quantify language alternation over comparable adjacent pairs (retaining loanwords and ambiguous tokens as policy-defined classes):
+
+$$
+\text{switch rate} = \frac{\text{adjacent pairs with different languages}}{\text{comparable adjacent pairs}}
+$$
 
 ---
 
@@ -405,15 +415,18 @@ Where:
 
 **Empirical Scope & Mathematical Guardrails:**
 
-- Calibrated on prose excerpts of $400$–$1000$ words (validation $\mathrm{RMSE}$ for $\mathrm{RH1}/\mathrm{RH2}$: $1.04/0.81$; for $\mathrm{RB1}/\mathrm{RB2}$: $0.85/1.13$); these are study-specific readability estimates rather than universal grade equivalents or validated short-text scores.
+- Calibrated on prose excerpts of $400\text{–}1000$ words (validation $\mathrm{RMSE}$ for $\mathrm{RH1}/\mathrm{RH2}$: $1.04/0.81$; for $\mathrm{RB1}/\mathrm{RB2}$: $0.85/1.13$); these are study-specific readability estimates rather than universal grade equivalents or validated short-text scores.
 - Avoid applying Hindi coefficients unchanged to Gujarati, Marathi, Sanskrit, or Urdu; calibrate independent language-specific norms. Script-independent phonological features can complement but not replace script-specific readability.
-- For descriptive syllable-weight distribution, the **Mātrā Complexity Index**:
 
-    $$
-    \mathrm{MCI}=100\times\frac{\text{heavy syllables}}{\text{all classified syllables}}
-    $$
+#### Mātrā Complexity Index (`MCI`)
 
-    measures weight distribution only (not difficulty, sonority, or quality without validation). The denominator counts only _classified_ syllables (excluding _uncertain_ units) and remains undefined when zero syllables are classified rather than dividing by zero or fabricating defaults.
+For descriptive syllable-weight distribution, the **Mātrā Complexity Index**:
+
+$$
+\mathrm{MCI}=100\times\frac{\text{heavy syllables}}{\text{all classified syllables}}
+$$
+
+measures weight distribution only (not difficulty, sonority, or quality without validation). The denominator counts only _classified_ syllables (excluding _uncertain_ units) and remains undefined when zero syllables are classified rather than dividing by zero or fabricating defaults.
 
 ---
 
@@ -421,63 +434,63 @@ Where:
 
 Standard English/Latin-script readability formulas illustrate why direct cross-script reuse fails on Brahmic abugidas, where character count, visual unit count, and spoken syllable count diverge sharply from alphabetic Latin assumptions:
 
-- **Flesch–Kincaid Grade Level (`FKGL`):**
+#### Flesch–Kincaid Grade Level (`FKGL`)
 
-    $$
-    \begin{aligned}
-    FKGL ={}& 0.39\left(\frac{\text{Total Words}}{\text{Total Sentences}}\right)\\
-    &+ 11.8\left(\frac{\text{Total Syllables}}{\text{Total Words}}\right)-15.59
-    \end{aligned}
-    $$
+$$
+\begin{aligned}
+FKGL ={}& 0.39\left(\frac{\text{Total Words}}{\text{Total Sentences}}\right)\\
+&+ 11.8\left(\frac{\text{Total Syllables}}{\text{Total Words}}\right)-15.59
+\end{aligned}
+$$
 
-    Estimates the U.S. school grade level needed to understand the text; lower values indicate easier reading.
+Estimates the U.S. school grade level needed to understand the text; lower values indicate easier reading.
 
-- **Flesch Reading Ease (`FRE`):**
+#### Flesch Reading Ease (`FRE`)
 
-    $$
-    \begin{aligned}
-    FRE ={}& 206.835-1.015\left(\frac{\text{Total Words}}{\text{Total Sentences}}\right)\\
-    &-84.6\left(\frac{\text{Total Syllables}}{\text{Total Words}}\right)
-    \end{aligned}
-    $$
+$$
+\begin{aligned}
+FRE ={}& 206.835-1.015\left(\frac{\text{Total Words}}{\text{Total Sentences}}\right)\\
+&-84.6\left(\frac{\text{Total Syllables}}{\text{Total Words}}\right)
+\end{aligned}
+$$
 
-    Score range: $0$–$100$ (scores can fall outside $0$–$100$); higher values indicate easier reading.
+Score range: $0\text{–}100$ (scores can fall outside $0\text{–}100$); higher values indicate easier reading.
 
-- **Gunning Fog Index (`GFI`):**
+#### Gunning Fog Index (`GFI`)
 
-    $$
-    \begin{aligned}
-    GFI = 0.4\Bigg[&\left(\frac{\text{Words}}{\text{Sentences}}\right)\\
-    &+100\left(\frac{\text{Complex Words}}{\text{Words}}\right)\Bigg]
-    \end{aligned}
-    $$
+$$
+\begin{aligned}
+GFI = 0.4\Bigg[&\left(\frac{\text{Words}}{\text{Sentences}}\right)\\
+&+100\left(\frac{\text{Complex Words}}{\text{Words}}\right)\Bigg]
+\end{aligned}
+$$
 
-    where "complex words" are words with $3$ or more syllables (excluding proper nouns, compounds, and common suffixes). Estimates years of formal education needed.
+where "complex words" are words with $3$ or more syllables (excluding proper nouns, compounds, and common suffixes). Estimates years of formal education needed.
 
-- **Coleman–Liau Index (`CLI`):**
+#### Coleman–Liau Index (`CLI`)
 
-    $$
-    CLI = 0.0588L - 0.296S - 15.8
-    $$
+$$
+CLI = 0.0588L - 0.296S - 15.8
+$$
 
-    where $L$ is the average number of letters per $100$ words and $S$ is the average number of sentences per $100$ words.
+where $L$ is the average number of letters per $100$ words and $S$ is the average number of sentences per $100$ words.
 
-- **Automated Readability Index (`ARI`):**
+#### Automated Readability Index (`ARI`)
 
-    $$
-    \begin{aligned}
-    ARI ={}&4.71\left(\frac{\text{Characters}}{\text{Words}}\right)\\
-    &+0.5\left(\frac{\text{Words}}{\text{Sentences}}\right)-21.43
-    \end{aligned}
-    $$
+$$
+\begin{aligned}
+ARI ={}&4.71\left(\frac{\text{Characters}}{\text{Words}}\right)\\
+&+0.5\left(\frac{\text{Words}}{\text{Sentences}}\right)-21.43
+\end{aligned}
+$$
 
-- **SMOG Index (Simple Measure of Gobbledygook):**
+#### SMOG Index (Simple Measure of Gobbledygook)
 
-    $$
-    SMOG = 1.0430\sqrt{P\times 30/S}+3.1291
-    $$
+$$
+SMOG = 1.0430\sqrt{P\times 30/S}+3.1291
+$$
 
-    where $P$ counts words of at least three syllables and $S$ counts sentences; $3+\sqrt{P}$ is a simplified $30$-sentence procedure (short-text estimates are unstable).
+where $P$ counts words of at least three syllables and $S$ counts sentences; $3+\sqrt{P}$ is a simplified $30$-sentence procedure (short-text estimates are unstable).
 
 Because `CLI` and `ARI` rely on alphabetic letter/character counts and `FKGL`/`FRE`/`GFI`/`SMOG` assume English syllable norms, applying them directly to Devanagari or Gujarati scalars conflates dependent vowel signs, _virāmas_, and conjuncts with independent alphabetic letters—motivating dedicated Indic models such as `RH1`/`RH2` and `RB1`/`RB2`.
 
@@ -491,14 +504,14 @@ Let $N$ be the token count, $V$ the type count, $f_i$ the frequency of type $i$,
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | **Ure's Lexical Density**        | Percentage form: $L_d = \frac{\text{Content Words}}{\text{Total Words}} \times 100$ (i.e., $L_d = (\text{Lexical Items} / \text{Total Words}) \times 100$). Proportion form for token set $T = \{t_1, t_2, \dots, t_n\}$ and content-word subset $T_{\text{lex}} \subseteq T$: $L_d = \frac{\lvert T_{\text{lex}}\rvert}{\lvert T\rvert}$ | Higher density reflects more content words under the chosen POS scheme; report coverage |
 | **Type–Token Ratio (`TTR`)**     | $\mathrm{TTR}=\frac{\text{unique word types}}{\text{total word tokens}}$; for token sequence $T$ of length $N$ and unique type set $V = \{\text{unique elements of } T\}$, $TTR = \frac{\lvert V\rvert}{N}$ (or $V/N$ when $V$ is the type count)                                                                                         | Sensitive to text length $N$                                                            |
-| **`MATTR` (moving-average TTR)** | For window $w$, $\mathrm{MATTR}=\frac{1}{N-w+1}\sum_{j=1}^{N-w+1}\frac{V_j}{w}$, where $V_j$ is the number of types in window $j$. If $N<w$, unavailable. Typical windows: $25$, $50$, or $100$ tokens; choose before comparison.                                                                                                         | Local diversity; identical $w$ required                                                 |
+| **`MATTR` (moving-average TTR)** | For window $w$, $\mathrm{MATTR}=\frac{1}{N-w+1}\sum_{j=1}^{N-w+1}\frac{V_j}{w}$, where $V_j$ is the number of types in window $j$. If $N\lt w$, unavailable. Typical windows: $25$, $50$, or $100$ tokens; choose before comparison.                                                                                                      | Local diversity; identical $w$ required                                                 |
 | **`MTLD`**                       | Accumulate tokens until $\mathrm{TTR}\leq 0.72$, count a factor and reset. Add partial factor $\frac{1-\mathrm{TTR}}{1-0.72}$ at the end; $\mathrm{MTLD}=N/F$, where $F$ is the factor count including the partial factor. Average forward and backward values. If $F=0$, unavailable.                                                    | Length of lexical diversity segments; unstable on short text (McCarthy & Jarvis 2010)   |
-| **`HD-D`**                       | For sample size $d$ (often $42$), $\mathrm{HD}\text{-}\mathrm{D}=\frac{1}{d}\sum_{i=1}^{V}\left[1-\frac{\binom{N-f_i}{d}}{\binom{N}{d}}\right]$. If $N<d$, unavailable.                                                                                                                                                                   | Expected sample TTR without replacement                                                 |
-| **`voc-D`**                      | Repeated subsample TTR at sizes (commonly $35$–$50$); fit $\mathrm{TTR}(n)=\frac{D}{n}\left(\sqrt{1+\frac{2n}{D}}-1\right)$ by least squares; record protocol and seed.                                                                                                                                                                   | Fitted diversity parameter; no estimator is perfectly length invariant                  |
-| **Maas $a^2$**                   | $a^2=\frac{\ln N-\ln V}{(\ln N)^2}$                                                                                                                                                                                                                                                                                                       | Smaller suggests greater diversity; requires $N>1$                                      |
+| **`HD-D`**                       | For sample size $d$ (often $42$), $\mathrm{HD}\text{-}\mathrm{D}=\frac{1}{d}\sum_{i=1}^{V}\left[1-\frac{\binom{N-f_i}{d}}{\binom{N}{d}}\right]$. If $N\lt d$, unavailable.                                                                                                                                                                | Expected sample TTR without replacement                                                 |
+| **`voc-D`**                      | Repeated subsample TTR at sizes (commonly $35\text{–}50$); fit $\mathrm{TTR}(n)=\frac{D}{n}\left(\sqrt{1+\frac{2n}{D}}-1\right)$ by least squares; record protocol and seed.                                                                                                                                                              | Fitted diversity parameter; no estimator is perfectly length invariant                  |
+| **Maas $a^2$**                   | $a^2=\frac{\ln N-\ln V}{(\ln N)^2}$                                                                                                                                                                                                                                                                                                       | Smaller suggests greater diversity; requires $N\gt 1$                                   |
 | **Yule $K$**                     | $K=10^4\frac{\sum_{i=1}^{V}f_i^2-N}{N^2}$                                                                                                                                                                                                                                                                                                 | Repetition concentration                                                                |
 | **Simpson Concentration**        | $D=\frac{\sum_{i=1}^{V}f_i(f_i-1)}{N(N-1)}$; diversity $=1-D$                                                                                                                                                                                                                                                                             | Probability two distinct tokens drawn without replacement have the same type            |
-| **Herdan $C$**                   | $C=\frac{\ln V}{\ln N}$                                                                                                                                                                                                                                                                                                                   | Logarithmic diversity; requires $N>1$                                                   |
+| **Herdan $C$**                   | $C=\frac{\ln V}{\ln N}$                                                                                                                                                                                                                                                                                                                   | Logarithmic diversity; requires $N\gt 1$                                                |
 | **Honoré $R$**                   | $R=\frac{100\ln N}{1-V_1/V}$                                                                                                                                                                                                                                                                                                              | Undefined when every type is hapax ($V_1 = V$)                                          |
 | **Hapax / Dislegomena Ratios**   | $V_1/V$ or $V_1/N$ (name denominator); dislegomena $V_2/V$                                                                                                                                                                                                                                                                                | Rare types, not novelty proof                                                           |
 | **Zipf / Heaps Scaling Laws**    | Rank-frequency $f(r)\approx Cr^{-s}$; vocabulary growth $V(N)\approx KN^\beta$. Fit log regressions across corpus sizes; check residuals.                                                                                                                                                                                                 | Descriptive scaling, not quality                                                        |
@@ -518,101 +531,118 @@ Let $N$ be the token count, $V$ the type count, $f_i$ the frequency of type $i$,
 
 Information-theoretic, distributional, and sequence-comparison formulas quantify transliteration information loss, orthographic/phonemic predictability, and conversion fidelity:
 
-- **Shannon Information Theory:** For token or phoneme probabilities $p_i$ (omitting zero-probability terms), empirical unigram entropy (in bits), conditional entropy, and mutual information are:
+#### Shannon Information Theory
 
-    $$
-    H(X)=-\sum_i p_i\log_2 p_i
-    $$
+For token or phoneme probabilities $p_i$ (omitting zero-probability terms), empirical unigram entropy (in bits), conditional entropy, and mutual information are:
 
-    $$
-    \begin{aligned}
-    H(Y\mid X)&=-\sum_{x,y}p(x,y)\log_2 p(y\mid x)\\
-    I(X;Y)&=H(Y)-H(Y\mid X)
-    \end{aligned}
-    $$
+$$
+H(X)=-\sum_i p_i\log_2 p_i
+$$
 
-    Here $H(X \mid Y)$ directly formalizes the residual ambiguity introduced when a lossy conversion maps source sequence $X$ to target sequence $Y$.
+$$
+\begin{aligned}
+H(Y\mid X)&=-\sum_{x,y}p(x,y)\log_2 p(y\mid x)\\
+I(X;Y)&=H(Y)-H(Y\mid X)
+\end{aligned}
+$$
 
-- **Pointwise Surprisal & Perplexity (`PPL`):** Under a declared sequence model, tokenizer, and context window:
+Here $H(X \mid Y)$ directly formalizes the residual ambiguity introduced when a lossy conversion maps source sequence $X$ to target sequence $Y$.
 
-    $$
-    \begin{aligned}
-    s_t&=-\log_2 P(x_t\mid x_{<t})\\
-    \mathrm{PPL}&=\exp\left[-\frac{1}{N}\sum_{t=1}^{N}\ln P(x_t\mid\text{context})\right]
-    \end{aligned}
-    $$
+#### Pointwise Surprisal & Perplexity (`PPL`)
 
-    Use the same model, tokenizer, and context and report the scoring unit; masked-model pseudo-perplexity differs from autoregressive `PPL`.
+Under a declared sequence model, tokenizer, and context window:
 
-- **Jensen–Shannon Divergence:** For probability distributions $P$ and $Q$ (e.g., phoneme, character, or syllable-weight distributions):
+$$
+\begin{aligned}
+s_t&=-\log_2 P(x_t\mid x_{\lt t})\\
+\mathrm{PPL}&=\exp\left[-\frac{1}{N}\sum_{t=1}^{N}\ln P(x_t\mid\text{context})\right]
+\end{aligned}
+$$
 
-    $$
-    \operatorname{JSD}(P,Q)=H\left(\frac{P+Q}{2}\right)-\frac{1}{2}H(P)-\frac{1}{2}H(Q)
-    $$
+Use the same model, tokenizer, and context and report the scoring unit; masked-model pseudo-perplexity differs from autoregressive `PPL`.
 
-- **Markov Transition Probability & First-Order Transition Entropy:** For symbolic state transitions over observed state set $C$:
+#### Jensen–Shannon Divergence
 
-    $$
-    P(j\mid i)=\frac{\operatorname{count}(i\to j)}{\operatorname{count}(i\to *)}, \qquad H_{\mathrm{tr}}=-\sum_{a\in C}\hat p(a)\sum_{b\in C}\hat p(b\mid a)\log_2\hat p(b\mid a)
-    $$
+For probability distributions $P$ and $Q$ (e.g., phoneme, character, or syllable-weight distributions):
 
-    where $\hat p(a)$ is the proportion of adjacent evaluated transitions beginning in class $a$; omit zero-probability terms, declare smoothing for likelihood estimation, and report _unavailable_ if no transition is evaluable. _Illustrative calculation:_ for canonicalized state sequence `ABAB`, both observed transition types are deterministic so $H_{\mathrm{tr}}=0$ bits; for `AABB`, the two transitions from class `A` split between `A` and `B` while the transition from `B` is deterministic, yielding $H_{\mathrm{tr}}=\frac{2}{3}$ bits.
+$$
+\operatorname{JSD}(P,Q)=H\left(\frac{P+Q}{2}\right)-\frac{1}{2}H(P)-\frac{1}{2}H(Q)
+$$
 
-- **Smoothed Distribution & Weighted Mean Vector:** For nonnegative class or cue weights $c_r$ across $K$ classes with declared smoothing $\alpha$ (applied only when genuine cue evidence exists), and for weighted feature vectors $\mathbf{v}_i$ over covered tokens in unit $u$:
+#### Markov Transition Probability & First-Order Transition Entropy
 
-    $$
-    p_r=\frac{c_r+\alpha}{\sum_{r=1}^{K}c_r+K\alpha}, \qquad \overline{\mathbf{v}}_u=\frac{\sum_{i\in u}w_i\mathbf{v}_i}{\sum_{i\in u}w_i}
-    $$
+For symbolic state transitions over observed state set $C$:
 
-- **Compression Proxy:** Compression ratio is only a proxy for description complexity (Kolmogorov complexity is uncomputable in general):
+$$
+P(j\mid i)=\frac{\operatorname{count}(i\to j)}{\operatorname{count}(i\to *)}, \qquad H_{\mathrm{tr}}=-\sum_{a\in C}\hat p(a)\sum_{b\in C}\hat p(b\mid a)\log_2\hat p(b\mid a)
+$$
 
-    $$
-    R_c=\frac{\text{compressed bytes}}{\text{raw bytes}}
-    $$
+where $\hat p(a)$ is the proportion of adjacent evaluated transitions beginning in class $a$; omit zero-probability terms, declare smoothing for likelihood estimation, and report _unavailable_ if no transition is evaluable. _Illustrative calculation:_ for canonicalized state sequence `ABAB`, both observed transition types are deterministic so $H_{\mathrm{tr}}=0$ bits; for `AABB`, the two transitions from class `A` split between `A` and `B` while the transition from `B` is deterministic, yielding $H_{\mathrm{tr}}=\frac{2}{3}$ bits.
 
-    Long-range self-similarity estimators (such as detrended fluctuation analysis) require sufficiently long sequences and surrogate tests.
+#### Smoothed Distribution & Weighted Mean Vector
 
-- **Unit-Length Dispersion Statistics:** For segment, word, _akṣara_, or syllable lengths $l_1, \dots, l_n$ with mean $\bar l$:
+For nonnegative class or cue weights $c_r$ across $K$ classes with declared smoothing $\alpha$ (applied only when genuine cue evidence exists), and for weighted feature vectors $\mathbf{v}_i$ over covered tokens in unit $u$:
 
-    $$
-    \text{population variance}=\frac{\sum_i(l_i-\bar l)^2}{n}, \qquad \mathrm{CV}=\mathrm{SD}/\bar l \quad (\bar l > 0)
-    $$
+$$
+p_r=\frac{c_r+\alpha}{\sum_{r=1}^{K}c_r+K\alpha}, \qquad \overline{\mathbf{v}}\sb{u}=\frac{\sum_{i\in u}w_i\mathbf{v}\sb{i}}{\sum_{i\in u}w_i}
+$$
 
-    Report mean, median, population variance, coefficient of variation $\mathrm{CV}$, and entropy over the length-count histogram. _Illustrative calculation:_ whitespace-tokenized segment lengths $(2,5,3,6)$ yield $N=16$, $V=14$, $\mathrm{TTR}=14/16=0.875$, $\bar l=4$, population variance $=2.5$, and $\mathrm{CV}\approx 0.3953$.
+#### Compression Proxy
 
-- **Character n-gram, Vector & Sequence Evaluation Metrics:**
-    - **Jaccard Similarity:** For sets of normalized units or n-grams $A$ and $B$:
+Compression ratio is only a proxy for description complexity (Kolmogorov complexity is uncomputable in general):
 
-          $$
-          J(A,B)=\frac{|A\cap B|}{|A\cup B|}
-          $$
+$$
+R_c=\frac{\text{compressed bytes}}{\text{raw bytes}}
+$$
 
-    - **Distinctness, Repeat Rate & N-gram Novelty:**
+Long-range self-similarity estimators (such as detrended fluctuation analysis) require sufficiently long sequences and surrogate tests.
 
-          $$
-          \mathrm{Distinct}_n=\frac{\text{unique }n\text{-grams}}{\text{total }n\text{-grams}}, \qquad n\text{-gram repeat rate}=1-\frac{\text{distinct }n\text{-grams}}{\text{total }n\text{-grams}}
-          $$
+#### Unit-Length Dispersion Statistics
 
-          $$
-          n\text{-gram novelty}=\frac{\text{generated }n\text{-grams absent from the declared reference}}{\text{total generated }n\text{-grams}}
-          $$
+For segment, word, _akṣara_, or syllable lengths $l_1, \dots, l_n$ with mean $\bar l$:
 
-    - **Translation & Transliteration Sequence Metrics:** **`chrF`** (character n-gram precision/recall with $F_\beta$—especially suitable for Indic transliteration and morphologically rich scripts), **`BLEU`** (clipped n-gram precision geometric mean multiplied by brevity penalty; sentence-level BLEU is unstable), **`ROUGE-N`** (overlap recall or $F_1$ variant), **`Self-BLEU`** (mean BLEU of each output against the others), **`BERTScore`** (contextual token similarity precision, recall, and $F_1$), **`MoverScore`** (embedding transport), **`BARTScore`** (conditional log-likelihood), and **`COMET`** (learned multilingual translation quality). Always specify reference, language, and settings.
-    - **Cosine Similarity, Comparator Distance & Adjacent Cohesion:** For nonzero feature or embedding vectors $\mathbf{a}$ and $\mathbf{b}$ (undefined for zero vectors):
+$$
+\text{population variance}=\frac{\sum_i(l_i-\bar l)^2}{n}, \qquad \mathrm{CV}=\mathrm{SD}/\bar l \quad (\bar l \gt 0)
+$$
 
-          $$
-          \operatorname{cos}(\mathbf{a},\mathbf{b})=\frac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{a}\rVert\,\lVert\mathbf{b}\rVert}
-          $$
+Report mean, median, population variance, coefficient of variation $\mathrm{CV}$, and entropy over the length-count histogram. _Illustrative calculation:_ whitespace-tokenized segment lengths $(2,5,3,6)$ yield $N=16$, $V=14$, $\mathrm{TTR}=14/16=0.875$, $\bar l=4$, population variance $=2.5$, and $\mathrm{CV}\approx 0.3953$.
 
-          For a declared, nonempty comparator corpus $C$, raw distance $N=1-\max_{c\in C}\operatorname{sim}(\mathbf{e}_p,\mathbf{e}_c)$, maximum similarity $S_{\max}$, bounded descriptive novelty $N_b$, and adjacent-segment cohesion $C_{\mathrm{adj}}$ across $m\geq 2$ consecutive segments are:
+#### Character n-gram, Vector & Sequence Evaluation Metrics
 
-          $$
-          \begin{aligned}
-          S_{\max}&=\max_{c\in C}\operatorname{cos}(\mathbf{e}_p,\mathbf{e}_c)\\
-          N_b&=1-\frac{1+S_{\max}}{2}\in[0,1]\\
-          C_{\mathrm{adj}}&=\frac{1}{m-1}\sum_{i=1}^{m-1}\operatorname{cos}(\mathbf{e}_i,\mathbf{e}_{i+1})
-          \end{aligned}
-          $$
+**Jaccard Similarity:** For sets of normalized units or n-grams $A$ and $B$:
+
+$$
+J(A,B)=\frac{|A\cap B|}{|A\cup B|}
+$$
+
+**Distinctness, Repeat Rate & N-gram Novelty:**
+
+$$
+\mathrm{Distinct}_n=\frac{\text{unique }n\text{-grams}}{\text{total }n\text{-grams}}, \qquad n\text{-gram repeat rate}=1-\frac{\text{distinct }n\text{-grams}}{\text{total }n\text{-grams}}
+$$
+
+$$
+n\text{-gram novelty}=\frac{\text{generated }n\text{-grams absent from the declared reference}}{\text{total generated }n\text{-grams}}
+$$
+
+**Translation & Transliteration Sequence Metrics:** **`chrF`** (character n-gram precision/recall with $F_\beta$—especially suitable for Indic transliteration and morphologically rich scripts), **`BLEU`** (clipped n-gram precision geometric mean multiplied by brevity penalty; sentence-level BLEU is unstable), **`ROUGE-N`** (overlap recall or $F_1$ variant), **`Self-BLEU`** (mean BLEU of each output against the others), **`BERTScore`** (contextual token similarity precision, recall, and $F_1$), **`MoverScore`** (embedding transport), **`BARTScore`** (conditional log-likelihood), and **`COMET`** (learned multilingual translation quality). Always specify reference, language, and settings.
+
+**Cosine Similarity, Comparator Distance & Adjacent Cohesion:** For nonzero feature or embedding vectors $\mathbf{a}$ and $\mathbf{b}$ (undefined for zero vectors):
+
+$$
+\operatorname{cos}(\mathbf{a},\mathbf{b})=\frac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{a}\rVert\,\lVert\mathbf{b}\rVert}
+$$
+
+For a declared, nonempty comparator corpus $C$, raw distance $N$, maximum similarity $S_{\max}$, bounded descriptive novelty $N_b$, and adjacent-segment cohesion $C_{\mathrm{adj}}$ across $m\geq 2$ consecutive segments are:
+
+$$
+\begin{aligned}
+N&=1-\max_{c\in C}\operatorname{sim}(\mathbf{e}\sb{p},\mathbf{e}\sb{c})\\
+S_{\max}&=\max_{c\in C}\operatorname{cos}(\mathbf{e}\sb{p},\mathbf{e}\sb{c})\\
+N_b&=1-\frac{1+S_{\max}}{2}\in[0,1]\\
+C_{\mathrm{adj}}&=\frac{1}{m-1}\sum_{i=1}^{m-1}\operatorname{cos}(\mathbf{e}\sb{i},\mathbf{e}\sb{i+1})
+\end{aligned}
+$$
 
 ---
 
@@ -620,56 +650,69 @@ Information-theoretic, distributional, and sequence-comparison formulas quantify
 
 When structural analysis extends to sentence-, corpus-, and constraint-level linguistics:
 
-- **Syntactic Complexity Measures:**
-    - Mean and maximum dependency/constituency parse-tree depth.
-    - **Mean Dependency Distance:** Excluding the root,
+#### Syntactic Complexity Measures
 
-          $$
-          \frac{\sum\lvert\text{head}-\text{dependent}\rvert}{\text{arcs}}
-          $$
+- Mean and maximum dependency/constituency parse-tree depth.
 
-    - **Clause Density & Subordination Ratio:**
+**Mean Dependency Distance:** Excluding the root,
 
-          $$
-          \text{clause density}=\frac{\text{clauses}}{\text{sentences}}, \qquad \text{subordination ratio}=\frac{\text{subordinate clauses}}{\text{all clauses}}
-          $$
+$$
+\frac{\sum\lvert\text{head}-\text{dependent}\rvert}{\text{arcs}}
+$$
 
-          alongside parataxis/hypotaxis counts, with parse errors and fragments flagged explicitly.
-- **Collocation (`PMI`):** Windowed co-occurrence $c(x,y)$ with declared smoothing (noting low counts inflate `PMI`):
+**Clause Density & Subordination Ratio:**
 
-    $$
-    \mathrm{PMI}(x,y)=\log_2\frac{p(x,y)}{p(x)p(y)}
-    $$
+$$
+\text{clause density}=\frac{\text{clauses}}{\text{sentences}}, \qquad \text{subordination ratio}=\frac{\text{subordinate clauses}}{\text{all clauses}}
+$$
 
-- **Corpus Keyness (Log-Likelihood $G^2$):** From $2\times 2$ observed counts $O$ and expected counts $E$ (zero terms contribute $0$):
+alongside parataxis/hypotaxis counts, with parse errors and fragments flagged explicitly.
 
-    $$
-    G^2=2\sum O\ln(O/E)
-    $$
+#### Collocation (`PMI`)
 
-    accompanied by the **log ratio** $\log_2(\text{relative frequencies})$ with smoothing and multiple-testing control.
+Windowed co-occurrence $c(x,y)$ with declared smoothing (noting low counts inflate `PMI`):
 
-- **Co-Occurrence Graphs & Standardized Feature Distance:** Build co-occurrence graphs over token/lemma nodes with count or `PMI` edge weights for a fixed window (evaluating degree, weighted degree, clustering, and community detection against matched null models). For standardized feature-vector comparison (Burrows' Delta) over $m$ common function-word features standardized on a reference corpus:
+$$
+\mathrm{PMI}(x,y)=\log_2\frac{p(x,y)}{p(x)p(y)}
+$$
 
-    $$
-    \Delta=\frac{1}{m}\sum_{j=1}^{m}|z_{\mathrm{test},j}-z_{\mathrm{author},j}|
-    $$
+#### Corpus Keyness (Log-Likelihood $G^2$)
 
-    evaluated under author/era/genre-controlled held-out splits with open-set rejection (unreliable on very short texts).
+From $2\times 2$ observed counts $O$ and expected counts $E$ (zero terms contribute $0$):
 
-- **Constraint Satisfaction & Word-Boundary Combinatorics:** For deterministic linguistic or orthographic rule sets (such as permitted word-boundary splits in Sanskrit/Indic _sandhi_ or structural arrangement rules):
+$$
+G^2=2\sum O\ln(O/E)
+$$
 
-    $$
-    \mathrm{CSS}=1-\frac{\text{violations}}{\text{total constraints}}=\frac{\text{passed constraints}}{\text{tested constraints}}
-    $$
+accompanied by the **log ratio** $\log_2(\text{relative frequencies})$ with smoothing and multiple-testing control.
 
-    $$
-    I_c=-\log_2\left(\frac{\text{valid arrangements}}{\text{total arrangements}}\right)=\log_2\left(\frac{\text{total arrangements}}{\text{valid arrangements}}\right), \qquad N_{\mathrm{valid}}=f(B)
-    $$
+#### Co-Occurrence Graphs & Standardized Feature Distance
 
-    where $1.0$ indicates all assessed constraints pass, $I_c$ requires $\text{valid arrangements} > 0$ (if none exist, report _infeasible_), and $B$ denotes permitted word-boundary positions. _Illustrative calculation:_ $16$ equiprobable arrangements with $2$ valid give $\log_2(16/2)=3$ bits; $7$ of $8$ verified constraints give $\mathrm{CSS}=0.875$.
+Build co-occurrence graphs over token/lemma nodes with count or `PMI` edge weights for a fixed window (evaluating degree, weighted degree, clustering, and community detection against matched null models). For standardized feature-vector comparison (Burrows' Delta) over $m$ common function-word features standardized on a reference corpus:
 
-- **Held-Out Ranking Metrics:** When evaluating ranked retrieval or candidate ordering, report $\mathrm{precision}@k$ and $\mathrm{NDCG}@k$ on held-out splits.
+$$
+\Delta=\frac{1}{m}\sum_{j=1}^{m}|z_{\mathrm{test},j}-z_{\mathrm{author},j}|
+$$
+
+evaluated under author/era/genre-controlled held-out splits with open-set rejection (unreliable on very short texts).
+
+#### Constraint Satisfaction & Word-Boundary Combinatorics
+
+For deterministic linguistic or orthographic rule sets (such as permitted word-boundary splits in Sanskrit/Indic _sandhi_ or structural arrangement rules):
+
+$$
+\mathrm{CSS}=1-\frac{\text{violations}}{\text{total constraints}}=\frac{\text{passed constraints}}{\text{tested constraints}}
+$$
+
+$$
+I_c=-\log_2\left(\frac{\text{valid arrangements}}{\text{total arrangements}}\right)=\log_2\left(\frac{\text{total arrangements}}{\text{valid arrangements}}\right), \qquad N_{\mathrm{valid}}=f(B)
+$$
+
+where $1.0$ indicates all assessed constraints pass, $I_c$ requires $\text{valid arrangements} \gt 0$ (if none exist, report _infeasible_), and $B$ denotes permitted word-boundary positions. _Illustrative calculation:_ $16$ equiprobable arrangements with $2$ valid give $\log_2(16/2)=3$ bits; $7$ of $8$ verified constraints give $\mathrm{CSS}=0.875$.
+
+#### Held-Out Ranking Metrics
+
+When evaluating ranked retrieval or candidate ordering, report $\mathrm{precision}\text{@}k$ and $\mathrm{NDCG}\text{@}k$ on held-out splits.
 
 ---
 
@@ -710,35 +753,39 @@ Empirical validation of schwa-deletion rules, syllabification, G2P models, or ro
 
 Human-annotated benchmarks (for schwa retention, syllabification, _akṣara_/conjunct boundaries, or romanization acceptability) must quantify rater agreement rigorously:
 
-- **Nominal Agreement (Two Raters) — Cohen's $\kappa$:**
+#### Nominal Agreement (Two Raters) — Cohen's $\kappa$
 
-    $$
-    \kappa=\frac{p_o-p_e}{1-p_e}
-    $$
+$$
+\kappa=\frac{p_o-p_e}{1-p_e}
+$$
 
-    with **weighted $\kappa$** for ordinal disagreements and **Fleiss $\kappa$** for multiple raters under appropriate sampling designs. _Illustrative calculation:_ for rater A $[0,1,1,0]$ and rater B $[0,1,0,0]$, observed agreement $p_o=3/4$, expected agreement $p_e=0.5$, and Cohen's $\kappa=0.5$ (toy arithmetic example only).
+Use **weighted $\kappa$** for ordinal disagreements and **Fleiss $\kappa$** for multiple raters under appropriate sampling designs. _Illustrative calculation:_ for rater A $[0,1,1,0]$ and rater B $[0,1,0,0]$, observed agreement $p_o=3/4$, expected agreement $p_e=0.5$, and Cohen's $\kappa=0.5$ (toy arithmetic example only).
 
-- **General Agreement with Missing Data & Distance Functions — Krippendorff's $\alpha$:**
+#### General Agreement with Missing Data & Distance Functions — Krippendorff's $\alpha$
 
-    $$
-    \alpha=1-\frac{D_o}{D_e}
-    $$
+$$
+\alpha=1-\frac{D_o}{D_e}
+$$
 
-    accommodates defined distance functions and missing values. If expected disagreement $D_e = 0$, report **undefined** rather than $1$ automatically. Always report raw agreement and confusion matrices alongside chance-corrected statistics.
+Krippendorff's $\alpha$ accommodates defined distance functions and missing values. If expected disagreement $D_e = 0$, report **undefined** rather than $1$ automatically. Always report raw agreement and confusion matrices alongside chance-corrected statistics.
 
-- **Rank & Continuous Associations:** Use **Spearman's $\rho$** (correlation of ranks) and tie-aware **Kendall's $\tau$** (concordance minus discordance) for rank association (recognizing they measure ranking association, not absolute agreement), and appropriate **Intraclass Correlation Coefficients (ICC)** plus **Bland–Altman analysis** (specifying design) for continuous ratings. Keep test–retest and inter-rater **reliability** conceptually distinct from construct, criterion, and content **validity**.
+#### Rank & Continuous Associations
+
+Use **Spearman's $\rho$** (correlation of ranks) and tie-aware **Kendall's $\tau$** (concordance minus discordance) for rank association (recognizing they measure ranking association, not absolute agreement), and appropriate **Intraclass Correlation Coefficients (ICC)** plus **Bland–Altman analysis** (specifying design) for continuous ratings. Keep test–retest and inter-rater **reliability** conceptually distinct from construct, criterion, and content **validity**.
 
 ---
 
 ### 5.4 Quantitative Validation, Statistical Inference & Round-Trip Diagnostics
 
-- **Task-Specific Accuracy Metrics:** Evaluate item-level accuracy (explicitly naming the evaluation grain):
+#### Task-Specific Accuracy Metrics
 
-    $$
-    \text{accuracy}=\frac{\text{correct items}}{\text{evaluable labeled items}}
-    $$
+Evaluate item-level accuracy (explicitly naming the evaluation grain):
 
-    alongside exact pattern match, per-position precision/recall, and **segmentation boundary $F_1$** (where $F_1$ is the harmonic mean of precision and recall); evaluate classifiers via **macro- and micro-$F_1$**, confusion matrices, and **Brier score / probability calibration** for probabilistic predictions. Compare baseline, model, and human annotators on the identical held-out split.
+$$
+\text{accuracy}=\frac{\text{correct items}}{\text{evaluable labeled items}}
+$$
+
+alongside exact pattern match, per-position precision/recall, and **segmentation boundary $F_1$** (where $F_1$ is the harmonic mean of precision and recall); evaluate classifiers via **macro and micro $F_1$**, confusion matrices, and **Brier score / probability calibration** for probabilistic predictions. Compare baseline, model, and human annotators on the identical held-out split.
 
 - **Cluster-Level Inference:** Compute $95\%$ confidence intervals via **cluster bootstrapping by document or author**—never by bootstrapping correlated tokens independently. For paired system comparisons, apply paired permutation tests or appropriate rank tests, report effect sizes, and control for multiple testing.
 - **Round-Trip / Back-Translation Diagnostic Principle:** Round-trip conversion or back-translation is a valuable **diagnostic of divergence and information loss**, not standalone proof of phonological or orthographic correctness (a system can round-trip internally via an erroneous intermediate representation while violating external linguistic standards).
