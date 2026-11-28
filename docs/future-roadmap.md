@@ -104,13 +104,13 @@ Where:
     - $C(s_i)=1$ only when syllable $s_i$ is closed by consonantal context (via explicit _virāma_, language-governed schwa deletion, a following consonant conjunct, or consonantal _anusvāra_/_visarga_) or another licensed weight adjustment; otherwise, $C(s_i)=0$.
 
 - **Binary Saturation at $2$:**
-  The $\min(2,\,v(s_i)+C(s_i))$ bound ensures that no syllable receives weight above $2$ under a binary light/heavy profile; a consonant cluster or coda does not add an extra unit to an already heavy syllable.
+  The $\min(2, v(s_i)+C(s_i))$ bound ensures that no syllable receives weight above $2$ under a binary light/heavy profile; a consonant cluster or coda does not add an extra unit to an already heavy syllable.
 
 - **Illustrative Quantitative Calculations:**
     - **Modern Hindi & Sanskrit Words:** `प्रेम` (_prem_, long/closed) $= G = 2$; `कमल` (_ka-mal_ in modern Hindi) $= L + G = 3$ (not automatically three written syllables); `आत्मा` (_āt-mā_) $= G + G = 4$ (not $5$); `अग्र` (_ag-ra_) $= G + L = 3$.
     - **Historical Awadhi Word-Level Calculation:** For `श्रीगुरु चरन सरोज रज, निज मनु मुकुरु सुधारि। बरनउँ रघुबर बिमल जसु, जो दायकु फल चारि॥`, one conventional word-level annotation yields: `श्रीगुरु` ($4$) $+$ `चरन` ($3$) $+$ `सरोज` ($4$) $+$ `रज` ($2$) $= 13$; `निज` ($2$) $+$ `मनु` ($2$) $+$ `मुकुरु` ($3$) $+$ `सुधारि` ($4$) $= 11$; `बरनउँ` ($4$) $+$ `रघुबर` ($4$) $+$ `बिमल` ($3$) $+$ `जसु` ($2$) $= 13$; `जो` ($2$) $+$ `दायकु` ($4$) $+$ `फल` ($2$) $+$ `चारि` ($3$) $= 11$ (total $= 48$; word-level annotation is not an independent phonological recording, and modern pronunciation alters the counts).
-    - **Gujarati Phrase Calculation:** For `મારું ઘર` (_mā-rũ ghar_), one simple quantity profile gives $G\,G\,G$ (long vowels and closed _ghar_), total $= 6$, noting that nasalization of a vowel alone is not an extra mātrā and alternative dialect realizations must be compared.
-    - **Perso-Arabic Phonological Unit Calculation:** In a selected reading, `نہ` `/na/` is short $L$, `دل` `/dil/` is heavy $G$, and `میں` `/mẽː/` is $G$, yielding $L\,G\,G$.
+    - **Gujarati Phrase Calculation:** For `મારું ઘર` (_mā-rũ ghar_), one simple quantity profile gives $G\ G\ G$ (long vowels and closed _ghar_), total $= 6$, noting that nasalization of a vowel alone is not an extra mātrā and alternative dialect realizations must be compared.
+    - **Perso-Arabic Phonological Unit Calculation:** In a selected reading, `نہ` `/na/` is short $L$, `دل` `/dil/` is heavy $G$, and `میں` `/mẽː/` is $G$, yielding $L\ G\ G$.
 
 - **Boundary & Realization Constraints:**
     1. **Nasalized Open Vowels (_Candrabindu_ vs. _Anusvāra_):** Nasalized open vowels do not automatically become heavy; _candrabindu / anunāsika_ (`ँ`/`ઁ`) must remain distinct from _anusvāra_ (`ं`/`ં`).
@@ -437,10 +437,7 @@ Standard English/Latin-script readability formulas illustrate why direct cross-s
 #### Flesch–Kincaid Grade Level (`FKGL`)
 
 $$
-\begin{aligned}
-FKGL ={}& 0.39\left(\frac{\text{Total Words}}{\text{Total Sentences}}\right)\\
-&+ 11.8\left(\frac{\text{Total Syllables}}{\text{Total Words}}\right)-15.59
-\end{aligned}
+FKGL = 0.39\left(\frac{\text{Total Words}}{\text{Total Sentences}}\right) + 11.8\left(\frac{\text{Total Syllables}}{\text{Total Words}}\right) - 15.59
 $$
 
 Estimates the U.S. school grade level needed to understand the text; lower values indicate easier reading.
@@ -448,10 +445,7 @@ Estimates the U.S. school grade level needed to understand the text; lower value
 #### Flesch Reading Ease (`FRE`)
 
 $$
-\begin{aligned}
-FRE ={}& 206.835-1.015\left(\frac{\text{Total Words}}{\text{Total Sentences}}\right)\\
-&-84.6\left(\frac{\text{Total Syllables}}{\text{Total Words}}\right)
-\end{aligned}
+FRE = 206.835 - 1.015\left(\frac{\text{Total Words}}{\text{Total Sentences}}\right) - 84.6\left(\frac{\text{Total Syllables}}{\text{Total Words}}\right)
 $$
 
 Score range: $0\text{–}100$ (scores can fall outside $0\text{–}100$); higher values indicate easier reading.
@@ -459,10 +453,7 @@ Score range: $0\text{–}100$ (scores can fall outside $0\text{–}100$); higher
 #### Gunning Fog Index (`GFI`)
 
 $$
-\begin{aligned}
-GFI = 0.4\Bigg[&\left(\frac{\text{Words}}{\text{Sentences}}\right)\\
-&+100\left(\frac{\text{Complex Words}}{\text{Words}}\right)\Bigg]
-\end{aligned}
+GFI = 0.4\left[\left(\frac{\text{Words}}{\text{Sentences}}\right) + 100\left(\frac{\text{Complex Words}}{\text{Words}}\right)\right]
 $$
 
 where "complex words" are words with $3$ or more syllables (excluding proper nouns, compounds, and common suffixes). Estimates years of formal education needed.
@@ -478,10 +469,7 @@ where $L$ is the average number of letters per $100$ words and $S$ is the averag
 #### Automated Readability Index (`ARI`)
 
 $$
-\begin{aligned}
-ARI ={}&4.71\left(\frac{\text{Characters}}{\text{Words}}\right)\\
-&+0.5\left(\frac{\text{Words}}{\text{Sentences}}\right)-21.43
-\end{aligned}
+ARI = 4.71\left(\frac{\text{Characters}}{\text{Words}}\right) + 0.5\left(\frac{\text{Words}}{\text{Sentences}}\right) - 21.43
 $$
 
 #### SMOG Index (Simple Measure of Gobbledygook)
@@ -566,7 +554,7 @@ Use the same model, tokenizer, and context and report the scoring unit; masked-m
 For probability distributions $P$ and $Q$ (e.g., phoneme, character, or syllable-weight distributions):
 
 $$
-\operatorname{JSD}(P,Q)=H\left(\frac{P+Q}{2}\right)-\frac{1}{2}H(P)-\frac{1}{2}H(Q)
+\mathrm{JSD}(P,Q)=H\left(\frac{P+Q}{2}\right)-\frac{1}{2}H(P)-\frac{1}{2}H(Q)
 $$
 
 #### Markov Transition Probability & First-Order Transition Entropy
@@ -574,7 +562,7 @@ $$
 For symbolic state transitions over observed state set $C$:
 
 $$
-P(j\mid i)=\frac{\operatorname{count}(i\to j)}{\operatorname{count}(i\to *)}, \qquad H_{\mathrm{tr}}=-\sum_{a\in C}\hat p(a)\sum_{b\in C}\hat p(b\mid a)\log_2\hat p(b\mid a)
+P(j\mid i)=\frac{\mathrm{count}(i\to j)}{\mathrm{count}(i\to *)}, \qquad H_{\mathrm{tr}}=-\sum_{a\in C}\hat p(a)\sum_{b\in C}\hat p(b\mid a)\log_2\hat p(b\mid a)
 $$
 
 where $\hat p(a)$ is the proportion of adjacent evaluated transitions beginning in class $a$; omit zero-probability terms, declare smoothing for likelihood estimation, and report _unavailable_ if no transition is evaluable. _Illustrative calculation:_ for canonicalized state sequence `ABAB`, both observed transition types are deterministic so $H_{\mathrm{tr}}=0$ bits; for `AABB`, the two transitions from class `A` split between `A` and `B` while the transition from `B` is deterministic, yielding $H_{\mathrm{tr}}=\frac{2}{3}$ bits.
@@ -584,7 +572,7 @@ where $\hat p(a)$ is the proportion of adjacent evaluated transitions beginning 
 For nonnegative class or cue weights $c_r$ across $K$ classes with declared smoothing $\alpha$ (applied only when genuine cue evidence exists), and for weighted feature vectors $\mathbf{v}_i$ over covered tokens in unit $u$:
 
 $$
-p_r=\frac{c_r+\alpha}{\sum_{r=1}^{K}c_r+K\alpha}, \qquad \overline{\mathbf{v}}\sb{u}=\frac{\sum_{i\in u}w_i\mathbf{v}\sb{i}}{\sum_{i\in u}w_i}
+p_r=\frac{c_r+\alpha}{\sum_{r=1}^{K}c_r+K\alpha}, \qquad \overline{\mathbf{v}}_{u}=\frac{\sum_{i\in u}w_i\mathbf{v}_{i}}{\sum_{i\in u}w_i}
 $$
 
 #### Compression Proxy
@@ -630,17 +618,17 @@ $$
 **Cosine Similarity, Comparator Distance & Adjacent Cohesion:** For nonzero feature or embedding vectors $\mathbf{a}$ and $\mathbf{b}$ (undefined for zero vectors):
 
 $$
-\operatorname{cos}(\mathbf{a},\mathbf{b})=\frac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{a}\rVert\,\lVert\mathbf{b}\rVert}
+\cos(\mathbf{a},\mathbf{b})=\frac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{a}\rVert\,\lVert\mathbf{b}\rVert}
 $$
 
 For a declared, nonempty comparator corpus $C$, raw distance $N$, maximum similarity $S_{\max}$, bounded descriptive novelty $N_b$, and adjacent-segment cohesion $C_{\mathrm{adj}}$ across $m\geq 2$ consecutive segments are:
 
 $$
 \begin{aligned}
-N&=1-\max_{c\in C}\operatorname{sim}(\mathbf{e}\sb{p},\mathbf{e}\sb{c})\\
-S_{\max}&=\max_{c\in C}\operatorname{cos}(\mathbf{e}\sb{p},\mathbf{e}\sb{c})\\
+N&=1-\max_{c\in C}\mathrm{sim}(\mathbf{e}_{p},\mathbf{e}_{c})\\
+S_{\max}&=\max_{c\in C}\cos(\mathbf{e}_{p},\mathbf{e}_{c})\\
 N_b&=1-\frac{1+S_{\max}}{2}\in[0,1]\\
-C_{\mathrm{adj}}&=\frac{1}{m-1}\sum_{i=1}^{m-1}\operatorname{cos}(\mathbf{e}\sb{i},\mathbf{e}\sb{i+1})
+C_{\mathrm{adj}}&=\frac{1}{m-1}\sum_{i=1}^{m-1}\cos(\mathbf{e}_{i},\mathbf{e}_{i+1})
 \end{aligned}
 $$
 
@@ -735,7 +723,7 @@ $$
 
 - Normalize features strictly against a fixed reference corpus matched by language, era, length, and tokenization (training min/max or percentiles clipped on held-out data, or $z$-scores with declared transformation); if reference variance is $0$, mark the feature _unavailable_, and never renormalize independently per item.
 - An optional target-range mapping $\max\left(0,1-\frac{|x-t|}{d}\right)$ may be used only when $t, d$ are calibrated on independent ratings.
-- Report raw features separately by default; withhold overall weighted aggregation whenever applicable observed weight falls below $70\%$ or a mandatory constraint cannot be evaluated.
+- Report raw features separately by default; withhold overall weighted aggregation whenever applicable observed weight falls below $70$% or a mandatory constraint cannot be evaluated.
 
 ---
 
@@ -787,7 +775,7 @@ $$
 
 alongside exact pattern match, per-position precision/recall, and **segmentation boundary $F_1$** (where $F_1$ is the harmonic mean of precision and recall); evaluate classifiers via **macro and micro $F_1$**, confusion matrices, and **Brier score / probability calibration** for probabilistic predictions. Compare baseline, model, and human annotators on the identical held-out split.
 
-- **Cluster-Level Inference:** Compute $95\%$ confidence intervals via **cluster bootstrapping by document or author**—never by bootstrapping correlated tokens independently. For paired system comparisons, apply paired permutation tests or appropriate rank tests, report effect sizes, and control for multiple testing.
+- **Cluster-Level Inference:** Compute $95$% confidence intervals via **cluster bootstrapping by document or author**—never by bootstrapping correlated tokens independently. For paired system comparisons, apply paired permutation tests or appropriate rank tests, report effect sizes, and control for multiple testing.
 - **Round-Trip / Back-Translation Diagnostic Principle:** Round-trip conversion or back-translation is a valuable **diagnostic of divergence and information loss**, not standalone proof of phonological or orthographic correctness (a system can round-trip internally via an erroneous intermediate representation while violating external linguistic standards).
 
 ---
