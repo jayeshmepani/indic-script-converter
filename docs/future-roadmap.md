@@ -38,12 +38,12 @@ Moving beyond pure text-to-text transliteration requires grounding future capabi
 
 In Indic writing systems, character counts, visual rendering order, grapheme clusters, orthographic blocks, spoken syllables, and phonological weights are distinct quantities with no general one-to-one identity between $N_{\mathrm{codepoint}}$, $N_{\mathrm{grapheme}}$, $N_{\text{akṣara}}$, and $N_{\mathrm{syllable}}$:
 
-| Unit                                       | Symbol                   | Linguistic & Unicode Definition                                                                                                  | Attested Examples                                                                                                                |
-| ------------------------------------------ | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| **Unicode Code Points (Scalars)**          | $N_{\mathrm{codepoint}}$ | Individual Unicode scalar values in logical encoded sequence                                                                     | `कि` / `કિ` $= 2$ (`क`/`ક` + dependent `ि`/`િ`); `अग्र` $= 4$ (`अ`, `ग`, `्`, `र`)                                                   |
-| **Extended Grapheme Clusters**             | $N_{\mathrm{grapheme}}$  | User-perceived grapheme cluster boundary per Unicode Standard Annex #29                                                          | `कि` / `કિ` $= 1$; `क्` / `ક્` $= 1$; `कमल` $= 3$; `अग्र` $= 2$ (`अ`, `ग्र`)                                                         |
-| **Written _Akṣaras_ (Orthographic Units)** | $N_{\text{akṣara}}$      | Orthographic block consisting of an independent vowel or a consonant/conjunct with its inherent or dependent vowel and modifiers | `कमल` $= 3$ (`क`, `म`, `ल`); `अग्र` $= 2$ (`अ`, `ग्र`)                                                                              |
-| **Spoken / Phonological Syllables**        | $N_{\mathrm{syllable}}$  | Phonological syllables determined by language, historical period, and schwa-realization rules                                    | Modern Hindi `कमल` $= 2$ (_ka-mal_); Sanskrit / Awadhi `कमल` $= 3$ (_ka-ma-la_); `अग्र` $= 2$ (_ag-ra_)                             |
+| Unit                                       | Symbol                   | Linguistic & Unicode Definition                                                                                                  | Attested Examples                                                                                                                    |
+| ------------------------------------------ | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **Unicode Code Points (Scalars)**          | $N_{\mathrm{codepoint}}$ | Individual Unicode scalar values in logical encoded sequence                                                                     | `कि` / `કિ` $= 2$ (`क`/`ક` + dependent `ि`/`િ`); `अग्र` $= 4$ (`अ`, `ग`, `्`, `र`)                                                     |
+| **Extended Grapheme Clusters**             | $N_{\mathrm{grapheme}}$  | User-perceived grapheme cluster boundary per Unicode Standard Annex #29                                                          | `कि` / `કિ` $= 1$; `क्` / `ક્` $= 1$; `कमल` $= 3$; `अग्र` $= 2$ (`अ`, `ग्र`)                                                             |
+| **Written _Akṣaras_ (Orthographic Units)** | $N_{\text{akṣara}}$      | Orthographic block consisting of an independent vowel or a consonant/conjunct with its inherent or dependent vowel and modifiers | `कमल` $= 3$ (`क`, `म`, `ल`); `अग्र` $= 2$ (`अ`, `ग्र`)                                                                                 |
+| **Spoken / Phonological Syllables**        | $N_{\mathrm{syllable}}$  | Phonological syllables determined by language, historical period, and schwa-realization rules                                    | Modern Hindi `कमल` $= 2$ (_ka-mal_); Sanskrit / Awadhi `कमल` $= 3$ (_ka-ma-la_); `अग्र` $= 2$ (_ag-ra_)                               |
 | **Quantitative Weight (_Mātrā_)**          | $M(w)$                   | Sum of syllable duration weights using light (_Laghu_, $1$, $\mid$ / $L$) and heavy (_Guru_, $2$, $S$ / $G$) units               | Modern Hindi `कमल` (_ka-mal_) $= L + G = 3$; `प्रेम` (_prem_) $= G = 2$; `आत्मा` (_āt-mā_) $= G + G = 4$; `अग्र` (_ag-ra_) $= G + L = 3$ |
 
 #### Why Visual Order and Lossy Romanization Cannot Drive Linguistic Analysis
@@ -71,6 +71,7 @@ Whenever pronunciation—rather than orthographic spelling—is analyzed, sound 
     $$
 
     intensity ($\mathrm{dB}$) under calibrated recording, and breath-group lengths, explicitly annotating performance errors and alignment uncertainty.
+
 - **Rhythm Timing:** Classifications such as stress-timed, syllable-timed, and mora-timed rhythm describe empirical linguistic _tendencies_, not categorical physical laws.
 
 ---
@@ -486,23 +487,23 @@ Because `CLI` and `ARI` rely on alphabetic letter/character counts and `FKGL`/`F
 
 Let $N$ be the token count, $V$ the type count, $f_i$ the frequency of type $i$, $V_1$ the number of types occurring once (hapax legomena), and $V_m$ the number of types with frequency $m$ (with $V_2$ denoting dislegomena). Declare tokenization, case, lemmas versus surface forms, language, and punctuation. Empty denominators return _unavailable_; for very short texts, report raw counts and uncertainty rather than applying arbitrary universal cutoffs.
 
-| Metric                              | Formal Definition / Algorithm                                                                                                                                                                                                                                                                   | Analytical Scope & Guardrail                                                             |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| **Ure's Lexical Density**           | Percentage form: $L_d = \frac{\text{Content Words}}{\text{Total Words}} \times 100$ (i.e., $L_d = (\text{Lexical Items} / \text{Total Words}) \times 100$). Proportion form for token set $T = \{t_1, t_2, \dots, t_n\}$ and content-word subset $T_{\text{lex}} \subseteq T$: $L_d = \frac{\lvert T_{\text{lex}}\rvert}{\lvert T\rvert}$ | Higher density reflects more content words under the chosen POS scheme; report coverage  |
-| **Type–Token Ratio (`TTR`)**        | $\mathrm{TTR}=\frac{\text{unique word types}}{\text{total word tokens}}$; for token sequence $T$ of length $N$ and unique type set $V = \{\text{unique elements of } T\}$, $TTR = \frac{\lvert V\rvert}{N}$ (or $V/N$ when $V$ is the type count)                                                 | Sensitive to text length $N$                                                             |
-| **`MATTR` (moving-average TTR)**    | For window $w$, $\mathrm{MATTR}=\frac{1}{N-w+1}\sum_{j=1}^{N-w+1}\frac{V_j}{w}$, where $V_j$ is the number of types in window $j$. If $N<w$, unavailable. Typical windows: $25$, $50$, or $100$ tokens; choose before comparison.                                                               | Local diversity; identical $w$ required                                                  |
-| **`MTLD`**                          | Accumulate tokens until $\mathrm{TTR}\leq 0.72$, count a factor and reset. Add partial factor $\frac{1-\mathrm{TTR}}{1-0.72}$ at the end; $\mathrm{MTLD}=N/F$, where $F$ is the factor count including the partial factor. Average forward and backward values. If $F=0$, unavailable.          | Length of lexical diversity segments; unstable on short text (McCarthy & Jarvis 2010)    |
-| **`HD-D`**                          | For sample size $d$ (often $42$), $\mathrm{HD}\text{-}\mathrm{D}=\frac{1}{d}\sum_{i=1}^{V}\left[1-\frac{\binom{N-f_i}{d}}{\binom{N}{d}}\right]$. If $N<d$, unavailable.                                                                                                                   | Expected sample TTR without replacement                                                  |
-| **`voc-D`**                         | Repeated subsample TTR at sizes (commonly $35$–$50$); fit $\mathrm{TTR}(n)=\frac{D}{n}\left(\sqrt{1+\frac{2n}{D}}-1\right)$ by least squares; record protocol and seed.                                                                                                                         | Fitted diversity parameter; no estimator is perfectly length invariant                   |
-| **Maas $a^2$**                      | $a^2=\frac{\ln N-\ln V}{(\ln N)^2}$                                                                                                                                                                                                                                                             | Smaller suggests greater diversity; requires $N>1$                                       |
-| **Yule $K$**                        | $K=10^4\frac{\sum_{i=1}^{V}f_i^2-N}{N^2}$                                                                                                                                                                                                                                                       | Repetition concentration                                                                 |
-| **Simpson Concentration**           | $D=\frac{\sum_{i=1}^{V}f_i(f_i-1)}{N(N-1)}$; diversity $=1-D$                                                                                                                                                                                                                                   | Probability two distinct tokens drawn without replacement have the same type             |
-| **Herdan $C$**                      | $C=\frac{\ln V}{\ln N}$                                                                                                                                                                                                                                                                         | Logarithmic diversity; requires $N>1$                                                    |
-| **Honoré $R$**                      | $R=\frac{100\ln N}{1-V_1/V}$                                                                                                                                                                                                                                                                    | Undefined when every type is hapax ($V_1 = V$)                                           |
-| **Hapax / Dislegomena Ratios**      | $V_1/V$ or $V_1/N$ (name denominator); dislegomena $V_2/V$                                                                                                                                                                                                                                      | Rare types, not novelty proof                                                            |
-| **Zipf / Heaps Scaling Laws**       | Rank-frequency $f(r)\approx Cr^{-s}$; vocabulary growth $V(N)\approx KN^\beta$. Fit log regressions across corpus sizes; check residuals.                                                                                                                                                       | Descriptive scaling, not quality                                                         |
-| **Lexical Sophistication**          | Mean log frequency or Zipf-scale frequency of covered tokens; share below reference percentile; mean age-of-acquisition rating                                                                                                                                                                  | Use matched language/era reference corpus; report OOV and lexicon coverage               |
-| **Diction / Stratum Profile**       | Latinate/Germanic or _tatsama_/_tadbhava_/_deshaj_ fractions among classified types/tokens; formal/colloquial, archaic/modern, abstract/concrete counts                                                                                                                                         | Human or lexicon annotation; keep ambiguous etymology/register in a separate class       |
+| Metric                           | Formal Definition / Algorithm                                                                                                                                                                                                                                                                                                             | Analytical Scope & Guardrail                                                            |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| **Ure's Lexical Density**        | Percentage form: $L_d = \frac{\text{Content Words}}{\text{Total Words}} \times 100$ (i.e., $L_d = (\text{Lexical Items} / \text{Total Words}) \times 100$). Proportion form for token set $T = \{t_1, t_2, \dots, t_n\}$ and content-word subset $T_{\text{lex}} \subseteq T$: $L_d = \frac{\lvert T_{\text{lex}}\rvert}{\lvert T\rvert}$ | Higher density reflects more content words under the chosen POS scheme; report coverage |
+| **Type–Token Ratio (`TTR`)**     | $\mathrm{TTR}=\frac{\text{unique word types}}{\text{total word tokens}}$; for token sequence $T$ of length $N$ and unique type set $V = \{\text{unique elements of } T\}$, $TTR = \frac{\lvert V\rvert}{N}$ (or $V/N$ when $V$ is the type count)                                                                                         | Sensitive to text length $N$                                                            |
+| **`MATTR` (moving-average TTR)** | For window $w$, $\mathrm{MATTR}=\frac{1}{N-w+1}\sum_{j=1}^{N-w+1}\frac{V_j}{w}$, where $V_j$ is the number of types in window $j$. If $N<w$, unavailable. Typical windows: $25$, $50$, or $100$ tokens; choose before comparison.                                                                                                         | Local diversity; identical $w$ required                                                 |
+| **`MTLD`**                       | Accumulate tokens until $\mathrm{TTR}\leq 0.72$, count a factor and reset. Add partial factor $\frac{1-\mathrm{TTR}}{1-0.72}$ at the end; $\mathrm{MTLD}=N/F$, where $F$ is the factor count including the partial factor. Average forward and backward values. If $F=0$, unavailable.                                                    | Length of lexical diversity segments; unstable on short text (McCarthy & Jarvis 2010)   |
+| **`HD-D`**                       | For sample size $d$ (often $42$), $\mathrm{HD}\text{-}\mathrm{D}=\frac{1}{d}\sum_{i=1}^{V}\left[1-\frac{\binom{N-f_i}{d}}{\binom{N}{d}}\right]$. If $N<d$, unavailable.                                                                                                                                                                   | Expected sample TTR without replacement                                                 |
+| **`voc-D`**                      | Repeated subsample TTR at sizes (commonly $35$–$50$); fit $\mathrm{TTR}(n)=\frac{D}{n}\left(\sqrt{1+\frac{2n}{D}}-1\right)$ by least squares; record protocol and seed.                                                                                                                                                                   | Fitted diversity parameter; no estimator is perfectly length invariant                  |
+| **Maas $a^2$**                   | $a^2=\frac{\ln N-\ln V}{(\ln N)^2}$                                                                                                                                                                                                                                                                                                       | Smaller suggests greater diversity; requires $N>1$                                      |
+| **Yule $K$**                     | $K=10^4\frac{\sum_{i=1}^{V}f_i^2-N}{N^2}$                                                                                                                                                                                                                                                                                                 | Repetition concentration                                                                |
+| **Simpson Concentration**        | $D=\frac{\sum_{i=1}^{V}f_i(f_i-1)}{N(N-1)}$; diversity $=1-D$                                                                                                                                                                                                                                                                             | Probability two distinct tokens drawn without replacement have the same type            |
+| **Herdan $C$**                   | $C=\frac{\ln V}{\ln N}$                                                                                                                                                                                                                                                                                                                   | Logarithmic diversity; requires $N>1$                                                   |
+| **Honoré $R$**                   | $R=\frac{100\ln N}{1-V_1/V}$                                                                                                                                                                                                                                                                                                              | Undefined when every type is hapax ($V_1 = V$)                                          |
+| **Hapax / Dislegomena Ratios**   | $V_1/V$ or $V_1/N$ (name denominator); dislegomena $V_2/V$                                                                                                                                                                                                                                                                                | Rare types, not novelty proof                                                           |
+| **Zipf / Heaps Scaling Laws**    | Rank-frequency $f(r)\approx Cr^{-s}$; vocabulary growth $V(N)\approx KN^\beta$. Fit log regressions across corpus sizes; check residuals.                                                                                                                                                                                                 | Descriptive scaling, not quality                                                        |
+| **Lexical Sophistication**       | Mean log frequency or Zipf-scale frequency of covered tokens; share below reference percentile; mean age-of-acquisition rating                                                                                                                                                                                                            | Use matched language/era reference corpus; report OOV and lexicon coverage              |
+| **Diction / Stratum Profile**    | Latinate/Germanic or _tatsama_/_tadbhava_/_deshaj_ fractions among classified types/tokens; formal/colloquial, archaic/modern, abstract/concrete counts                                                                                                                                                                                   | Human or lexicon annotation; keep ambiguous etymology/register in a separate class      |
 
 **Illustrative Lexical Calculations (`rain rain falls softly`):**
 
@@ -582,36 +583,36 @@ Information-theoretic, distributional, and sequence-comparison formulas quantify
 - **Character n-gram, Vector & Sequence Evaluation Metrics:**
     - **Jaccard Similarity:** For sets of normalized units or n-grams $A$ and $B$:
 
-        $$
-        J(A,B)=\frac{|A\cap B|}{|A\cup B|}
-        $$
+          $$
+          J(A,B)=\frac{|A\cap B|}{|A\cup B|}
+          $$
 
     - **Distinctness, Repeat Rate & N-gram Novelty:**
 
-        $$
-        \mathrm{Distinct}_n=\frac{\text{unique }n\text{-grams}}{\text{total }n\text{-grams}}, \qquad n\text{-gram repeat rate}=1-\frac{\text{distinct }n\text{-grams}}{\text{total }n\text{-grams}}
-        $$
+          $$
+          \mathrm{Distinct}_n=\frac{\text{unique }n\text{-grams}}{\text{total }n\text{-grams}}, \qquad n\text{-gram repeat rate}=1-\frac{\text{distinct }n\text{-grams}}{\text{total }n\text{-grams}}
+          $$
 
-        $$
-        n\text{-gram novelty}=\frac{\text{generated }n\text{-grams absent from the declared reference}}{\text{total generated }n\text{-grams}}
-        $$
+          $$
+          n\text{-gram novelty}=\frac{\text{generated }n\text{-grams absent from the declared reference}}{\text{total generated }n\text{-grams}}
+          $$
 
     - **Translation & Transliteration Sequence Metrics:** **`chrF`** (character n-gram precision/recall with $F_\beta$—especially suitable for Indic transliteration and morphologically rich scripts), **`BLEU`** (clipped n-gram precision geometric mean multiplied by brevity penalty; sentence-level BLEU is unstable), **`ROUGE-N`** (overlap recall or $F_1$ variant), **`Self-BLEU`** (mean BLEU of each output against the others), **`BERTScore`** (contextual token similarity precision, recall, and $F_1$), **`MoverScore`** (embedding transport), **`BARTScore`** (conditional log-likelihood), and **`COMET`** (learned multilingual translation quality). Always specify reference, language, and settings.
     - **Cosine Similarity, Comparator Distance & Adjacent Cohesion:** For nonzero feature or embedding vectors $\mathbf{a}$ and $\mathbf{b}$ (undefined for zero vectors):
 
-        $$
-        \operatorname{cos}(\mathbf{a},\mathbf{b})=\frac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{a}\rVert\,\lVert\mathbf{b}\rVert}
-        $$
+          $$
+          \operatorname{cos}(\mathbf{a},\mathbf{b})=\frac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{a}\rVert\,\lVert\mathbf{b}\rVert}
+          $$
 
-        For a declared, nonempty comparator corpus $C$, raw distance $N=1-\max_{c\in C}\operatorname{sim}(\mathbf{e}_p,\mathbf{e}_c)$, maximum similarity $S_{\max}$, bounded descriptive novelty $N_b$, and adjacent-segment cohesion $C_{\mathrm{adj}}$ across $m\geq 2$ consecutive segments are:
+          For a declared, nonempty comparator corpus $C$, raw distance $N=1-\max_{c\in C}\operatorname{sim}(\mathbf{e}_p,\mathbf{e}_c)$, maximum similarity $S_{\max}$, bounded descriptive novelty $N_b$, and adjacent-segment cohesion $C_{\mathrm{adj}}$ across $m\geq 2$ consecutive segments are:
 
-        $$
-        \begin{aligned}
-        S_{\max}&=\max_{c\in C}\operatorname{cos}(\mathbf{e}_p,\mathbf{e}_c)\\
-        N_b&=1-\frac{1+S_{\max}}{2}\in[0,1]\\
-        C_{\mathrm{adj}}&=\frac{1}{m-1}\sum_{i=1}^{m-1}\operatorname{cos}(\mathbf{e}_i,\mathbf{e}_{i+1})
-        \end{aligned}
-        $$
+          $$
+          \begin{aligned}
+          S_{\max}&=\max_{c\in C}\operatorname{cos}(\mathbf{e}_p,\mathbf{e}_c)\\
+          N_b&=1-\frac{1+S_{\max}}{2}\in[0,1]\\
+          C_{\mathrm{adj}}&=\frac{1}{m-1}\sum_{i=1}^{m-1}\operatorname{cos}(\mathbf{e}_i,\mathbf{e}_{i+1})
+          \end{aligned}
+          $$
 
 ---
 
@@ -623,17 +624,17 @@ When structural analysis extends to sentence-, corpus-, and constraint-level lin
     - Mean and maximum dependency/constituency parse-tree depth.
     - **Mean Dependency Distance:** Excluding the root,
 
-        $$
-        \frac{\sum\lvert\text{head}-\text{dependent}\rvert}{\text{arcs}}
-        $$
+          $$
+          \frac{\sum\lvert\text{head}-\text{dependent}\rvert}{\text{arcs}}
+          $$
 
     - **Clause Density & Subordination Ratio:**
 
-        $$
-        \text{clause density}=\frac{\text{clauses}}{\text{sentences}}, \qquad \text{subordination ratio}=\frac{\text{subordinate clauses}}{\text{all clauses}}
-        $$
+          $$
+          \text{clause density}=\frac{\text{clauses}}{\text{sentences}}, \qquad \text{subordination ratio}=\frac{\text{subordinate clauses}}{\text{all clauses}}
+          $$
 
-        alongside parataxis/hypotaxis counts, with parse errors and fragments flagged explicitly.
+          alongside parataxis/hypotaxis counts, with parse errors and fragments flagged explicitly.
 - **Collocation (`PMI`):** Windowed co-occurrence $c(x,y)$ with declared smoothing (noting low counts inflate `PMI`):
 
     $$
@@ -647,6 +648,7 @@ When structural analysis extends to sentence-, corpus-, and constraint-level lin
     $$
 
     accompanied by the **log ratio** $\log_2(\text{relative frequencies})$ with smoothing and multiple-testing control.
+
 - **Co-Occurrence Graphs & Standardized Feature Distance:** Build co-occurrence graphs over token/lemma nodes with count or `PMI` edge weights for a fixed window (evaluating degree, weighted degree, clustering, and community detection against matched null models). For standardized feature-vector comparison (Burrows' Delta) over $m$ common function-word features standardized on a reference corpus:
 
     $$
@@ -654,6 +656,7 @@ When structural analysis extends to sentence-, corpus-, and constraint-level lin
     $$
 
     evaluated under author/era/genre-controlled held-out splits with open-set rejection (unreliable on very short texts).
+
 - **Constraint Satisfaction & Word-Boundary Combinatorics:** For deterministic linguistic or orthographic rule sets (such as permitted word-boundary splits in Sanskrit/Indic _sandhi_ or structural arrangement rules):
 
     $$
@@ -665,6 +668,7 @@ When structural analysis extends to sentence-, corpus-, and constraint-level lin
     $$
 
     where $1.0$ indicates all assessed constraints pass, $I_c$ requires $\text{valid arrangements} > 0$ (if none exist, report _infeasible_), and $B$ denotes permitted word-boundary positions. _Illustrative calculation:_ $16$ equiprobable arrangements with $2$ valid give $\log_2(16/2)=3$ bits; $7$ of $8$ verified constraints give $\mathrm{CSS}=0.875$.
+
 - **Held-Out Ranking Metrics:** When evaluating ranked retrieval or candidate ordering, report $\mathrm{precision}@k$ and $\mathrm{NDCG}@k$ on held-out splits.
 
 ---
@@ -735,6 +739,7 @@ Human-annotated benchmarks (for schwa retention, syllabification, _akṣara_/con
     $$
 
     alongside exact pattern match, per-position precision/recall, and **segmentation boundary $F_1$** (where $F_1$ is the harmonic mean of precision and recall); evaluate classifiers via **macro- and micro-$F_1$**, confusion matrices, and **Brier score / probability calibration** for probabilistic predictions. Compare baseline, model, and human annotators on the identical held-out split.
+
 - **Cluster-Level Inference:** Compute $95\%$ confidence intervals via **cluster bootstrapping by document or author**—never by bootstrapping correlated tokens independently. For paired system comparisons, apply paired permutation tests or appropriate rank tests, report effect sizes, and control for multiple testing.
 - **Round-Trip / Back-Translation Diagnostic Principle:** Round-trip conversion or back-translation is a valuable **diagnostic of divergence and information loss**, not standalone proof of phonological or orthographic correctness (a system can round-trip internally via an erroneous intermediate representation while violating external linguistic standards).
 
