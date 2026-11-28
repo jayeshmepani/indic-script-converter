@@ -299,7 +299,11 @@ class _IastPlainEnglish {
     if (options.assimilateAnusvara) {
       w = _resolveAnusvara(w);
     } else {
-      w = w.replaceAll(RegExp('[ṃṁ]'), 'm').replaceAll(RegExp('[ṂṀ]'), 'M');
+      w = w
+          .replaceAll(RegExp('m[\u0323\u0307]'), 'm')
+          .replaceAll(RegExp('M[\u0323\u0307]'), 'M')
+          .replaceAll(RegExp('[ṃṁ]'), 'm')
+          .replaceAll(RegExp('[ṂṀ]'), 'M');
     }
 
     // 4. c → ch / ch → chh (IAST "c" sounds like English "ch").
@@ -415,12 +419,19 @@ class _IastPlainEnglish {
     // Profiles are separated — strictIast stops here.
     if (profile == PlainEnglishRomanizationProfile.strictIast) return word;
 
-    // extendedIndic + hunterian: Hindi flap ड़/ढ़ before a vowel → r/rh.
+    // extendedIndic + hunterian: word-initial Hindi flap ड़/ढ़ before a vowel → r/rh.
+    // (Post-vocalic ṛ is already folded to 'r' in _foldLetters; restricting
+    // here to word-initial avoids misreading Sanskrit consonant+ṛ+h clusters
+    // such as gṛha → griha or bṛhat → brihat.)
     word = word
-        .replaceAllMapped(RegExp('ṛh(?=[aāiīuūeêĕoôŏy])'), (_) => 'rh')
-        .replaceAllMapped(RegExp('Ṛh(?=[aāiīuūeêĕoôŏy])'), (_) => 'Rh')
-        .replaceAllMapped(RegExp('ṛ(?=[aāiīuūeêĕoôŏy])'), (_) => 'r')
-        .replaceAllMapped(RegExp('Ṛ(?=[aāiīuūeêĕoôŏy])'), (_) => 'R');
+        .replaceAllMapped(
+            RegExp('^(?:ṛ|r\u0323(?!\u0304))h(?=[aāiīuūeêĕoôŏy])'), (_) => 'rh')
+        .replaceAllMapped(
+            RegExp('^(?:Ṛ|R\u0323(?!\u0304))h(?=[aāiīuūeêĕoôŏy])'), (_) => 'Rh')
+        .replaceAllMapped(
+            RegExp('^(?:ṛ|r\u0323(?!\u0304))(?=[aāiīuūeêĕoôŏy])'), (_) => 'r')
+        .replaceAllMapped(
+            RegExp('^(?:Ṛ|R\u0323(?!\u0304))(?=[aāiīuūeêĕoôŏy])'), (_) => 'R');
 
     // Hunterian-only: absorb visarga into following consonant (duḥkha → dukh…).
     if (profile == PlainEnglishRomanizationProfile.hunterian) {
@@ -729,6 +740,7 @@ class _IastPlainEnglish {
       rune == 0x0300 ||
       rune == 0x030D ||
       rune == 0x030E ||
+      rune == 0x030F ||
       rune == 0x0302 ||
       rune == 0x0329 ||
       rune == 0x0331 ||

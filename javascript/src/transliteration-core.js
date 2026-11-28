@@ -143,7 +143,7 @@ export class TransliterationResult {
 
     toJson() {
         return {
-            schema: 'exact round-trip-indic-transliteration/1',
+            schema: 'indic-script-converter/1',
             original: this.original,
             originalCodePoints: this.originalCodePoints,
             normalizedInput: this.normalizedInput,
@@ -171,7 +171,10 @@ export class TransliterationResult {
     }
 
     static fromJson(value) {
-        if (value?.schema !== 'exact round-trip-indic-transliteration/1') {
+        if (
+            value?.schema !== 'indic-script-converter/1' &&
+            value?.schema !== 'exact round-trip-indic-transliteration/1'
+        ) {
             throw new TypeError('Unsupported transliteration envelope.');
         }
 
@@ -324,7 +327,13 @@ export function isCommonIndicNumberForm(value) {
 
 export function isBrahmicFormatControl(value) {
     const cp = typeof value === 'number' ? value : String(value).codePointAt(0);
-    return cp === 0x200c || cp === 0x200d || cp === 0x034f;
+    return (
+        cp === 0x200c ||
+        cp === 0x200d ||
+        cp === 0x034f ||
+        (cp >= 0xfe00 && cp <= 0xfe0f) ||
+        (cp >= 0xe0100 && cp <= 0xe01ef)
+    );
 }
 
 export class EmbeddedExactSource {

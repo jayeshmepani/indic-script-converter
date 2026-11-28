@@ -153,8 +153,15 @@ class IastPlainEnglish {
         let w = normalizeUnicode(word, UnicodeNormalizationForm.NFD);
         w = IastPlainEnglish.applyProfile(w, options.profile);
         w = IastPlainEnglish.applyJna(w, options.jna);
-        if (options.assimilateAnusvara) w = IastPlainEnglish.resolveAnusvara(w);
-        else w = w.replace(/[ṃṁ]/gu, 'm').replace(/[ṂṀ]/gu, 'M');
+        if (options.assimilateAnusvara) {
+            w = IastPlainEnglish.resolveAnusvara(w);
+        } else {
+            w = w
+                .replace(/m[\u0323\u0307]/gu, 'm')
+                .replace(/M[\u0323\u0307]/gu, 'M')
+                .replace(/[ṃṁ]/gu, 'm')
+                .replace(/[ṂṀ]/gu, 'M');
+        }
         if (options.convertCToCh) w = IastPlainEnglish.expandC(w);
         if (options.enableInternalSchwaSyncope && w.length > 5) {
             w = IastPlainEnglish.applyInternalSchwaSyncope(w);
@@ -223,10 +230,10 @@ class IastPlainEnglish {
             .replaceAll('H\u032E', 'Kh');
         if (profile === PlainEnglishRomanizationProfile.STRICT_IAST) return result;
         result = result
-            .replace(/ṛh(?=[aāiīuūeêĕoôŏy])/gu, 'rh')
-            .replace(/Ṛh(?=[aāiīuūeêĕoôŏy])/gu, 'Rh')
-            .replace(/ṛ(?=[aāiīuūeêĕoôŏy])/gu, 'r')
-            .replace(/Ṛ(?=[aāiīuūeêĕoôŏy])/gu, 'R');
+            .replace(/^(?:ṛ|r\u0323(?!\u0304))h(?=[aāiīuūeêĕoôŏy])/gu, 'rh')
+            .replace(/^(?:Ṛ|R\u0323(?!\u0304))h(?=[aāiīuūeêĕoôŏy])/gu, 'Rh')
+            .replace(/^(?:ṛ|r\u0323(?!\u0304))(?=[aāiīuūeêĕoôŏy])/gu, 'r')
+            .replace(/^(?:Ṛ|R\u0323(?!\u0304))(?=[aāiīuūeêĕoôŏy])/gu, 'R');
         if (profile === PlainEnglishRomanizationProfile.HUNTERIAN) {
             const cls = '[kKgGcCjJtTdDpPbBsSśŚṣṢhH]';
             result = result
@@ -437,7 +444,9 @@ class IastPlainEnglish {
     static isVedicAccentRune(cp) {
         return (
             isEncodedVedicMark(cp) ||
-            new Set([0x0301, 0x0300, 0x030d, 0x030e, 0x0302, 0x0329, 0x0331, 0x0320]).has(cp)
+            new Set([0x0301, 0x0300, 0x030d, 0x030e, 0x030f, 0x0302, 0x0329, 0x0331, 0x0320]).has(
+                cp,
+            )
         );
     }
 

@@ -45,6 +45,7 @@ def _gujarati_cluster_transliteration(base: str, mark: str) -> str | None:
             'ત': 'ṭ',
             'સ': 'ṣ',
             'ઝ': 'ḍ',
+            'હ': 'ħ',
         }.get(base)
     if mark == '૾':
         if base == 'સ':
@@ -165,18 +166,19 @@ class _BrahmicToIast:
                     else independent
                 )
                 i += 1
-                if (
-                    config.script == 'gujarati'
-                    and ch in {'અ', 'ઇ'}
-                    and i < len(normalized)
-                    and normalized[i] == '૽'
-                ):
-                    latin = 'ʿ' + latin
-                    i += 1
                 if config.script == 'gujarati':
+                    ayn_applied = False
                     while i < len(normalized):
-                        if normalized[i] == _GUJARATI_MADDAH:
-                            latin = _lengthen_canonical_vowel(latin)
+                        if not ayn_applied and normalized[i] == '૽':
+                            latin = 'ʿ' + latin
+                            ayn_applied = True
+                            i += 1
+                        elif normalized[i] == _GUJARATI_MADDAH:
+                            latin = (
+                                'ʿ' + _lengthen_canonical_vowel(latin[1:])
+                                if latin.startswith('ʿ')
+                                else _lengthen_canonical_vowel(latin)
+                            )
                             i += 1
                         elif normalized[i] == _GUJARATI_SUKUN:
                             # On an independent vowel U+0AFA is a pause mark, not vowel deletion.
@@ -205,8 +207,8 @@ class _BrahmicToIast:
                 geminated = False
                 sukun = False
                 maddah = False
+                special_nukta_seen = False
                 if config.script == 'gujarati':
-                    special_nukta_seen = False
                     while cursor < len(normalized):
                         mark = normalized[cursor]
                         if not special_nukta_seen and is_gujarati_consonant_nukta(mark):
@@ -250,7 +252,14 @@ class _BrahmicToIast:
                 if config.script == 'gujarati':
                     while cursor < len(normalized):
                         mark = normalized[cursor]
-                        if mark == _GUJARATI_MADDAH:
+                        if not special_nukta_seen and is_gujarati_consonant_nukta(mark):
+                            latin = (
+                                _gujarati_cluster_transliteration(consonant_key, mark)
+                                or latin + mark
+                            )
+                            special_nukta_seen = True
+                            cursor += 1
+                        elif mark == _GUJARATI_MADDAH:
                             maddah = True
                             cursor += 1
                         elif mark == _GUJARATI_SUKUN:
@@ -269,8 +278,6 @@ class _BrahmicToIast:
                     out.append(latin)
                 i = cursor
                 if virama or sukun:
-                    continue
-                if geminated and explicit_vowel is None and not maddah:
                     continue
                 vowel = explicit_vowel if explicit_vowel is not None else inherent_vowel
                 if maddah:
@@ -372,7 +379,7 @@ class _BrahmicToIast:
 
     @staticmethod
     def _is_latin_vedic_accent(ch: str) -> bool:
-        return ch in {'\u0301', '\u0300', '\u0302'}
+        return ch in {'\u0301', '\u0300', '\u0302', '\u030f'}
 
     @staticmethod
     def _is_non_accent_combining_mark(ch: str) -> bool:
@@ -518,7 +525,7 @@ _DEVANAGARI = _ScriptConfig(
         'ह़': 'ẖ',
         'स़': 's̱',
         'ॸ': 'ḍḍ',
-        'ॹ': 'ž',
+        'ॹ': 'zh',
         'ॺ': 'yy',
         'ॻ': 'ɠ',
         'ॼ': 'ʄ',
@@ -599,10 +606,10 @@ _GUJARATI = _ScriptConfig(
         'ૠ': 'ṝ',
         'ઌ': 'ḷ',
         'ૡ': 'ḹ',
-        'ઍ': 'ĕ',
+        'ઍ': 'ê',
         'એ': 'e',
         'ઐ': 'ai',
-        'ઑ': 'ŏ',
+        'ઑ': 'ô',
         'ઓ': 'o',
         'ઔ': 'au',
     },
@@ -616,10 +623,10 @@ _GUJARATI = _ScriptConfig(
         'ૄ': 'ṝ',
         'ૢ': 'ḷ',
         'ૣ': 'ḹ',
-        'ૅ': 'ĕ',
+        'ૅ': 'ê',
         'ે': 'e',
         'ૈ': 'ai',
-        'ૉ': 'ŏ',
+        'ૉ': 'ô',
         'ો': 'o',
         'ૌ': 'au',
     },
@@ -659,7 +666,7 @@ _GUJARATI = _ScriptConfig(
         'સ': 's',
         'હ': 'h',
         'ળ': 'ḷ',
-        'ૹ': 'ḻ',
+        'ૹ': 'zh',
         'ક઼': 'q',
         'ખ઼': 'x',
         'ગ઼': 'ġ',

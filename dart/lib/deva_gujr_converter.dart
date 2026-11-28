@@ -210,11 +210,12 @@ final Map<String, String> _devaToGujrSingle = <String, String>{
     (start: 0x0966, end: 0x0971, delta: 0x0180),
   ]),
   'ॐ': 'ૐ',
+  'ऀ': 'ઁ',
   'ऄ': 'અ',
   'ऍ': 'ઍ',
-  'ऎ': 'ઍ',
+  'ऎ': 'એ',
   'ऑ': 'ઑ',
-  'ऒ': 'ઑ',
+  'ऒ': 'ઓ',
   'ॲ': 'ઍ',
   'ॳ': 'ઓએ',
   'ॴ': 'ઓએ',
@@ -223,11 +224,19 @@ final Map<String, String> _devaToGujrSingle = <String, String>{
   'ॷ': 'ઊએ',
   'ऺ': 'ોએ',
   'ऻ': 'ોએ',
-  'ॆ': 'ૅ',
-  'ॊ': 'ૉ',
+  'ॆ': 'ે',
+  'ॎ': 'ે',
+  'ॊ': 'ો',
   'ॏ': 'ૉ',
+  'ॕ': 'ે',
   'ॖ': 'ુએ',
   'ॗ': 'ૂએ',
+  '॑': '॑',
+  '॒': '॒',
+  '॓': '॒',
+  '॔': '॑',
+  '।': '।',
+  '॥': '॥',
   'ऩ': 'ન઼',
   'ऱ': 'ર઼',
   'ऴ': 'ળ',
@@ -239,7 +248,7 @@ final Map<String, String> _devaToGujrSingle = <String, String>{
   'ढ़': 'ઢ઼',
   'फ़': 'ફ઼',
   'य़': 'ય઼',
-  'ॸ': 'ડ઼',
+  'ॸ': 'ડ',
   'ॹ': 'ૹ',
   'ॺ': 'ય઼',
   'ॻ': 'ગ઼',
@@ -247,6 +256,10 @@ final Map<String, String> _devaToGujrSingle = <String, String>{
   'ॽ': 'ઽ',
   'ॾ': 'ડ઼',
   'ॿ': 'બ઼',
+  'ꣽ': 'ૐ',
+  'ꣾ': 'ઐ',
+  'ꣿ': 'ૈ',
+  '\u{11B0A}': 'ડ઼',
 };
 
 final Map<String, String> _gujrToDevaSingle = <String, String>{
@@ -265,14 +278,27 @@ final Map<String, String> _gujrToDevaSingle = <String, String>{
     (start: 0x0AE6, end: 0x0AF1, delta: -0x0180),
   ]),
   'ૐ': 'ॐ',
-  'ઍ': 'ऎ',
-  'ઑ': 'ऒ',
-  'ૅ': 'ॆ',
-  'ૉ': 'ॊ',
+  'ઍ': 'ऍ',
+  'ઑ': 'ऑ',
+  'ૅ': 'ॅ',
+  'ૉ': 'ॉ',
   'ૹ': 'ॹ',
+  '॑': '॑',
+  '॒': '॒',
+  '।': '।',
+  '॥': '॥',
+  'ૺ': '्',
+  'ૻ': 'ૻ',
+  'ૼ': 'ૼ',
+  '૽': '૽',
+  '૾': '૾',
+  '૿': '૿',
 };
 
 const Map<String, String> _devaToGujrSequences = <String, String>{
+  'ॎे': 'ૈ',
+  'ॎा': 'ો',
+  'ॎो': 'ૌ',
   'ऩ': 'ન઼',
   'ऱ': 'ર઼',
   'ऴ': 'ળ',
@@ -302,11 +328,21 @@ const Map<String, String> _gujrToDevaSequences = <String, String>{
   'ઢ઼': 'ढ़',
   'ફ઼': 'फ़',
   'ય઼': 'य़',
-  'ત઼': 'त़',
+  'ત़': 'त़',
   'દ઼': 'द़',
   'હ઼': 'ह़',
   'સ઼': 'स़',
   'બ઼': 'ॿ',
+  'ક૽': 'क़',
+  'ખ૽': 'ख़',
+  'ગ૽': 'ग़',
+  'ત૽': 'ट',
+  'સ૽': 'ष',
+  'ઝ૽': 'ड',
+  'હ૽': 'ह',
+  'સ૾': 'थ',
+  'ઝ૾': 'ध',
+  'ઝ૿': 'ज़',
 };
 
 class _SequenceRule {
@@ -343,6 +379,20 @@ bool _matchesAt(List<int> runes, int index, List<int> key) {
   }
   return true;
 }
+
+bool _isSharedIndicPassthrough(int rune) =>
+    isEncodedVedicMark(rune) ||
+    isSamavedaCantillationMark(rune) ||
+    isVedicVisargaMark(rune) ||
+    isVedicNasalMark(rune) ||
+    isVedicSegmentalSign(rune) ||
+    isDevanagariNasalizationSign(rune) ||
+    isDevanagariEditorialMark(rune) ||
+    isCommonIndicNumberForm(rune) ||
+    isBrahmicFormatControl(rune) ||
+    rune == 0x0970 ||
+    rune == 0x0971 ||
+    rune == 0xA8FC;
 
 String _handleUnknown(
   String ch,
@@ -412,7 +462,14 @@ String _convertCanonical(
       continue;
     }
 
-    out.write(singleMap[ch] ?? _handleUnknown(ch, options, sourceName, index));
+    final mapped = singleMap[ch];
+    if (mapped != null) {
+      out.write(mapped);
+    } else if (_isSharedIndicPassthrough(rune)) {
+      out.write(ch);
+    } else {
+      out.write(_handleUnknown(ch, options, sourceName, index));
+    }
     index += 1;
   }
 

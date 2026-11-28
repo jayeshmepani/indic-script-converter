@@ -15,6 +15,15 @@ from enum import Enum
 from .transliteration_core import (
     UnicodeNormalizationForm,
     embed_exact_source_metadata,
+    is_brahmic_format_control,
+    is_common_indic_number_form,
+    is_devanagari_editorial_mark,
+    is_devanagari_nasalization_sign,
+    is_encoded_vedic_mark,
+    is_samaveda_cantillation_mark,
+    is_vedic_nasal_mark,
+    is_vedic_segmental_sign,
+    is_vedic_visarga_mark,
     normalize_unicode,
     recover_embedded_exact_source,
     strip_exact_source_metadata,
@@ -110,11 +119,12 @@ _GUJR_TO_DEVA_OFFSET_ENTRIES: list[tuple[str, str]] = [
 _DEVA_TO_GUJR_SINGLE: dict[str, str] = dict(
     [
         *_DEVA_TO_GUJR_OFFSET_ENTRIES,
+        ('ऀ', 'ઁ'),
         ('ऄ', 'અ'),
         ('ऍ', 'ઍ'),
-        ('ऎ', 'ઍ'),
+        ('ऎ', 'એ'),
         ('ऑ', 'ઑ'),
-        ('ऒ', 'ઑ'),
+        ('ऒ', 'ઓ'),
         ('ॲ', 'ઍ'),
         ('ॳ', 'ઓએ'),
         ('ॴ', 'ઓએ'),
@@ -123,11 +133,19 @@ _DEVA_TO_GUJR_SINGLE: dict[str, str] = dict(
         ('ॷ', 'ઊએ'),
         ('ऺ', 'ોએ'),
         ('ऻ', 'ોએ'),
-        ('ॆ', 'ૅ'),
-        ('ॊ', 'ૉ'),
+        ('ॆ', 'ે'),
+        ('ॎ', 'ે'),
+        ('ॊ', 'ો'),
         ('ॏ', 'ૉ'),
+        ('ॕ', 'ે'),
         ('ॖ', 'ુએ'),
         ('ॗ', 'ૂએ'),
+        ('॑', '॑'),
+        ('॒', '॒'),
+        ('॓', '॒'),
+        ('॔', '॑'),
+        ('।', '।'),
+        ('॥', '॥'),
         ('ऩ', 'ન઼'),
         ('ऱ', 'ર઼'),
         ('ऴ', 'ળ'),
@@ -139,7 +157,7 @@ _DEVA_TO_GUJR_SINGLE: dict[str, str] = dict(
         ('ढ़', 'ઢ઼'),
         ('फ़', 'ફ઼'),
         ('य़', 'ય઼'),
-        ('ॸ', 'ડ઼'),
+        ('ॸ', 'ડ'),
         ('ॹ', 'ૹ'),
         ('ॺ', 'ય઼'),
         ('ॻ', 'ગ઼'),
@@ -147,21 +165,38 @@ _DEVA_TO_GUJR_SINGLE: dict[str, str] = dict(
         ('ॽ', 'ઽ'),
         ('ॾ', 'ડ઼'),
         ('ॿ', 'બ઼'),
+        ('ꣽ', 'ૐ'),
+        ('ꣾ', 'ઐ'),
+        ('ꣿ', 'ૈ'),
+        ('\U00011b0a', 'ડ઼'),
     ]
 )
 
 _GUJR_TO_DEVA_SINGLE: dict[str, str] = dict(
     [
         *_GUJR_TO_DEVA_OFFSET_ENTRIES,
-        ('ઍ', 'ऎ'),
-        ('ઑ', 'ऒ'),
-        ('ૅ', 'ॆ'),
-        ('ૉ', 'ॊ'),
+        ('ઍ', 'ऍ'),
+        ('ઑ', 'ऑ'),
+        ('ૅ', 'ॅ'),
+        ('ૉ', 'ॉ'),
         ('ૹ', 'ॹ'),
+        ('॑', '॑'),
+        ('॒', '॒'),
+        ('।', '।'),
+        ('॥', '॥'),
+        ('ૺ', '्'),
+        ('ૻ', 'ૻ'),
+        ('ૼ', 'ૼ'),
+        ('૽', '૽'),
+        ('૾', '૾'),
+        ('૿', '૿'),
     ]
 )
 
 _DEVA_TO_GUJR_SEQUENCES: dict[str, str] = {
+    'ॎे': 'ૈ',
+    'ॎा': 'ો',
+    'ॎो': 'ૌ',
     'ऩ': 'ન઼',
     'ऱ': 'ર઼',
     'ऴ': 'ળ',
@@ -196,6 +231,16 @@ _GUJR_TO_DEVA_SEQUENCES: dict[str, str] = {
     'હ઼': 'ह़',
     'સ઼': 'स़',
     'બ઼': 'ॿ',
+    'ક૽': 'क़',
+    'ખ૽': 'ख़',
+    'ગ૽': 'ग़',
+    'ત૽': 'ट',
+    'સ૽': 'ष',
+    'ઝ૽': 'ड',
+    'હ૽': 'ह',
+    'સ૾': 'थ',
+    'ઝ૾': 'ध',
+    'ઝ૿': 'ज़',
 }
 
 _DEVA_TO_GUJR_SEQUENCE_ENTRIES = sorted(
@@ -218,6 +263,21 @@ def _resolve_options(
     options: IndicScriptConversionOptions | None,
 ) -> IndicScriptConversionOptions:
     return options if options is not None else IndicScriptConversionOptions()
+
+
+def _is_shared_indic_passthrough(cp: int) -> bool:
+    return (
+        is_encoded_vedic_mark(cp)
+        or is_samaveda_cantillation_mark(cp)
+        or is_vedic_visarga_mark(cp)
+        or is_vedic_nasal_mark(cp)
+        or is_vedic_segmental_sign(cp)
+        or is_devanagari_nasalization_sign(cp)
+        or is_devanagari_editorial_mark(cp)
+        or is_common_indic_number_form(cp)
+        or is_brahmic_format_control(cp)
+        or cp in {0x0970, 0x0971, 0xA8FC}
+    )
 
 
 def _handle_unknown(
@@ -272,7 +332,13 @@ def _convert_canonical(
                 index += 1
                 continue
 
-            out.append(single_map.get(ch) or _handle_unknown(ch, options, source_name, index))
+            replacement = single_map.get(ch)
+            if replacement is not None:
+                out.append(replacement)
+            elif _is_shared_indic_passthrough(cp):
+                out.append(ch)
+            else:
+                out.append(_handle_unknown(ch, options, source_name, index))
             index += 1
 
     rendered = normalize_unicode(''.join(out), options.output_normalization)

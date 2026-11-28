@@ -299,6 +299,7 @@ class _IastToDevanagariConverter {
     '\u0300': '॒', // grave → anudātta
     '\u030D': '॑', // vertical line above → udātta alias
     '\u030E': '᳚', // double vertical above → double svarita
+    '\u030F': '᳚', // double grave (ISO 15919 dīrgha-svarita) → double svarita
     '\u0302': '᳚', // circumflex → double svarita (common Latin svarita)
     '\u0320': '॒', // minus below → anudātta alias only (not macron-below;
     // U+0331 / U+0329 are ISO letter-builders for ṉ/ḻ etc., not accents)
@@ -526,9 +527,23 @@ class _IastToDevanagariConverter {
     final deferredAccents = <String>[];
 
     while (i < text.length) {
-      final currentRune = text.codeUnitAt(i);
+      final u1 = text.codeUnitAt(i);
+      final int currentRune;
+      final int chWidth;
+      if (u1 >= 0xD800 && u1 <= 0xDBFF && i + 1 < text.length) {
+        final u2 = text.codeUnitAt(i + 1);
+        if (u2 >= 0xDC00 && u2 <= 0xDFFF) {
+          currentRune = 0x10000 + ((u1 - 0xD800) << 10) + (u2 - 0xDC00);
+          chWidth = 2;
+        } else {
+          currentRune = u1;
+          chWidth = 1;
+        }
+      } else {
+        currentRune = u1;
+        chWidth = 1;
+      }
       final ch = String.fromCharCode(currentRune);
-      final chWidth = ch.length;
 
       if (pendingConsonant) {
         final vowel = _matchContextualVowel(text, i, options, true);
@@ -808,6 +823,7 @@ class _IastToDevanagariConverter {
 
     final lMatch = _matchLVariant(text, i);
     if (lMatch != null) {
+      if (lMatch == 'ḹ') return lMatch;
       if (options.profile == DevanagariRomanizationProfile.strictIast)
         return lMatch;
       if (_startsWithVowel(text, i + lMatch.length)) return null;
@@ -833,8 +849,6 @@ class _IastToDevanagariConverter {
         text, i, pendingConsonant ? _vowelKeys : _independentVowelKeys);
     if (match != null &&
         options.profile == DevanagariRomanizationProfile.strictIast &&
-        options.unknownLatinPolicy ==
-            IastToDevanagariUnknownLatinPolicy.throwError &&
         !_strictIastVowels.contains(match)) {
       return null;
     }
@@ -872,7 +886,7 @@ class _IastToDevanagariConverter {
 
     if (match == 'x' && !options.acceptPlainXAsKha) return null;
     if (match == 'w' && !options.acceptWAsVa) return null;
-    if ((match == 'sh' || match == 'zh') && !options.acceptPlainSh) return null;
+    if (match == 'sh' && !options.acceptPlainSh) return null;
 
     return match;
   }
@@ -1084,6 +1098,9 @@ class _IastToDevanagariConverter {
       take('ṣ', [0x0323]);
     } else if (lower == 's' && hasAcute) {
       take('ś', [0x0301]);
+    } else if (lower == 'c' && marks.contains(0x0327)) {
+      // ç (c + cedilla) → s (loanword compatibility, never c + leaked cedilla).
+      take('s', [0x0327]);
     } else if (lower == 'c' && hasDotAbove) {
       take('ċ', [0x0307]);
     } else if (lower == 's' && hasDotAbove) {
@@ -1113,6 +1130,9 @@ class _IastToDevanagariConverter {
       take('ẓ', [0x0323]);
     } else if (lower == 'z' && hasCaron) {
       take('ž', [0x030C]);
+    } else if (lower == 'z' && hasAcute) {
+      // Polish ź (z + acute): consonant acute is not a Vedic vowel accent.
+      take('z', [0x0301]);
     } else if (lower == 'z' && hasDotAbove) {
       take('ż', [0x0307]);
     } else if (lower == 'z' && hasLineBelow) {
@@ -1160,6 +1180,17 @@ class _IastToDevanagariConverter {
       if (lower == 'e')
         take('ê', [0x0302]);
       else if (lower == 'o') take('ô', [0x0302]);
+    } else if ((lower == 'a' ||
+            lower == 'e' ||
+            lower == 'i' ||
+            lower == 'o' ||
+            lower == 'u') &&
+        (marks.contains(0x0308) || marks.contains(0x030A))) {
+      // Loanword diaeresis (ä/ë/ï/ö/ü) and ring-above (å) carry no Indic value.
+      consumed.addAll([
+        if (marks.contains(0x0308)) 0x0308,
+        if (marks.contains(0x030A)) 0x030A,
+      ]);
     }
 
     // Re-emit only unconsumed marks. Vedic accents (acute on ṣ́, etc.) stay;
@@ -1175,54 +1206,8 @@ class _IastToDevanagariConverter {
 
   static String _foldPrecomposed(String ch) {
     switch (ch) {
-      case 'á':
-        return 'a\u0301';
-      case 'à':
-        return 'a\u0300';
-      case 'â':
-        return 'a';
-      case 'ã':
-        return 'a';
-      case 'ä':
-        return 'a';
-      case 'å':
-        return 'a';
-      case 'é':
-        return 'e\u0301';
-      case 'è':
-        return 'e\u0300';
-      case 'ë':
-        return 'e';
-      case 'í':
-        return 'i\u0301';
-      case 'ì':
-        return 'i\u0300';
-      case 'î':
-        return 'i';
-      case 'ï':
-        return 'i';
-      case 'ó':
-        return 'o\u0301';
-      case 'ò':
-        return 'o\u0300';
-      case 'õ':
-        return 'o';
-      case 'ö':
-        return 'o';
       case 'ø':
         return 'o';
-      case 'ú':
-        return 'u\u0301';
-      case 'ù':
-        return 'u\u0300';
-      case 'û':
-        return 'u';
-      case 'ü':
-        return 'u';
-      case 'ç':
-        return 's';
-      case 'Ç':
-        return 'S';
       case 'ł':
         return 'l';
       case 'Ł':
@@ -1237,18 +1222,10 @@ class _IastToDevanagariConverter {
         return 'd';
       case 'Ð':
         return 'D';
-      case 'Æ':
-        return 'ae';
-      case 'æ':
-        return 'ae';
       case 'Œ':
         return 'oe';
       case 'œ':
         return 'oe';
-      case 'ź':
-        return 'z';
-      case 'Ź':
-        return 'Z';
       default:
         return ch;
     }
@@ -1264,6 +1241,7 @@ class _IastToDevanagariConverter {
       sign == '\u0300' ||
       sign == '\u030D' ||
       sign == '\u030E' ||
+      sign == '\u030F' ||
       sign == '\u0302' ||
       sign == '\u0320';
   // U+0331 / U+0329 intentionally excluded: ISO letter builders for ṉ/ḻ
@@ -1293,11 +1271,25 @@ class _IastToDevanagariConverter {
     final buf = StringBuffer();
     var i = start;
     while (i < text.length) {
-      final unit = text.codeUnitAt(i);
-      // BMP-only combining marks used in this pipeline.
-      if (!isUnicodeCombiningMark(unit)) break;
-      buf.writeCharCode(unit);
-      i += 1;
+      final u1 = text.codeUnitAt(i);
+      final int rune;
+      final int width;
+      if (u1 >= 0xD800 && u1 <= 0xDBFF && i + 1 < text.length) {
+        final u2 = text.codeUnitAt(i + 1);
+        if (u2 >= 0xDC00 && u2 <= 0xDFFF) {
+          rune = 0x10000 + ((u1 - 0xD800) << 10) + (u2 - 0xDC00);
+          width = 2;
+        } else {
+          rune = u1;
+          width = 1;
+        }
+      } else {
+        rune = u1;
+        width = 1;
+      }
+      if (!isUnicodeCombiningMark(rune)) break;
+      buf.writeCharCode(rune);
+      i += width;
     }
     return buf.toString();
   }
@@ -1329,7 +1321,7 @@ class _IastToDevanagariConverter {
   static String _protectOmWords(String input) {
     final re = RegExp(
       r'(?<![A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0300-\u036F])'
-      '(oṃ|oṁ|oṁ|aum)'
+      '(o(?:ṃ|ṁ|m[\u0323\u0307])|aum)'
       r'(?![A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0300-\u036F])',
       caseSensitive: false,
     );

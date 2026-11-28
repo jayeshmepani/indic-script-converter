@@ -3,18 +3,35 @@ import assert from 'node:assert/strict';
 import {
     AynPolicy,
     BrahmicPlainEnglishOptions,
+    DevanagariRomanizationProfile,
+    GujaratiRomanizationProfile,
+    IastPlainEnglishOptions,
+    IastToDevanagariAmbiguousLPolicy,
+    IastToDevanagariOmPolicy,
+    IastToDevanagariOptions,
+    IastToDevanagariUnknownLatinPolicy,
+    IastToGujaratiOmPolicy,
+    IastToGujaratiOptions,
+    IastToGujaratiUnknownLatinPolicy,
+    IndicScriptConversionOptions,
+    IndicScriptUnknownPolicy,
+    PlainEnglishRomanizationProfile,
     ScriptToIastOptions,
+    TransliterationResult,
     UnicodeNormalizationForm,
+    toCanonicalDevanagariFromGujarati,
+    toCanonicalGujaratiFromDevanagari,
     toCanonicalIastFromDevanagari,
     toCanonicalIastFromGujarati,
+    toDevanagari,
     toDevanagariFromIast,
+    toGujarati,
+    toGujaratiFromIast,
     toHunterianFromDevanagari,
     toHunterianFromGujarati,
     toPlainEnglishFromDevanagari,
     toPlainEnglishFromGujarati,
     toPlainEnglishFromIast,
-    IastPlainEnglishOptions,
-    PlainEnglishRomanizationProfile,
 } from '../src/index.js';
 
 test('precomposed nukta consonants map canonically', () => {
@@ -174,9 +191,12 @@ test('sukun silences consonant schwa but is a non-segmental pause on vowels', ()
     assert.equal(toPlainEnglishFromGujarati('કુૺ'), 'ku');
 });
 
-test('shadda geminates the consonant', () => {
-    assert.equal(toCanonicalIastFromGujarati('નૻ'), 'nn');
-    assert.equal(toPlainEnglishFromGujarati('નૻ'), 'nn');
+test('shadda geminates the consonant and retains inherent vowel', () => {
+    assert.equal(toCanonicalIastFromGujarati('નૻ'), 'nna');
+    assert.equal(toCanonicalIastFromGujarati('ઇનૻ'), 'inna');
+    assert.equal(toCanonicalIastFromGujarati('નૻૺ'), 'nn');
+    assert.equal(toPlainEnglishFromGujarati('નૻ'), 'nna');
+    assert.equal(toPlainEnglishFromGujarati('નૻૺ'), 'nn');
 });
 
 test('maddah elongates the vowel', () => {
@@ -193,16 +213,23 @@ test('documented cluster mappings resolve phonetically', () => {
     assert.equal(toCanonicalIastFromGujarati('ઝ૾'), 'dha');
     assert.equal(toCanonicalIastFromGujarati('ઝ૿'), 'ẓa');
     assert.equal(toCanonicalIastFromGujarati('ક૽'), 'qa');
+    assert.equal(toCanonicalIastFromGujarati('હ૽ૺ'), 'ħ');
     assert.equal(toPlainEnglishFromGujarati('સ૾'), 'tha');
     assert.equal(toHunterianFromGujarati('ઝ૿'), 'za');
     assert.equal(toCanonicalIastFromGujarati('ક૽ુ'), 'qu');
+    assert.equal(toCanonicalIastFromGujarati('કુ૽'), 'qu');
+    assert.equal(toCanonicalIastFromGujarati('વએઝા૾'), 'vaedhā');
     assert.equal(toCanonicalIastFromGujarati('ક૽ૺ'), 'q');
-    assert.equal(toCanonicalIastFromGujarati('સ૾ૻ'), 'thth');
+    assert.equal(toCanonicalIastFromGujarati('સ૾ૻ'), 'ththa');
+    assert.equal(toCanonicalIastFromGujarati('સ૾ૻૺ'), 'thth');
 });
 
 test('Gujarati ayn has canonical identity and configurable readable output', () => {
     assert.equal(toCanonicalIastFromGujarati('અ૽'), 'ʿa');
     assert.equal(toCanonicalIastFromGujarati('ઇ૽'), 'ʿi');
+    assert.equal(toCanonicalIastFromGujarati('ઉ૽'), 'ʿu');
+    assert.equal(toCanonicalIastFromGujarati('અ૽ૼ'), 'ʿā');
+    assert.equal(toCanonicalIastFromGujarati('અૼ૽'), 'ʿā');
     assert.equal(toPlainEnglishFromGujarati('અ૽'), "'a");
     assert.equal(
         toPlainEnglishFromGujarati('અ૽', new BrahmicPlainEnglishOptions({ ayn: AynPolicy.DROP })),
@@ -228,4 +255,114 @@ test('legacy IAST Hunterian behavior stays unchanged', () => {
     });
     assert.equal(toPlainEnglishFromIast('Sarasvatī', hunterian), 'Saraswati');
     assert.equal(toHunterianFromGujarati('નટવર'), 'natvar');
+    assert.equal(toPlainEnglishFromDevanagari('गृह'), 'griha');
+    assert.equal(toPlainEnglishFromGujarati('ગૃહ'), 'griha');
+    assert.equal(toPlainEnglishFromIast('gṛha'), 'griha');
+    assert.equal(toPlainEnglishFromIast('bṛhat'), 'brihat');
+});
+
+test('perfection audit regressions', () => {
+    assert.equal(toDevanagariFromIast('æ'), 'ॲ');
+    assert.equal(toDevanagariFromIast('kæ'), 'कॅ');
+    assert.equal(toDevanagariFromIast('kævalya'), 'कॅवल्य');
+    assert.equal(toDevanagariFromIast(toCanonicalIastFromDevanagari('ॲ')), 'ॲ');
+    assert.equal(toGujaratiFromIast('æ'), 'ઍ');
+    assert.equal(toGujaratiFromIast('kæ'), 'કૅ');
+
+    assert.equal(toCanonicalIastFromDevanagari('ॹ'), 'zha');
+    assert.equal(toDevanagariFromIast(toCanonicalIastFromDevanagari('ॹ')), 'ॹ');
+    assert.equal(toCanonicalIastFromGujarati('ૹ'), 'zha');
+    assert.equal(toGujaratiFromIast(toCanonicalIastFromGujarati('ૹ')), 'ૹ');
+    assert.equal(
+        toDevanagariFromIast('zha', new IastToDevanagariOptions({ acceptPlainSh: false })),
+        'ॹ',
+    );
+    assert.equal(
+        toGujaratiFromIast('zha', new IastToGujaratiOptions({ acceptPlainSh: false })),
+        'ૹ',
+    );
+
+    assert.equal(toCanonicalIastFromGujarati('ઍ'), 'ê');
+    assert.equal(toCanonicalIastFromGujarati('ઑ'), 'ô');
+    assert.equal(toCanonicalDevanagariFromGujarati('ઍઑ'), 'ऍऑ');
+    assert.equal(toCanonicalDevanagariFromGujarati('બૅન્ક'), 'बॅन्क');
+    assert.equal(toCanonicalDevanagariFromGujarati('ઑફિસ'), 'ऑफिस');
+    assert.equal(toGujaratiFromIast('ĕka'), 'એક');
+    assert.equal(toGujaratiFromIast('ŏjas'), 'ઓજસ્');
+
+    assert.equal(
+        toDevanagari('oṃ', {
+            options: new IastToDevanagariOptions({
+                omPolicy: IastToDevanagariOmPolicy.USE_OM_SIGN,
+            }),
+        }).rendered,
+        'ॐ',
+    );
+    assert.equal(
+        toGujarati('oṃ', {
+            options: new IastToGujaratiOptions({
+                omPolicy: IastToGujaratiOmPolicy.USE_OM_SIGN,
+            }),
+        }).rendered,
+        'ૐ',
+    );
+
+    assert.equal(toGujaratiFromIast('ɠa'), 'ગ઼');
+    assert.equal(toGujaratiFromIast('ʄa'), 'જ઼');
+    assert.equal(toGujaratiFromIast('\u0AF0'), '૰');
+    assert.equal(toGujaratiFromIast('k\u0AFA'), 'કૺ');
+    assert.equal(toGujaratiFromIast('n\u0AFBa'), 'નૻ');
+    assert.equal(toGujaratiFromIast('k\u0AFDu'), 'ક૽ુ');
+
+    assert.equal(
+        toDevanagariFromIast(
+            'ē',
+            new IastToDevanagariOptions({
+                profile: DevanagariRomanizationProfile.STRICT_IAST,
+                unknownLatinPolicy: IastToDevanagariUnknownLatinPolicy.PASS_THROUGH,
+            }),
+        ),
+        'ē',
+    );
+    assert.equal(
+        toGujaratiFromIast(
+            'ē',
+            new IastToGujaratiOptions({
+                profile: GujaratiRomanizationProfile.STRICT_IAST,
+                unknownLatinPolicy: IastToGujaratiUnknownLatinPolicy.BRACKET,
+            }),
+        ),
+        '[ē]',
+    );
+    assert.equal(
+        toDevanagariFromIast(
+            'kḹa',
+            new IastToDevanagariOptions({
+                ambiguousLPolicy: IastToDevanagariAmbiguousLPolicy.PREFER_CONSONANT,
+            }),
+        ),
+        'कॣअ',
+    );
+
+    const strict = new IndicScriptConversionOptions({
+        unknownPolicy: IndicScriptUnknownPolicy.THROW_ERROR,
+    });
+    assert.equal(
+        toCanonicalGujaratiFromDevanagari('राम।राम॥क॑ख॒कॎकॎेकॎाकॎोॸ\u0900ꣾ', strict),
+        'રામ।રામ॥ક॑ખ॒કેકૈકોકૌડઁઐ',
+    );
+    assert.equal(toCanonicalDevanagariFromGujarati('રામ।રામ॥ક॑ખ॒', strict), 'राम।राम॥क॑ख॒');
+    assert.equal(toCanonicalIastFromDevanagari('क\uFE0F'), 'ka');
+    assert.equal(toCanonicalIastFromGujarati('ક\uFE0F'), 'ka');
+
+    assert.equal(toDevanagariFromIast('façade-mantra'), 'फ़सदे-मन्त्र');
+    assert.equal(toDevanagariFromIast('naïve-vedānta'), 'नैवे-वेदान्त');
+    assert.equal(toDevanagariFromIast('Łódź-kṣetra'), 'लो॑द्ज़्-क्षेत्र');
+    assert.equal(toDevanagariFromIast('a\u030F'), 'अ᳚');
+
+    const res = toDevanagari('Kṛṣṇa');
+    const json = res.toJson();
+    assert.equal(json.schema, 'indic-script-converter/1');
+    json.schema = 'exact round-trip-indic-transliteration/1';
+    assert.equal(TransliterationResult.fromJson(json).rendered, res.rendered);
 });

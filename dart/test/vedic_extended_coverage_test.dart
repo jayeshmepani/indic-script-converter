@@ -192,9 +192,12 @@ void main() {
       expect(toPlainEnglishFromGujarati('કુૺ'), 'ku');
     });
 
-    test('shadda geminates the consonant', () {
-      expect('નૻ'.toCanonicalIastFromGujarati(), 'nn');
-      expect(toPlainEnglishFromGujarati('નૻ'), 'nn');
+    test('shadda geminates the consonant and retains inherent vowel', () {
+      expect('નૻ'.toCanonicalIastFromGujarati(), 'nna');
+      expect('ઇનૻ'.toCanonicalIastFromGujarati(), 'inna');
+      expect('નૻૺ'.toCanonicalIastFromGujarati(), 'nn');
+      expect(toPlainEnglishFromGujarati('નૻ'), 'nna');
+      expect(toPlainEnglishFromGujarati('નૻૺ'), 'nn');
     });
 
     test('maddah elongates the vowel', () {
@@ -211,17 +214,24 @@ void main() {
       expect('ઝ૾'.toCanonicalIastFromGujarati(), 'dha');
       expect('ઝ૿'.toCanonicalIastFromGujarati(), 'ẓa');
       expect('ક૽'.toCanonicalIastFromGujarati(), 'qa');
+      expect('હ૽ૺ'.toCanonicalIastFromGujarati(), 'ħ');
       expect(toPlainEnglishFromGujarati('સ૾'), 'tha');
       expect(toHunterianFromGujarati('ઝ૿'), 'za');
       expect('ક૽ુ'.toCanonicalIastFromGujarati(), 'qu');
+      expect('કુ૽'.toCanonicalIastFromGujarati(), 'qu');
+      expect('વએઝા૾'.toCanonicalIastFromGujarati(), 'vaedhā');
       expect('ક૽ૺ'.toCanonicalIastFromGujarati(), 'q');
-      expect('સ૾ૻ'.toCanonicalIastFromGujarati(), 'thth');
+      expect('સ૾ૻ'.toCanonicalIastFromGujarati(), 'ththa');
+      expect('સ૾ૻૺ'.toCanonicalIastFromGujarati(), 'thth');
     });
 
     test('Gujarati ayn has canonical identity and configurable readable output',
         () {
       expect('અ૽'.toCanonicalIastFromGujarati(), 'ʿa');
       expect('ઇ૽'.toCanonicalIastFromGujarati(), 'ʿi');
+      expect('ઉ૽'.toCanonicalIastFromGujarati(), 'ʿu');
+      expect('અ૽ૼ'.toCanonicalIastFromGujarati(), 'ʿā');
+      expect('અૼ૽'.toCanonicalIastFromGujarati(), 'ʿā');
       expect(toPlainEnglishFromGujarati('અ૽'), "'a");
       expect(
         toPlainEnglishFromGujarati(

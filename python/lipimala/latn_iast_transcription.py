@@ -192,6 +192,8 @@ class _IastPlainEnglish:
         if options.assimilate_anusvara:
             w = cls._resolve_anusvara(w)
         else:
+            w = re.sub(r'm[\u0323\u0307]', 'm', w)
+            w = re.sub(r'M[\u0323\u0307]', 'M', w)
             w = re.sub('[ṃṁ]', 'm', w)
             w = re.sub('[ṂṀ]', 'M', w)
         if options.convert_c_to_ch:
@@ -250,10 +252,10 @@ class _IastPlainEnglish:
         )
         if profile is PlainEnglishRomanizationProfile.STRICT_IAST:
             return word
-        word = re.sub(r'ṛh(?=[aāiīuūeêĕoôŏy])', 'rh', word)
-        word = re.sub(r'Ṛh(?=[aāiīuūeêĕoôŏy])', 'Rh', word)
-        word = re.sub(r'ṛ(?=[aāiīuūeêĕoôŏy])', 'r', word)
-        word = re.sub(r'Ṛ(?=[aāiīuūeêĕoôŏy])', 'R', word)
+        word = re.sub(r'^(?:ṛ|r\u0323(?!\u0304))h(?=[aāiīuūeêĕoôŏy])', 'rh', word)
+        word = re.sub(r'^(?:Ṛ|R\u0323(?!\u0304))h(?=[aāiīuūeêĕoôŏy])', 'Rh', word)
+        word = re.sub(r'^(?:ṛ|r\u0323(?!\u0304))(?=[aāiīuūeêĕoôŏy])', 'r', word)
+        word = re.sub(r'^(?:Ṛ|R\u0323(?!\u0304))(?=[aāiīuūeêĕoôŏy])', 'R', word)
         if profile is PlainEnglishRomanizationProfile.HUNTERIAN:
             clsset = r'[kKgGcCjJtTdDpPbBsSśŚṣṢhH]'
             word = re.sub(r'ḥ(' + clsset + r')', lambda m: m.group(1), word)
@@ -448,6 +450,7 @@ class _IastPlainEnglish:
             0x0300,
             0x030D,
             0x030E,
+            0x030F,
             0x0302,
             0x0329,
             0x0331,

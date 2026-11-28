@@ -5,6 +5,19 @@ Package versions are synchronized across runtimes unless noted.
 
 ---
 
+## 1.2.1
+
+**lipimala v1.2.1 — Unicode/ISO 15919 accuracy, round-trip fixes & cross-runtime parity**
+
+- Fixed canonical and round-trip Latin ↔ Brahmic mappings across Dart, JavaScript, Python, and PHP: removed `'æ' → 'ae'` pre-folding so Marathi/Gujarati `ॲ` / `ઍ` round-trip via `æ`, mapped Avestan `ॹ` (`U+0979`) and `ૹ` (`U+0AF9`) unambiguously to `'zh'` (preserving `'ž'` for Perso-Arabic `ज़`/`જ઼`), aligned Gujarati Candra `ઍ`/`ઑ` with Devanagari `ऍ`/`ऑ` (`ê`/`ô`) and Devanagari short `ऎ`/`ऒ` with `એ`/`ઓ` (`ĕ`/`ŏ`), fixed `latn_iast_to_gujr` abbreviation sign (`\u0AF0` `૰`) and added Sindhi `ɠ`/`ʄ`.
+- Fixed `omPolicy: useOmSign` under NFD pre-normalization (`om\u0323`), enforced `strictIast` vowel gating across all unknown-Latin policies while keeping `kḹa` distinct from `ḷ`, fixed NFD combining-mark leaks (`ç`, `ï`, `å`, `ź`) and unreachable pre-folding branches, added `\u030F` double-grave Vedic support and supplementary-rune iteration, and fixed NFD word-initial `ṛ` flap matching in `latn_iast_transcription`.
+- Fixed Gujarati Khoja (`U+0AFA..U+0AFF`) handling: shadda (`ૻ`) retains inherent `'a'` unless silenced by sukun (`ૺ`) or virama (`્`), `૽` works across all vowels and post-vowel ordering (`કુ૽`, `અૼ૽`, `હ૽ → ħ`), and raw `\u0AFB..\u0AFF` preserves pending consonants in forward conversion.
+- Expanded `deva_gujr_converter` coverage for dandas (`।`, `॥`), Vedic accents (`॑`, `॒`), Prishthamatra (`ॎ`), Marwari `ॸ → ડ`, `ऀ`, `ॕ`, `ꣾ`/`ꣿ`, `𑬊`, and extended Indic ranges, and recognized Unicode variation selectors (`U+FE00–U+FE0F`, `U+E0100–U+E01EF`) in `isBrahmicFormatControl`.
+- Standardized `TransliterationResult.toJson()` schema on `'indic-script-converter/1'` across all four runtimes while preserving backward-compatible `fromJson()` support for legacy `'exact round-trip-indic-transliteration/1'`.
+- Updated `shared/specification/unicode_handling.md`, `shared/specification/transliteration_standards.md` (including `U+0951` clarification and historical Awadhi/Braj/Prakrit verse guidance), READMEs, `docs/` reference & lint compliance, regenerated golden verification outputs, and synchronized version `1.2.1`.
+
+---
+
 ## 1.2.0
 
 **lipimala v1.2.0 — natural Brahmic readable Latin**

@@ -74,7 +74,9 @@ class TransliterationResult {
   factory TransliterationResult.fromJson(
     Map<String, Object?> json,
   ) {
-    if (json['schema'] != 'indic-script-converter/1') {
+    final schema = json['schema'];
+    if (schema != 'indic-script-converter/1' &&
+        schema != 'exact round-trip-indic-transliteration/1') {
       throw const FormatException('Unsupported transliteration envelope.');
     }
 
@@ -249,10 +251,15 @@ bool isGujaratiConsonantNukta(int rune) => rune >= 0x0AFD && rune <= 0x0AFF;
 bool isCommonIndicNumberForm(int rune) => rune >= 0xA830 && rune <= 0xA839;
 
 /// Formatting characters tolerated explicitly by the Brahmic parser: ZWJ,
-/// ZWNJ (zero phonetic output, never create/delete an inherent schwa) and
-/// CGJ (ordering semantics only, no readable output).
+/// ZWNJ (zero phonetic output, never create/delete an inherent schwa), CGJ
+/// (ordering semantics only, no readable output), and Unicode variation
+/// selectors (display variant selectors, zero phonetic output).
 bool isBrahmicFormatControl(int rune) =>
-    rune == 0x200C || rune == 0x200D || rune == 0x034F;
+    rune == 0x200C ||
+    rune == 0x200D ||
+    rune == 0x034F ||
+    (rune >= 0xFE00 && rune <= 0xFE0F) ||
+    (rune >= 0xE0100 && rune <= 0xE01EF);
 
 /// Invisible, self-validating exact-source metadata embedded at the end of a
 /// rendered Brahmic string.

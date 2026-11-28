@@ -74,7 +74,7 @@ function gujaratiClusterTransliteration(base, mark) {
     }
     if (mark === '૿' && base === 'ઝ') return 'ẓ';
     if (mark === '૽') {
-        return { ક: 'q', ખ: 'x', ગ: 'ġ', ત: 'ṭ', સ: 'ṣ', ઝ: 'ḍ' }[base] ?? null;
+        return { ક: 'q', ખ: 'x', ગ: 'ġ', ત: 'ṭ', સ: 'ṣ', ઝ: 'ḍ', હ: 'ħ' }[base] ?? null;
     }
     return null;
 }
@@ -138,14 +138,17 @@ class BrahmicToIast {
             if (independent !== undefined) {
                 let latin = readableOverrides?.independentVowels?.[ch] ?? independent;
                 i += 1;
-                if (config.script === 'gujarati' && ['અ', 'ઇ'].includes(ch) && chars[i] === '૽') {
-                    latin = `ʿ${latin}`;
-                    i += 1;
-                }
                 if (config.script === 'gujarati') {
+                    let aynApplied = false;
                     while (i < chars.length) {
-                        if (chars[i] === GUJARATI_MADDAH) {
-                            latin = lengthenCanonicalVowel(latin);
+                        if (!aynApplied && chars[i] === '૽') {
+                            latin = `ʿ${latin}`;
+                            aynApplied = true;
+                            i += 1;
+                        } else if (chars[i] === GUJARATI_MADDAH) {
+                            latin = latin.startsWith('ʿ')
+                                ? `ʿ${lengthenCanonicalVowel(latin.slice(1))}`
+                                : lengthenCanonicalVowel(latin);
                             i += 1;
                         } else if (chars[i] === GUJARATI_SUKUN) {
                             // On an independent vowel U+0AFA marks a pause, not vowel deletion.
@@ -176,12 +179,12 @@ class BrahmicToIast {
                 let geminated = false;
                 let sukun = false;
                 let maddah = false;
+                let specialNuktaSeen = false;
 
                 // Gujarati Arabic-transliteration modifiers may stack. Accept
                 // both canonical ordering and tolerant alternate ordering.
                 if (config.script === 'gujarati') {
                     let scanning = true;
-                    let specialNuktaSeen = false;
                     while (scanning && cursor < chars.length) {
                         const mark = chars[cursor];
                         if (!specialNuktaSeen && isGujaratiConsonantNukta(mark.codePointAt(0))) {
@@ -227,7 +230,12 @@ class BrahmicToIast {
                 if (config.script === 'gujarati') {
                     while (cursor < chars.length) {
                         const mark = chars[cursor];
-                        if (mark === GUJARATI_MADDAH) {
+                        if (!specialNuktaSeen && isGujaratiConsonantNukta(mark.codePointAt(0))) {
+                            latin =
+                                gujaratiClusterTransliteration(consonantKey, mark) ?? latin + mark;
+                            specialNuktaSeen = true;
+                            cursor += 1;
+                        } else if (mark === GUJARATI_MADDAH) {
                             maddah = true;
                             cursor += 1;
                         } else if (mark === GUJARATI_SUKUN) {
@@ -248,7 +256,6 @@ class BrahmicToIast {
                 i = cursor;
 
                 if (virama || sukun) continue;
-                if (geminated && explicitVowel === null && !maddah) continue;
 
                 let vowel = explicitVowel ?? inherentVowel;
                 if (maddah) vowel = lengthenCanonicalVowel(vowel === inherentVowel ? 'a' : vowel);
@@ -366,7 +373,7 @@ class BrahmicToIast {
     }
 
     static isLatinVedicAccent(ch) {
-        return ['\u0301', '\u0300', '\u0302'].includes(ch);
+        return ['\u0301', '\u0300', '\u0302', '\u030F'].includes(ch);
     }
 
     static isNonAccentCombiningMark(ch) {
@@ -513,7 +520,7 @@ const devanagari = new ScriptConfig({
         ह़: 'ẖ',
         स़: 's̱',
         ॸ: 'ḍḍ',
-        ॹ: 'ž',
+        ॹ: 'zh',
         ॺ: 'yy',
         ॻ: 'ɠ',
         ॼ: 'ʄ',
@@ -596,10 +603,10 @@ const gujarati = new ScriptConfig({
         ૠ: 'ṝ',
         ઌ: 'ḷ',
         ૡ: 'ḹ',
-        ઍ: 'ĕ',
+        ઍ: 'ê',
         એ: 'e',
         ઐ: 'ai',
-        ઑ: 'ŏ',
+        ઑ: 'ô',
         ઓ: 'o',
         ઔ: 'au',
     },
@@ -613,10 +620,10 @@ const gujarati = new ScriptConfig({
         'ૄ': 'ṝ',
         'ૢ': 'ḷ',
         'ૣ': 'ḹ',
-        'ૅ': 'ĕ',
+        'ૅ': 'ê',
         'ે': 'e',
         'ૈ': 'ai',
-        'ૉ': 'ŏ',
+        'ૉ': 'ô',
         'ો': 'o',
         'ૌ': 'au',
     },
@@ -656,7 +663,7 @@ const gujarati = new ScriptConfig({
         સ: 's',
         હ: 'h',
         ળ: 'ḷ',
-        ૹ: 'ḻ',
+        ૹ: 'zh',
         ક઼: 'q',
         ખ઼: 'x',
         ગ઼: 'ġ',

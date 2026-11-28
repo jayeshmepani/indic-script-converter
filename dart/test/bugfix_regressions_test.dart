@@ -1,7 +1,5 @@
-import 'package:lipimala/brahmic_to_latn_iast.dart';
-import 'package:lipimala/latn_iast_to_deva.dart';
-import 'package:lipimala/latn_iast_to_gujr.dart';
-import 'package:lipimala/latn_iast_transcription.dart';
+import 'package:lipimala/deva_gujr_converter.dart';
+import 'package:lipimala/transliteration_result.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -327,6 +325,153 @@ void main() {
         'Kṛṣṇadāsa'.toPlainEnglishFromIast(options: hunterian),
         'Krishnadas',
       );
+      expect('गृह'.toPlainEnglishFromDevanagari(), 'griha');
+      expect('ગૃહ'.toPlainEnglishFromGujarati(), 'griha');
+      expect('gṛha'.toPlainEnglishFromIast(), 'griha');
+      expect('bṛhat'.toPlainEnglishFromIast(), 'brihat');
+    });
+  });
+
+  group('perfection audit regressions', () {
+    test('Marwari/Marathi æ, Avestan ॹ/ૹ, and Gujarati Candra E/O round-trip',
+        () {
+      expect('æ'.toDevanagariFromIast(), 'ॲ');
+      expect('kæ'.toDevanagariFromIast(), 'कॅ');
+      expect('kævalya'.toDevanagariFromIast(), 'कॅवल्य');
+      expect('ॲ'.toCanonicalIastFromDevanagari().toDevanagariFromIast(), 'ॲ');
+      expect('æ'.toGujaratiFromIast(), 'ઍ');
+      expect('kæ'.toGujaratiFromIast(), 'કૅ');
+
+      expect('ॹ'.toCanonicalIastFromDevanagari(), 'zha');
+      expect('ॹ'.toCanonicalIastFromDevanagari().toDevanagariFromIast(), 'ॹ');
+      expect('ૹ'.toCanonicalIastFromGujarati(), 'zha');
+      expect('ૹ'.toCanonicalIastFromGujarati().toGujaratiFromIast(), 'ૹ');
+
+      expect('ઍ'.toCanonicalIastFromGujarati(), 'ê');
+      expect('ઑ'.toCanonicalIastFromGujarati(), 'ô');
+      expect('ઍઑ'.toCanonicalDevanagariFromGujarati(), 'ऍऑ');
+      expect('બૅન્ક'.toCanonicalDevanagariFromGujarati(), 'बॅन्क');
+      expect('ઑફિસ'.toCanonicalDevanagariFromGujarati(), 'ऑफिस');
+      expect('ĕka'.toGujaratiFromIast(), 'એક');
+      expect('ŏjas'.toGujaratiFromIast(), 'ઓજસ્');
+    });
+
+    test(
+        'omPolicy useOmSign works through toDevanagari/toGujarati NFD pipeline',
+        () {
+      expect(
+        'oṃ'
+            .toDevanagari(
+              options: const IastToDevanagariOptions(
+                omPolicy: IastToDevanagariOmPolicy.useOmSign,
+              ),
+            )
+            .rendered,
+        'ॐ',
+      );
+      expect(
+        'oṃ'
+            .toGujarati(
+              options: const IastToGujaratiOptions(
+                omPolicy: IastToGujaratiOmPolicy.useOmSign,
+              ),
+            )
+            .rendered,
+        'ૐ',
+      );
+    });
+
+    test(
+        'acceptPlainSh false does not block canonical zh, and raw Khoja signs work forward',
+        () {
+      expect(
+        'zha'.toDevanagariFromIast(
+          options: const IastToDevanagariOptions(acceptPlainSh: false),
+        ),
+        'ॹ',
+      );
+      expect(
+        'zha'.toGujaratiFromIast(
+          options: const IastToGujaratiOptions(acceptPlainSh: false),
+        ),
+        'ૹ',
+      );
+      expect('k\u0AFA'.toGujaratiFromIast(), 'કૺ');
+      expect('n\u0AFBa'.toGujaratiFromIast(), 'નૻ');
+      expect('k\u0AFDu'.toGujaratiFromIast(), 'ક૽ુ');
+    });
+
+    test(
+        'European diacritics do not leak cedilla/diaeresis/z-acute in NFD forward conversion',
+        () {
+      expect('façade-mantra'.toDevanagariFromIast(), 'फ़सदे-मन्त्र');
+      expect('naïve-vedānta'.toDevanagariFromIast(), 'नैवे-वेदान्त');
+      expect('Łódź-kṣetra'.toDevanagariFromIast(), 'लो॑द्ज़्-क्षेत्र');
+      expect('a\u030F'.toDevanagariFromIast(), 'अ᳚');
+    });
+
+    test(
+        'Gujarati Sindhi ɠ/ʄ, abbreviation sign U+0AF0, and strictIast vowel gating',
+        () {
+      expect('ɠa'.toGujaratiFromIast(), 'ગ઼');
+      expect('ʄa'.toGujaratiFromIast(), 'જ઼');
+      expect('\u0AF0'.toGujaratiFromIast(), '૰');
+
+      expect(
+        'ē'.toDevanagariFromIast(
+          options: const IastToDevanagariOptions(
+            profile: DevanagariRomanizationProfile.strictIast,
+            unknownLatinPolicy: IastToDevanagariUnknownLatinPolicy.passThrough,
+          ),
+        ),
+        'ē',
+      );
+      expect(
+        'ē'.toGujaratiFromIast(
+          options: const IastToGujaratiOptions(
+            profile: GujaratiRomanizationProfile.strictIast,
+            unknownLatinPolicy: IastToGujaratiUnknownLatinPolicy.bracket,
+          ),
+        ),
+        '[ē]',
+      );
+      expect(
+        'kḹa'.toDevanagariFromIast(
+          options: const IastToDevanagariOptions(
+            ambiguousLPolicy: IastToDevanagariAmbiguousLPolicy.preferConsonant,
+          ),
+        ),
+        'कॣअ',
+      );
+    });
+
+    test(
+        'deva_gujr handles dandas, Vedic accents, prishthamatra, and variation selectors under throwError',
+        () {
+      const strict = IndicScriptConversionOptions(
+        unknownPolicy: IndicScriptUnknownPolicy.throwError,
+      );
+      expect(
+        'राम।राम॥क॑ख॒कॎकॎेकॎाकॎोॸ\u0900ꣾ'.toCanonicalGujaratiFromDevanagari(
+          options: strict,
+        ),
+        'રામ।રામ॥ક॑ખ॒કેકૈકોકૌડઁઐ',
+      );
+      expect(
+        'રામ।રામ॥ક॑ખ॒'.toCanonicalDevanagariFromGujarati(options: strict),
+        'राम।राम॥क॑ख॒',
+      );
+      expect('क\uFE0F'.toCanonicalIastFromDevanagari(), 'ka');
+      expect('ક\uFE0F'.toCanonicalIastFromGujarati(), 'ka');
+    });
+
+    test('TransliterationResult envelope schema and legacy read alias', () {
+      final result = 'Kṛṣṇa'.toDevanagari();
+      final json = result.toJson();
+      expect(json['schema'], 'indic-script-converter/1');
+      final legacy = Map<String, Object?>.from(json)
+        ..['schema'] = 'exact round-trip-indic-transliteration/1';
+      expect(TransliterationResult.fromJson(legacy).rendered, result.rendered);
     });
   });
 }

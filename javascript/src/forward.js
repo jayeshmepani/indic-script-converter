@@ -212,7 +212,9 @@ export class ForwardConverter {
         const deferredAccents = [];
 
         while (i < text.length) {
-            const ch = text[i];
+            const cp = text.codePointAt(i);
+            const ch = String.fromCodePoint(cp);
+            const chWidth = ch.length;
 
             if (pendingConsonant) {
                 const vowel = this.#matchContextualVowel(text, i, options, true);
@@ -277,6 +279,20 @@ export class ForwardConverter {
                         }
                     }
 
+                    if (this.#isGujaratiConsonantModifierSign(sign)) {
+                        out.push(this.#getScriptSign(sign, options));
+                        i += sign.length;
+                        continue;
+                    }
+
+                    if (this.#isGujaratiVowelKillerSign(sign)) {
+                        out.push(this.#getScriptSign(sign, options));
+                        i += sign.length;
+                        pendingConsonant = false;
+                        afterVowel = false;
+                        continue;
+                    }
+
                     out.push(this.#getScriptSign(sign, options));
                     if (sign === 'ḥ' || this.#isDependentNasalSign(sign)) {
                         if (deferredAccents.length > 0) {
@@ -311,7 +327,7 @@ export class ForwardConverter {
                     ) {
                         out.push(this.#handleUnknownMark(ch, options));
                     }
-                    i += 1;
+                    i += chWidth;
                     continue;
                 }
 
@@ -426,12 +442,12 @@ export class ForwardConverter {
                 ) {
                     out.push(this.#handleUnknownMark(ch, options));
                 }
-                i += 1;
+                i += chWidth;
                 continue;
             }
 
             out.push(this.#handleUnknownLatin(ch, options));
-            i += 1;
+            i += chWidth;
             afterVowel = false;
         }
 
@@ -460,6 +476,7 @@ export class ForwardConverter {
 
         const lMatch = this.#matchLVariant(text, i);
         if (lMatch !== null) {
+            if (lMatch === 'ḹ') return lMatch;
             if (profile === 'strictIast') return lMatch;
             if (this.#startsWithVowel(text, i + lMatch.length)) return null;
             const policy = this.#enumValue(
@@ -486,13 +503,7 @@ export class ForwardConverter {
 
         const keys = pendingConsonant ? this.vowelKeys : this.independentVowelKeys;
         const match = this.#matchKey(text, i, keys);
-        if (
-            match !== null &&
-            profile === 'strictIast' &&
-            this.#enumValue(option(options, 'unknownLatinPolicy', 'unknown_latin_policy')) ===
-                'throwError' &&
-            !this.c.strictIastVowels.has(match)
-        ) {
+        if (match !== null && profile === 'strictIast' && !this.c.strictIastVowels.has(match)) {
             return null;
         }
         return match;
@@ -537,7 +548,7 @@ export class ForwardConverter {
         if (match === 'w' && !option(options, 'acceptWAsVa', 'accept_w_as_va')) {
             return null;
         }
-        if (['sh', 'zh'].includes(match) && !option(options, 'acceptPlainSh', 'accept_plain_sh')) {
+        if (match === 'sh' && !option(options, 'acceptPlainSh', 'accept_plain_sh')) {
             return null;
         }
         void pendingConsonant;
@@ -679,6 +690,8 @@ export class ForwardConverter {
             take('ṣ', [0x0323]);
         } else if (lower === 's' && hasAcute) {
             take('ś', [0x0301]);
+        } else if (lower === 'c' && marks.includes(0x0327)) {
+            take('s', [0x0327]);
         } else if (lower === 'c' && hasDotAbove) {
             take('ċ', [0x0307]);
         } else if (lower === 's' && hasDotAbove) {
@@ -708,6 +721,8 @@ export class ForwardConverter {
             take('ẓ', [0x0323]);
         } else if (lower === 'z' && hasCaron) {
             take('ž', [0x030c]);
+        } else if (lower === 'z' && hasAcute) {
+            take('z', [0x0301]);
         } else if (lower === 'z' && hasDotAbove) {
             take('ż', [0x0307]);
         } else if (lower === 'z' && hasLineBelow) {
@@ -737,6 +752,12 @@ export class ForwardConverter {
         } else if (marks.includes(0x0302)) {
             const token = { e: 'ê', o: 'ô' }[lower];
             if (token) take(token, [0x0302]);
+        } else if (
+            ['a', 'e', 'i', 'o', 'u'].includes(lower) &&
+            (marks.includes(0x0308) || marks.includes(0x030a))
+        ) {
+            if (marks.includes(0x0308)) consumed.add(0x0308);
+            if (marks.includes(0x030a)) consumed.add(0x030a);
         }
 
         return (
@@ -750,30 +771,7 @@ export class ForwardConverter {
 
     #foldPrecomposed(ch) {
         const mapping = {
-            á: 'a\u0301',
-            à: 'a\u0300',
-            â: 'a',
-            ã: 'a',
-            ä: 'a',
-            å: 'a',
-            é: 'e\u0301',
-            è: 'e\u0300',
-            ë: 'e',
-            í: 'i\u0301',
-            ì: 'i\u0300',
-            î: 'i',
-            ï: 'i',
-            ó: 'o\u0301',
-            ò: 'o\u0300',
-            õ: 'o',
-            ö: 'o',
             ø: 'o',
-            ú: 'u\u0301',
-            ù: 'u\u0300',
-            û: 'u',
-            ü: 'u',
-            ç: 's',
-            Ç: 'S',
             ł: 'l',
             Ł: 'L',
             ß: 'ss',
@@ -781,12 +779,8 @@ export class ForwardConverter {
             Þ: 'Th',
             ð: 'd',
             Ð: 'D',
-            Æ: 'ae',
-            æ: 'ae',
             Œ: 'oe',
             œ: 'oe',
-            ź: 'z',
-            Ź: 'Z',
         };
         return mapping[ch] ?? ch;
     }
@@ -802,7 +796,17 @@ export class ForwardConverter {
     }
 
     #isVedicAccent(sign) {
-        return ['\u0301', '\u0300', '\u030D', '\u030E', '\u0302', '\u0320'].includes(sign);
+        return ['\u0301', '\u0300', '\u030D', '\u030E', '\u030F', '\u0302', '\u0320'].includes(
+            sign,
+        );
+    }
+
+    #isGujaratiConsonantModifierSign(sign) {
+        return ['\u0AFB', '\u0AFC', '\u0AFD', '\u0AFE', '\u0AFF'].includes(sign);
+    }
+
+    #isGujaratiVowelKillerSign(sign) {
+        return sign === '\u0AFA';
     }
 
     #isDependentNasalSign(sign) {
@@ -820,7 +824,12 @@ export class ForwardConverter {
 
     #followingCombiningMarks(text, start) {
         let i = start;
-        while (i < text.length && isUnicodeCombiningMark(text[i])) i += 1;
+        while (i < text.length) {
+            const cp = text.codePointAt(i);
+            const ch = String.fromCodePoint(cp);
+            if (!isUnicodeCombiningMark(ch)) break;
+            i += ch.length;
+        }
         return text.slice(start, i);
     }
 
@@ -846,7 +855,7 @@ export class ForwardConverter {
 
     #protectOmWords(text) {
         return text.replace(
-            /(?<![A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0300-\u036F])(oṃ|oṁ|oṁ|aum)(?![A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0300-\u036F])/giu,
+            /(?<![A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0300-\u036F])(o(?:ṃ|ṁ|m[\u0323\u0307])|aum)(?![A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0300-\u036F])/giu,
             '\uE100',
         );
     }

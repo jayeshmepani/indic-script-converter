@@ -11,6 +11,15 @@
 import {
     UnicodeNormalizationForm,
     embedExactSourceMetadata,
+    isBrahmicFormatControl,
+    isCommonIndicNumberForm,
+    isDevanagariEditorialMark,
+    isDevanagariNasalizationSign,
+    isEncodedVedicMark,
+    isSamavedaCantillationMark,
+    isVedicNasalMark,
+    isVedicSegmentalSign,
+    isVedicVisargaMark,
     normalizeUnicode,
     recoverEmbeddedExactSource,
     stripExactSourceMetadata,
@@ -129,11 +138,12 @@ const DEVA_TO_GUJR_SINGLE = entriesToFrozenObject([
     ...DEVA_TO_GUJR_OFFSET_ENTRIES,
 
     // Gujarati has no one-code-point counterparts for these Devanagari vowels.
+    ['ऀ', 'ઁ'],
     ['ऄ', 'અ'],
     ['ऍ', 'ઍ'],
-    ['ऎ', 'ઍ'],
+    ['ऎ', 'એ'],
     ['ऑ', 'ઑ'],
-    ['ऒ', 'ઑ'],
+    ['ऒ', 'ઓ'],
     ['ॲ', 'ઍ'],
     ['ॳ', 'ઓએ'],
     ['ॴ', 'ઓએ'],
@@ -144,11 +154,21 @@ const DEVA_TO_GUJR_SINGLE = entriesToFrozenObject([
     // Vowel-sign repertoire differences.
     ['ऺ', 'ોએ'],
     ['ऻ', 'ોએ'],
-    ['ॆ', 'ૅ'],
-    ['ॊ', 'ૉ'],
+    ['ॆ', 'ે'],
+    ['ॎ', 'ે'],
+    ['ॊ', 'ો'],
     ['ॏ', 'ૉ'],
+    ['ॕ', 'ે'],
     ['ॖ', 'ુએ'],
     ['ॗ', 'ૂએ'],
+
+    // Shared accents & punctuation.
+    ['॑', '॑'],
+    ['॒', '॒'],
+    ['॓', '॒'],
+    ['॔', '॑'],
+    ['।', '।'],
+    ['॥', '॥'],
 
     // Precomposed/nukta letters when input normalization is PRESERVE.
     ['ऩ', 'ન઼'],
@@ -164,7 +184,7 @@ const DEVA_TO_GUJR_SINGLE = entriesToFrozenObject([
     ['य़', 'ય઼'],
 
     // Devanagari Extended letters and their closest Gujarati renderings.
-    ['ॸ', 'ડ઼'],
+    ['ॸ', 'ડ'],
     ['ॹ', 'ૹ'],
     ['ॺ', 'ય઼'],
     ['ॻ', 'ગ઼'],
@@ -172,22 +192,41 @@ const DEVA_TO_GUJR_SINGLE = entriesToFrozenObject([
     ['ॽ', 'ઽ'],
     ['ॾ', 'ડ઼'],
     ['ॿ', 'બ઼'],
+    ['ꣽ', 'ૐ'],
+    ['ꣾ', 'ઐ'],
+    ['ꣿ', 'ૈ'],
+    ['\u{11B0A}', 'ડ઼'],
 ]);
 
 const GUJR_TO_DEVA_SINGLE = entriesToFrozenObject([
     ...GUJR_TO_DEVA_OFFSET_ENTRIES,
 
-    // Canonical targets for Gujarati repertoire collapses.
-    ['ઍ', 'ऎ'],
-    ['ઑ', 'ऒ'],
-    ['ૅ', 'ॆ'],
-    ['ૉ', 'ॊ'],
+    // Exact Candra E/O counterparts.
+    ['ઍ', 'ऍ'],
+    ['ઑ', 'ऑ'],
+    ['ૅ', 'ॅ'],
+    ['ૉ', 'ॉ'],
 
     // Gujarati ZHA has a direct Devanagari Extended counterpart.
     ['ૹ', 'ॹ'],
+
+    // Shared accents, dandas & Khoja Arabic-transliteration signs.
+    ['॑', '॑'],
+    ['॒', '॒'],
+    ['।', '।'],
+    ['॥', '॥'],
+    ['ૺ', '्'],
+    ['ૻ', 'ૻ'],
+    ['ૼ', 'ૼ'],
+    ['૽', '૽'],
+    ['૾', '૾'],
+    ['૿', '૿'],
 ]);
 
 const DEVA_TO_GUJR_SEQUENCES = entriesToFrozenObject([
+    ['ॎे', 'ૈ'],
+    ['ॎा', 'ો'],
+    ['ॎो', 'ૌ'],
     ['ऩ', 'ન઼'],
     ['ऱ', 'ર઼'],
     ['ऴ', 'ળ'],
@@ -222,6 +261,16 @@ const GUJR_TO_DEVA_SEQUENCES = entriesToFrozenObject([
     ['હ઼', 'ह़'],
     ['સ઼', 'स़'],
     ['બ઼', 'ॿ'],
+    ['ક૽', 'क़'],
+    ['ખ૽', 'ख़'],
+    ['ગ૽', 'ग़'],
+    ['ત૽', 'ट'],
+    ['સ૽', 'ष'],
+    ['ઝ૽', 'ड'],
+    ['હ૽', 'ह'],
+    ['સ૾', 'थ'],
+    ['ઝ૾', 'ध'],
+    ['ઝ૿', 'ज़'],
 ]);
 
 const DEVA_DIGIT_START = 0x0966;
@@ -249,6 +298,23 @@ function startsWithCodePoints(runes, index, keyRunes) {
         if (runes[index + offset] !== keyRunes[offset]) return false;
     }
     return true;
+}
+
+function isSharedIndicPassthrough(cp) {
+    return (
+        isEncodedVedicMark(cp) ||
+        isSamavedaCantillationMark(cp) ||
+        isVedicVisargaMark(cp) ||
+        isVedicNasalMark(cp) ||
+        isVedicSegmentalSign(cp) ||
+        isDevanagariNasalizationSign(cp) ||
+        isDevanagariEditorialMark(cp) ||
+        isCommonIndicNumberForm(cp) ||
+        isBrahmicFormatControl(cp) ||
+        cp === 0x0970 ||
+        cp === 0x0971 ||
+        cp === 0xa8fc
+    );
 }
 
 function handleUnknown(ch, options, sourceName, index) {
@@ -309,7 +375,13 @@ function convertCanonical(
         }
 
         const replacement = singleMap[ch];
-        out.push(replacement ?? handleUnknown(ch, options, sourceName, index));
+        if (replacement !== undefined) {
+            out.push(replacement);
+        } else if (isSharedIndicPassthrough(cp)) {
+            out.push(ch);
+        } else {
+            out.push(handleUnknown(ch, options, sourceName, index));
+        }
         index += 1;
     }
 

@@ -89,7 +89,7 @@ Hunterian here is the simplified ASCII form used on maps and signs. A long vowel
 
 ## Natural readable Latin
 
-`1.2.0` adds an opt-in Devanagari and Gujarati reading. The default stays the 1.1 output. Examples for Dart, JavaScript, Python, and PHP are in the [API reference](https://jayeshmepani.github.io/indic-script-converter/#plain-examples).
+`1.2.0` added an opt-in Devanagari and Gujarati reading (hardened in `1.2.1` for Unicode 18, ISO 15919, Gujarati Khoja, and cross-runtime round-trip parity). The default stays the 1.1 output. For historical or metrical Indo-Aryan verse (such as Awadhi, Braj Bhasha, or Prakrit, which preserve short medial/final vowels), pass `BrahmicLanguage.sanskrit` or `BrahmicSchwaDeletionPolicy.none`. Examples for Dart, JavaScript, Python, and PHP are in the [API reference](https://jayeshmepani.github.io/indic-script-converter/#plain-examples).
 
 ## Script coverage
 
@@ -101,7 +101,7 @@ The Brahmic converters support Devanagari and Gujarati, including their assigned
 - Devanagari Extended: `U+A8E0–U+A8FF`
 - Vedic Extensions: assigned characters in `U+1CD0–U+1CFA`
 - Devanagari Extended-A: `U+11B00–U+11B0A`
-- Formatting controls: ZWJ, ZWNJ, CGJ, and dotted circle
+- Formatting controls: ZWJ, ZWNJ, CGJ, variation selectors (`U+FE00–U+FE0F`, `U+E0100–U+E01EF`), and dotted circle
 
 Vowels, consonants, nasal and visarga signs, Gujarati Arabic-transliteration marks, editorial signs, and numeric symbols are handled according to their role. Unknown or unassigned characters follow the selected unknown-character policy.
 

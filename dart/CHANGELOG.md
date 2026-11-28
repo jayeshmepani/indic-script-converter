@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1
+
+- Fixed `'æ'` pre-folding so `ॲ` (`U+0972`) and `ઍ` (`U+0A8D`) round-trip via `æ`, mapped Avestan `ॹ` / `ૹ` consistently to `'zh'`, aligned Gujarati Candra `ઍ`/`ઑ` with `ऍ`/`ऑ` (`ê`/`ô`), fixed `\u0AF0` (`૰`), and added Sindhi `ɠ`/`ʄ` in `latn_iast_to_gujr`.
+- Fixed `omPolicy: useOmSign` under NFD pre-normalization, enforced `strictIast` vowel gating across all unknown-Latin policies while preserving `kḹa`, fixed `ç`/`ï`/`å`/`ź` NFD mark leaks, added `\u030F` double-grave Vedic support, iterated supplementary runes cleanly, and fixed NFD word-initial `ṛ` flap matching in `latn_iast_transcription`.
+- Fixed Gujarati Khoja (`U+0AFA..U+0AFF`) shadda (`ૻ`) inherent-vowel retention, `૽` across all vowels and post-vowel ordering (`કુ૽`, `અૼ૽`, `હ૽ → ħ`), and raw `\u0AFB..\u0AFF` handling.
+- Expanded `deva_gujr_converter` for dandas (`।`, `॥`), Vedic marks (`॑`, `॒`), Prishthamatra (`ॎ`), Marwari `ॸ → ડ`, `ऀ`, `ॕ`, `ꣾ`/`ꣿ`, `𑬊`, and extended Indic ranges, and added variation selectors (`U+FE00–U+FE0F`, `U+E0100–U+E01EF`) to `isBrahmicFormatControl`.
+- Accepted legacy `'exact round-trip-indic-transliteration/1'` alongside `'indic-script-converter/1'` in `TransliterationResult.fromJson()`, updated regression tests and golden fixtures, and documented historical verse (`sanskrit` / `none`) usage.
+
 ## 1.2.0
 
 - Added opt-in Brahmic naturalization for the currently supported Devanagari and Gujarati scripts while keeping all 1.1 defaults unchanged.

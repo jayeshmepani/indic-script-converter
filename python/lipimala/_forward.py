@@ -212,6 +212,18 @@ class ForwardConverter:
                             after_vowel = False
                             continue
 
+                    if self._is_gujarati_consonant_modifier_sign(sign):
+                        out.append(self._get_script_sign(sign, options))
+                        i += len(sign)
+                        continue
+
+                    if self._is_gujarati_vowel_killer_sign(sign):
+                        out.append(self._get_script_sign(sign, options))
+                        i += len(sign)
+                        pending_consonant = False
+                        after_vowel = False
+                        continue
+
                     out.append(self._get_script_sign(sign, options))
                     if sign == 'ḥ' or self._is_dependent_nasal_sign(sign):
                         if deferred_accents:
@@ -368,6 +380,8 @@ class ForwardConverter:
 
         l_match = self._match_l_variant(text, i)
         if l_match is not None:
+            if l_match == 'ḹ':
+                return l_match
             if profile == 'strictIast':
                 return l_match
             if self._starts_with_vowel(text, i + len(l_match)):
@@ -395,12 +409,7 @@ class ForwardConverter:
 
         keys = self.vowel_keys if pending_consonant else self.independent_vowel_keys
         match = self._match_key(text, i, keys)
-        if (
-            match is not None
-            and profile == 'strictIast'
-            and self._enum_value(options.unknown_latin_policy) == 'throwError'
-            and match not in self.c.strict_iast_vowels
-        ):
+        if match is not None and profile == 'strictIast' and match not in self.c.strict_iast_vowels:
             return None
         return match
 
@@ -441,7 +450,7 @@ class ForwardConverter:
             return None
         if match == 'w' and not options.accept_w_as_va:
             return None
-        if match in {'sh', 'zh'} and not options.accept_plain_sh:
+        if match == 'sh' and not options.accept_plain_sh:
             return None
         return match
 
@@ -599,6 +608,8 @@ class ForwardConverter:
             take('ṣ', [0x0323])
         elif lower == 's' and has_acute:
             take('ś', [0x0301])
+        elif lower == 'c' and 0x0327 in marks:
+            take('s', [0x0327])
         elif lower == 'c' and has_dot_above:
             take('ċ', [0x0307])
         elif lower == 's' and has_dot_above:
@@ -625,6 +636,8 @@ class ForwardConverter:
             take('ẓ', [0x0323])
         elif lower == 'z' and has_caron:
             take('ž', [0x030C])
+        elif lower == 'z' and has_acute:
+            take('z', [0x0301])
         elif lower == 'z' and has_dot_above:
             take('ż', [0x0307])
         elif lower == 'z' and has_line_below:
@@ -657,36 +670,18 @@ class ForwardConverter:
             token = {'e': 'ê', 'o': 'ô'}.get(lower)
             if token:
                 take(token, [0x0302])
+        elif lower in {'a', 'e', 'i', 'o', 'u'} and (0x0308 in marks or 0x030A in marks):
+            if 0x0308 in marks:
+                consumed.add(0x0308)
+            if 0x030A in marks:
+                consumed.add(0x030A)
 
         return (out or folded_base) + ''.join(chr(cp) for cp in marks if cp not in consumed)
 
     @staticmethod
     def _fold_precomposed(ch: str) -> str:
         mapping = {
-            'á': 'a\u0301',
-            'à': 'a\u0300',
-            'â': 'a',
-            'ã': 'a',
-            'ä': 'a',
-            'å': 'a',
-            'é': 'e\u0301',
-            'è': 'e\u0300',
-            'ë': 'e',
-            'í': 'i\u0301',
-            'ì': 'i\u0300',
-            'î': 'i',
-            'ï': 'i',
-            'ó': 'o\u0301',
-            'ò': 'o\u0300',
-            'õ': 'o',
-            'ö': 'o',
             'ø': 'o',
-            'ú': 'u\u0301',
-            'ù': 'u\u0300',
-            'û': 'u',
-            'ü': 'u',
-            'ç': 's',
-            'Ç': 'S',
             'ł': 'l',
             'Ł': 'L',
             'ß': 'ss',
@@ -694,12 +689,8 @@ class ForwardConverter:
             'Þ': 'Th',
             'ð': 'd',
             'Ð': 'D',
-            'Æ': 'ae',
-            'æ': 'ae',
             'Œ': 'oe',
             'œ': 'oe',
-            'ź': 'z',
-            'Ź': 'Z',
         }
         return mapping.get(ch, ch)
 
@@ -710,7 +701,15 @@ class ForwardConverter:
 
     @staticmethod
     def _is_vedic_accent(sign: str) -> bool:
-        return sign in {'\u0301', '\u0300', '\u030d', '\u030e', '\u0302', '\u0320'}
+        return sign in {'\u0301', '\u0300', '\u030d', '\u030e', '\u030f', '\u0302', '\u0320'}
+
+    @staticmethod
+    def _is_gujarati_consonant_modifier_sign(sign: str) -> bool:
+        return sign in {'\u0afb', '\u0afc', '\u0afd', '\u0afe', '\u0aff'}
+
+    @staticmethod
+    def _is_gujarati_vowel_killer_sign(sign: str) -> bool:
+        return sign == '\u0afa'
 
     @staticmethod
     def _is_dependent_nasal_sign(sign: str) -> bool:
@@ -751,7 +750,7 @@ class ForwardConverter:
     def _protect_om_words(text: str) -> str:
         pattern = re.compile(
             r'(?<![A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0300-\u036F])'
-            r'(oṃ|oṁ|oṁ|aum)'
+            r'(o(?:ṃ|ṁ|m[\u0323\u0307])|aum)'
             r'(?![A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0300-\u036F])',
             re.IGNORECASE,
         )

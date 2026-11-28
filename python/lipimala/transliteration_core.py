@@ -155,7 +155,10 @@ class TransliterationResult:
 
     @classmethod
     def from_json(cls, value: Mapping[str, Any]) -> TransliterationResult:
-        if value.get('schema') != 'indic-script-converter/1':
+        if value.get('schema') not in {
+            'indic-script-converter/1',
+            'exact round-trip-indic-transliteration/1',
+        }:
             raise ValueError('Unsupported transliteration envelope.')
 
         original = str(value['original'])
@@ -288,7 +291,7 @@ def is_common_indic_number_form(value: int | str) -> bool:
 
 def is_brahmic_format_control(value: int | str) -> bool:
     cp = ord(value) if isinstance(value, str) else value
-    return cp == 0x200C or cp == 0x200D or cp == 0x034F
+    return cp in {0x200C, 0x200D, 0x034F} or 0xFE00 <= cp <= 0xFE0F or 0xE0100 <= cp <= 0xE01EF
 
 
 isVedicToneCantillationMark = is_vedic_tone_cantillation_mark

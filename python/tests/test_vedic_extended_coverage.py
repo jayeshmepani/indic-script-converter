@@ -3,13 +3,30 @@ from __future__ import annotations
 from lipimala import (
     AynPolicy,
     BrahmicPlainEnglishOptions,
+    DevanagariRomanizationProfile,
+    GujaratiRomanizationProfile,
     IastPlainEnglishOptions,
+    IastToDevanagariAmbiguousLPolicy,
+    IastToDevanagariOmPolicy,
+    IastToDevanagariOptions,
+    IastToDevanagariUnknownLatinPolicy,
+    IastToGujaratiOmPolicy,
+    IastToGujaratiOptions,
+    IastToGujaratiUnknownLatinPolicy,
+    IndicScriptConversionOptions,
+    IndicScriptUnknownPolicy,
     PlainEnglishRomanizationProfile,
     ScriptToIastOptions,
+    TransliterationResult,
     UnicodeNormalizationForm,
+    to_canonical_devanagari_from_gujarati,
+    to_canonical_gujarati_from_devanagari,
     to_canonical_iast_from_devanagari,
     to_canonical_iast_from_gujarati,
+    to_devanagari,
     to_devanagari_from_iast,
+    to_gujarati,
+    to_gujarati_from_iast,
     to_hunterian_from_devanagari,
     to_hunterian_from_gujarati,
     to_plain_english_from_devanagari,
@@ -174,8 +191,11 @@ def test_sukun_silences_consonant_schwa_but_is_a_nonsegmental_pause_on_vowels() 
 
 
 def test_shadda_geminates_the_consonant() -> None:
-    assert to_canonical_iast_from_gujarati('નૻ') == 'nn'
-    assert to_plain_english_from_gujarati('નૻ') == 'nn'
+    assert to_canonical_iast_from_gujarati('નૻ') == 'nna'
+    assert to_canonical_iast_from_gujarati('ઇનૻ') == 'inna'
+    assert to_canonical_iast_from_gujarati('નૻૺ') == 'nn'
+    assert to_plain_english_from_gujarati('નૻ') == 'nna'
+    assert to_plain_english_from_gujarati('નૻૺ') == 'nn'
 
 
 def test_maddah_elongates_the_vowel() -> None:
@@ -192,16 +212,23 @@ def test_documented_cluster_mappings_resolve_phonetically() -> None:
     assert to_canonical_iast_from_gujarati('ઝ૾') == 'dha'
     assert to_canonical_iast_from_gujarati('ઝ૿') == 'ẓa'
     assert to_canonical_iast_from_gujarati('ક૽') == 'qa'
+    assert to_canonical_iast_from_gujarati('હ૽ૺ') == 'ħ'
     assert to_plain_english_from_gujarati('સ૾') == 'tha'
     assert to_hunterian_from_gujarati('ઝ૿') == 'za'
     assert to_canonical_iast_from_gujarati('ક૽ુ') == 'qu'
+    assert to_canonical_iast_from_gujarati('કુ૽') == 'qu'
+    assert to_canonical_iast_from_gujarati('વએઝા૾') == 'vaedhā'
     assert to_canonical_iast_from_gujarati('ક૽ૺ') == 'q'
-    assert to_canonical_iast_from_gujarati('સ૾ૻ') == 'thth'
+    assert to_canonical_iast_from_gujarati('સ૾ૻ') == 'ththa'
+    assert to_canonical_iast_from_gujarati('સ૾ૻૺ') == 'thth'
 
 
 def test_gujarati_ayn_has_canonical_identity_and_configurable_readable_output() -> None:
     assert to_canonical_iast_from_gujarati('અ૽') == 'ʿa'
     assert to_canonical_iast_from_gujarati('ઇ૽') == 'ʿi'
+    assert to_canonical_iast_from_gujarati('ઉ૽') == 'ʿu'
+    assert to_canonical_iast_from_gujarati('અ૽ૼ') == 'ʿā'
+    assert to_canonical_iast_from_gujarati('અૼ૽') == 'ʿā'
     assert to_plain_english_from_gujarati('અ૽') == "'a"
     assert (
         to_plain_english_from_gujarati('અ૽', BrahmicPlainEnglishOptions(ayn=AynPolicy.DROP)) == 'a'
@@ -221,3 +248,101 @@ def test_legacy_iast_hunterian_behavior_stays_unchanged() -> None:
     hunterian = IastPlainEnglishOptions(profile=PlainEnglishRomanizationProfile.HUNTERIAN)
     assert to_plain_english_from_iast('Sarasvatī', hunterian) == 'Saraswati'
     assert to_hunterian_from_gujarati('નટવર') == 'natvar'
+    assert to_plain_english_from_devanagari('गृह') == 'griha'
+    assert to_plain_english_from_gujarati('ગૃહ') == 'griha'
+    assert to_plain_english_from_iast('gṛha') == 'griha'
+    assert to_plain_english_from_iast('bṛhat') == 'brihat'
+
+
+def test_perfection_audit_regressions() -> None:
+    assert to_devanagari_from_iast('æ') == 'ॲ'
+    assert to_devanagari_from_iast('kæ') == 'कॅ'
+    assert to_devanagari_from_iast('kævalya') == 'कॅवल्य'
+    assert to_devanagari_from_iast(to_canonical_iast_from_devanagari('ॲ')) == 'ॲ'
+    assert to_gujarati_from_iast('æ') == 'ઍ'
+    assert to_gujarati_from_iast('kæ') == 'કૅ'
+
+    assert to_canonical_iast_from_devanagari('ॹ') == 'zha'
+    assert to_devanagari_from_iast(to_canonical_iast_from_devanagari('ॹ')) == 'ॹ'
+    assert to_canonical_iast_from_gujarati('ૹ') == 'zha'
+    assert to_gujarati_from_iast(to_canonical_iast_from_gujarati('ૹ')) == 'ૹ'
+    assert to_devanagari_from_iast('zha', IastToDevanagariOptions(accept_plain_sh=False)) == 'ॹ'
+    assert to_gujarati_from_iast('zha', IastToGujaratiOptions(accept_plain_sh=False)) == 'ૹ'
+
+    assert to_canonical_iast_from_gujarati('ઍ') == 'ê'
+    assert to_canonical_iast_from_gujarati('ઑ') == 'ô'
+    assert to_canonical_devanagari_from_gujarati('ઍઑ') == 'ऍऑ'
+    assert to_canonical_devanagari_from_gujarati('બૅન્ક') == 'बॅन्क'
+    assert to_canonical_devanagari_from_gujarati('ઑફિસ') == 'ऑफिस'
+    assert to_gujarati_from_iast('ĕka') == 'એક'
+    assert to_gujarati_from_iast('ŏjas') == 'ઓજસ્'
+
+    assert (
+        to_devanagari(
+            'oṃ', IastToDevanagariOptions(om_policy=IastToDevanagariOmPolicy.USE_OM_SIGN)
+        ).rendered
+        == 'ॐ'
+    )
+    assert (
+        to_gujarati(
+            'oṃ', IastToGujaratiOptions(om_policy=IastToGujaratiOmPolicy.USE_OM_SIGN)
+        ).rendered
+        == 'ૐ'
+    )
+
+    assert to_gujarati_from_iast('ɠa') == 'ગ઼'
+    assert to_gujarati_from_iast('ʄa') == 'જ઼'
+    assert to_gujarati_from_iast('\u0af0') == '૰'
+    assert to_gujarati_from_iast('k\u0afa') == 'કૺ'
+    assert to_gujarati_from_iast('n\u0afba') == 'નૻ'
+    assert to_gujarati_from_iast('k\u0afdu') == 'ક૽ુ'
+
+    assert (
+        to_devanagari_from_iast(
+            'ē',
+            IastToDevanagariOptions(
+                profile=DevanagariRomanizationProfile.STRICT_IAST,
+                unknown_latin_policy=IastToDevanagariUnknownLatinPolicy.PASS_THROUGH,
+            ),
+        )
+        == 'ē'
+    )
+    assert (
+        to_gujarati_from_iast(
+            'ē',
+            IastToGujaratiOptions(
+                profile=GujaratiRomanizationProfile.STRICT_IAST,
+                unknown_latin_policy=IastToGujaratiUnknownLatinPolicy.BRACKET,
+            ),
+        )
+        == '[ē]'
+    )
+    assert (
+        to_devanagari_from_iast(
+            'kḹa',
+            IastToDevanagariOptions(
+                ambiguous_l_policy=IastToDevanagariAmbiguousLPolicy.PREFER_CONSONANT,
+            ),
+        )
+        == 'कॣअ'
+    )
+
+    strict = IndicScriptConversionOptions(unknown_policy=IndicScriptUnknownPolicy.THROW_ERROR)
+    assert (
+        to_canonical_gujarati_from_devanagari('राम।राम॥क॑ख॒कॎकॎेकॎाकॎोॸ\u0900ꣾ', strict)
+        == 'રામ।રામ॥ક॑ખ॒કેકૈકોકૌડઁઐ'
+    )
+    assert to_canonical_devanagari_from_gujarati('રામ।રામ॥ક॑ખ॒', strict) == 'राम।राम॥क॑ख॒'
+    assert to_canonical_iast_from_devanagari('क\ufe0f') == 'ka'
+    assert to_canonical_iast_from_gujarati('ક\ufe0f') == 'ka'
+
+    assert to_devanagari_from_iast('façade-mantra') == 'फ़सदे-मन्त्र'
+    assert to_devanagari_from_iast('naïve-vedānta') == 'नैवे-वेदान्त'
+    assert to_devanagari_from_iast('Łódź-kṣetra') == 'लो॑द्ज़्-क्षेत्र'
+    assert to_devanagari_from_iast('a\u030f') == 'अ᳚'
+
+    res = to_devanagari('Kṛṣṇa')
+    payload = res.to_json()
+    assert payload['schema'] == 'indic-script-converter/1'
+    payload['schema'] = 'exact round-trip-indic-transliteration/1'
+    assert TransliterationResult.from_json(payload).rendered == res.rendered
