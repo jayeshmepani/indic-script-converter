@@ -1,6 +1,6 @@
 # `lipimala` — Scientific, Mathematical & Linguistic Roadmap
 
-**Scope:** Post-1.2.1 conceptual, mathematical, and linguistic specification for Indic script conversion, phonological analysis, and quantitative text measurement  
+**Scope:** Post-1.2.1 conceptual, mathematical, and linguistic specification for Indic script conversion, phonological analysis, and quantitative text measurement
 **Status:** Architectural & Linguistic Specification (non-breaking to existing default conversions)
 
 ---
@@ -48,9 +48,9 @@ In Indic writing systems, character counts, visual rendering order, grapheme clu
 
 #### Why Visual Order and Lossy Romanization Cannot Drive Linguistic Analysis
 
-1. **Logical vs. Visual Order:**  
+1. **Logical vs. Visual Order:**
    In Devanagari `कि` and Gujarati `કિ`, the short vowel sign (`ि` / `િ`) renders visually _before_ the consonant even though Unicode encodes it logically _after_ the consonant (`क + ि` / `ક + િ`). Encoded length, visual position, and phonological structure must therefore never be conflated.
-2. **Evidence Erasure in Lossy Transcription:**  
+2. **Evidence Erasure in Lossy Transcription:**
    **Transliteration** (reversible or systematic grapheme mapping), **transcription** (sound representation), and **natural romanization** (reader-oriented plain spelling) serve different functions. Whenever a rendering merges short and long vowels (_a/ā_), dental and retroflex stops (_t/ṭ_), sibilants (_ś/ṣ_), or nasalization contrasts (_anusvāra_ vs. _candrabindu_), downstream phonological or structural analysis cannot reliably reconstruct those contrasts from the lossy rendering alone.
 
 **Governing Principle:** Any linguistic, syllabic, or weight inspection must operate directly on the original Brahmic script (with any normalization kept separate), never on lossy plain-Latin or Hunterian text.
@@ -528,10 +528,7 @@ H(X)=-\sum_i p_i\log_2 p_i
 $$
 
 $$
-\begin{aligned}
-H(Y\mid X)&=-\sum_{x,y}p(x,y)\log_2 p(y\mid x)\\
-I(X;Y)&=H(Y)-H(Y\mid X)
-\end{aligned}
+H(Y\mid X)=-\sum_{x,y}p(x,y)\log_2 p(y\mid x), \qquad I(X;Y)=H(Y)-H(Y\mid X)
 $$
 
 Here $H(X \mid Y)$ directly formalizes the residual ambiguity introduced when a lossy conversion maps source sequence $X$ to target sequence $Y$.
@@ -541,10 +538,7 @@ Here $H(X \mid Y)$ directly formalizes the residual ambiguity introduced when a 
 Under a declared sequence model, tokenizer, and context window:
 
 $$
-\begin{aligned}
-s_t&=-\log_2 P(x_t\mid x_{\lt t})\\
-\mathrm{PPL}&=\exp\left[-\frac{1}{N}\sum_{t=1}^{N}\ln P(x_t\mid\text{context})\right]
-\end{aligned}
+s_t=-\log_2 P(x_t\mid x_{\lt t}), \qquad \mathrm{PPL}=\exp\left[-\frac{1}{N}\sum_{t=1}^{N}\ln P(x_t\mid\text{context})\right]
 $$
 
 Use the same model, tokenizer, and context and report the scoring unit; masked-model pseudo-perplexity differs from autoregressive `PPL`.
@@ -624,12 +618,11 @@ $$
 For a declared, nonempty comparator corpus $C$, raw distance $N$, maximum similarity $S_{\max}$, bounded descriptive novelty $N_b$, and adjacent-segment cohesion $C_{\mathrm{adj}}$ across $m\geq 2$ consecutive segments are:
 
 $$
-\begin{aligned}
-N&=1-\max_{c\in C}\mathrm{sim}(\mathbf{e}_{p},\mathbf{e}_{c})\\
-S_{\max}&=\max_{c\in C}\cos(\mathbf{e}_{p},\mathbf{e}_{c})\\
-N_b&=1-\frac{1+S_{\max}}{2}\in[0,1]\\
-C_{\mathrm{adj}}&=\frac{1}{m-1}\sum_{i=1}^{m-1}\cos(\mathbf{e}_{i},\mathbf{e}_{i+1})
-\end{aligned}
+N=1-\max_{c\in C}\mathrm{sim}(\mathbf{e}_p,\mathbf{e}_c), \qquad S_{\max}=\max_{c\in C}\cos(\mathbf{e}_p,\mathbf{e}_c)
+$$
+
+$$
+N_b=1-\frac{1+S_{\max}}{2}\in[0,1], \qquad C_{\mathrm{adj}}=\frac{1}{m-1}\sum_{i=1}^{m-1}\cos(\mathbf{e}_i,\mathbf{e}_{i+1})
 $$
 
 ---
