@@ -67,6 +67,14 @@ test('type-token ratio and entropy retain the caller token sequence', () => {
         status: 'observed',
         typeTokenRatio: 0.75,
         entropyBits: 1.5,
+        hapaxCount: 2,
+        dislegomenaCount: 1,
+        hapaxTypeRatio: 2 / 3,
+        hapaxTokenRatio: 0.5,
+        dislegomenaTypeRatio: 1 / 3,
+        yuleK: 1250,
+        simpsonConcentration: 1 / 6,
+        simpsonDiversity: 1 - 1 / 6,
     });
     assert.deepEqual(inspectTokenStatistics([]), {
         original: [],
@@ -75,8 +83,17 @@ test('type-token ratio and entropy retain the caller token sequence', () => {
         status: 'unavailable',
         typeTokenRatio: null,
         entropyBits: null,
+        hapaxCount: 0,
+        dislegomenaCount: 0,
+        hapaxTypeRatio: null,
+        hapaxTokenRatio: null,
+        dislegomenaTypeRatio: null,
+        yuleK: null,
+        simpsonConcentration: null,
+        simpsonDiversity: null,
     });
     assert.throws(() => inspectTokenStatistics([1]), TypeError);
+    assert.equal(inspectTokenStatistics(['a']).simpsonConcentration, null);
     assert.equal(
         inspectTokenStatistics(['a', 'b', 'b', 'c', 'c', 'c', 'c']).entropyBits,
         1.3787834934861753,

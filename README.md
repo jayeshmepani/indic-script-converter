@@ -121,9 +121,11 @@ inspects the original text without normalization, and its clusters join back to
 the original input. Malformed input is retained with an unavailable status.
 
 `inspectTokenStatistics` (Python: `inspect_token_statistics`) computes the
-type-token ratio and unigram Shannon entropy in bits from a caller-supplied
-list of tokens. Tokens are compared exactly as supplied. For an empty list,
-both measures are unavailable while the token and type counts are zero.
+type-token ratio, unigram Shannon entropy in bits, hapax and dislegomena counts
+and ratios, Yule's K, and Simpson concentration and diversity from a
+caller-supplied list of tokens. Tokens are compared exactly as supplied. For
+an empty list, ratios and measures are unavailable while counts are zero.
+Simpson measures are unavailable when fewer than two tokens are supplied.
 Entropy uses a fixed-order binary64 approximation of the base-2 logarithm,
 with matching arithmetic across the four runtimes.
 `inspectMovingAverageTtr` (Python: `inspect_moving_average_ttr`) computes

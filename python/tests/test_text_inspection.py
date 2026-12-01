@@ -63,6 +63,14 @@ def test_token_statistics():
         'status': 'observed',
         'typeTokenRatio': 0.75,
         'entropyBits': 1.5,
+        'hapaxCount': 2,
+        'dislegomenaCount': 1,
+        'hapaxTypeRatio': 2 / 3,
+        'hapaxTokenRatio': 0.5,
+        'dislegomenaTypeRatio': 1 / 3,
+        'yuleK': 1250.0,
+        'simpsonConcentration': 1 / 6,
+        'simpsonDiversity': 1 - 1 / 6,
     }
     assert inspect_token_statistics([]) == {
         'original': [],
@@ -71,9 +79,18 @@ def test_token_statistics():
         'status': 'unavailable',
         'typeTokenRatio': None,
         'entropyBits': None,
+        'hapaxCount': 0,
+        'dislegomenaCount': 0,
+        'hapaxTypeRatio': None,
+        'hapaxTokenRatio': None,
+        'dislegomenaTypeRatio': None,
+        'yuleK': None,
+        'simpsonConcentration': None,
+        'simpsonDiversity': None,
     }
     with pytest.raises(TypeError):
         inspect_token_statistics([1])
+    assert inspect_token_statistics(['a'])['simpsonConcentration'] is None
     assert (
         inspect_token_statistics(['a', 'b', 'b', 'c', 'c', 'c', 'c'])['entropyBits']
         == 1.3787834934861753

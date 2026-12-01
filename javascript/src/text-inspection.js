@@ -132,13 +132,29 @@ export function inspectTokenStatistics(tokens) {
             status: 'unavailable',
             typeTokenRatio: null,
             entropyBits: null,
+            hapaxCount: 0,
+            dislegomenaCount: 0,
+            hapaxTypeRatio: null,
+            hapaxTokenRatio: null,
+            dislegomenaTypeRatio: null,
+            yuleK: null,
+            simpsonConcentration: null,
+            simpsonDiversity: null,
         };
     }
     let entropyBits = 0;
+    let hapaxCount = 0;
+    let dislegomenaCount = 0;
+    let frequencySquares = 0;
     for (const frequency of frequencies.values()) {
         const probability = frequency / tokenCount;
         entropyBits -= probability * deterministicLog2(probability);
+        if (frequency === 1) hapaxCount += 1;
+        if (frequency === 2) dislegomenaCount += 1;
+        frequencySquares += frequency * frequency;
     }
+    const concentration =
+        tokenCount > 1 ? (frequencySquares - tokenCount) / (tokenCount * (tokenCount - 1)) : null;
     return {
         original,
         tokenCount,
@@ -146,6 +162,14 @@ export function inspectTokenStatistics(tokens) {
         status: 'observed',
         typeTokenRatio: typeCount / tokenCount,
         entropyBits,
+        hapaxCount,
+        dislegomenaCount,
+        hapaxTypeRatio: hapaxCount / typeCount,
+        hapaxTokenRatio: hapaxCount / tokenCount,
+        dislegomenaTypeRatio: dislegomenaCount / typeCount,
+        yuleK: (10000 * (frequencySquares - tokenCount)) / (tokenCount * tokenCount),
+        simpsonConcentration: concentration,
+        simpsonDiversity: concentration === null ? null : 1 - concentration,
     };
 }
 

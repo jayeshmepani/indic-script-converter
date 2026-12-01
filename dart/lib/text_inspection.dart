@@ -177,13 +177,30 @@ Map<String, Object?> inspectTokenStatistics(List<String> tokens) {
       'status': 'unavailable',
       'typeTokenRatio': null,
       'entropyBits': null,
+      'hapaxCount': 0,
+      'dislegomenaCount': 0,
+      'hapaxTypeRatio': null,
+      'hapaxTokenRatio': null,
+      'dislegomenaTypeRatio': null,
+      'yuleK': null,
+      'simpsonConcentration': null,
+      'simpsonDiversity': null,
     };
   }
   var entropy = 0.0;
+  var hapaxCount = 0;
+  var dislegomenaCount = 0;
+  var frequencySquares = 0;
   for (final frequency in frequencies.values) {
     final probability = frequency / tokenCount;
     entropy -= probability * _deterministicLog2(probability);
+    if (frequency == 1) hapaxCount++;
+    if (frequency == 2) dislegomenaCount++;
+    frequencySquares += frequency * frequency;
   }
+  final double? concentration = tokenCount > 1
+      ? (frequencySquares - tokenCount) / (tokenCount * (tokenCount - 1))
+      : null;
   return {
     'original': original,
     'tokenCount': tokenCount,
@@ -191,6 +208,14 @@ Map<String, Object?> inspectTokenStatistics(List<String> tokens) {
     'status': 'observed',
     'typeTokenRatio': typeCount / tokenCount,
     'entropyBits': entropy,
+    'hapaxCount': hapaxCount,
+    'dislegomenaCount': dislegomenaCount,
+    'hapaxTypeRatio': hapaxCount / typeCount,
+    'hapaxTokenRatio': hapaxCount / tokenCount,
+    'dislegomenaTypeRatio': dislegomenaCount / typeCount,
+    'yuleK': 10000 * (frequencySquares - tokenCount) / (tokenCount * tokenCount),
+    'simpsonConcentration': concentration,
+    'simpsonDiversity': concentration == null ? null : 1 - concentration,
   };
 }
 

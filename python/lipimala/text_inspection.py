@@ -147,11 +147,30 @@ def inspect_token_statistics(tokens: list[str]) -> dict:
             'status': 'unavailable',
             'typeTokenRatio': None,
             'entropyBits': None,
+            'hapaxCount': 0,
+            'dislegomenaCount': 0,
+            'hapaxTypeRatio': None,
+            'hapaxTokenRatio': None,
+            'dislegomenaTypeRatio': None,
+            'yuleK': None,
+            'simpsonConcentration': None,
+            'simpsonDiversity': None,
         }
     entropy = 0.0
+    hapax_count = 0
+    dislegomena_count = 0
+    frequency_squares = 0
     for frequency in frequencies.values():
         probability = frequency / token_count
         entropy -= probability * _deterministic_log2(probability)
+        hapax_count += frequency == 1
+        dislegomena_count += frequency == 2
+        frequency_squares += frequency * frequency
+    concentration = (
+        (frequency_squares - token_count) / (token_count * (token_count - 1))
+        if token_count > 1
+        else None
+    )
     return {
         'original': original,
         'tokenCount': token_count,
@@ -159,6 +178,14 @@ def inspect_token_statistics(tokens: list[str]) -> dict:
         'status': 'observed',
         'typeTokenRatio': type_count / token_count,
         'entropyBits': entropy,
+        'hapaxCount': hapax_count,
+        'dislegomenaCount': dislegomena_count,
+        'hapaxTypeRatio': hapax_count / type_count,
+        'hapaxTokenRatio': hapax_count / token_count,
+        'dislegomenaTypeRatio': dislegomena_count / type_count,
+        'yuleK': 10000 * (frequency_squares - token_count) / (token_count * token_count),
+        'simpsonConcentration': concentration,
+        'simpsonDiversity': None if concentration is None else 1 - concentration,
     }
 
 

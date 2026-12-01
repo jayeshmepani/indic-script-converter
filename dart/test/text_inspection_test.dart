@@ -63,6 +63,14 @@ void main() {
       'status': 'observed',
       'typeTokenRatio': 0.75,
       'entropyBits': 1.5,
+      'hapaxCount': 2,
+      'dislegomenaCount': 1,
+      'hapaxTypeRatio': 2 / 3,
+      'hapaxTokenRatio': 0.5,
+      'dislegomenaTypeRatio': 1 / 3,
+      'yuleK': 1250.0,
+      'simpsonConcentration': 1 / 6,
+      'simpsonDiversity': 1 - 1 / 6,
     });
     expect(inspectTokenStatistics([]), <String, Object?>{
       'original': <String>[],
@@ -71,6 +79,14 @@ void main() {
       'status': 'unavailable',
       'typeTokenRatio': null,
       'entropyBits': null,
+      'hapaxCount': 0,
+      'dislegomenaCount': 0,
+      'hapaxTypeRatio': null,
+      'hapaxTokenRatio': null,
+      'dislegomenaTypeRatio': null,
+      'yuleK': null,
+      'simpsonConcentration': null,
+      'simpsonDiversity': null,
     });
     expect(
       inspectTokenStatistics([
@@ -84,6 +100,7 @@ void main() {
       ])['entropyBits'],
       1.3787834934861753,
     );
+    expect(inspectTokenStatistics(['a'])['simpsonConcentration'], isNull);
   });
   test('entropy matches cross-runtime binary64 vectors', () {
     final cases = jsonDecode(
