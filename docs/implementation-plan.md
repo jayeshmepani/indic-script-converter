@@ -10,7 +10,7 @@
 
 A percentage is an **exact count of the explicitly named checklist items in that row**, not an estimate of lines of code, linguistic accuracy, effort, test coverage, or overall project completion. For example, 2/5 means that two of five listed components have the narrowly described implementation. A 100% row means its stated implementation checklist exists in the four ports and has tests; it is not proof of correctness on every input, full parity for all possible values, or completion of a wider roadmap section. Some entries are partial despite working code because metadata, source evidence, integration, or empirical validation is missing.
 
-`0%` means no dedicated post-1.2.1 implementation for the specifically named deliverable was identified in this snapshot. Existing conversion routines may contain related behavior and must not be mistaken for a complete new analysis subsystem. `N/A` means excluded, not incomplete. Do not add these fractions together to produce an overall roadmap percentage: their units overlap and linguistic curation and validation are not equal-sized tasks.
+`0%` means no dedicated post-1.2.1 implementation for the specifically named deliverable was identified in this snapshot. Existing conversion routines may contain related behavior and must not be mistaken for a complete new analysis subsystem. In this status inventory, `N/A` means excluded from scope, not incomplete. In a runtime result, `N/A` instead means that a measure does not apply to the particular input or context; it does not mean the feature itself is excluded. Do not add these fractions together to produce an overall roadmap percentage: their units overlap and linguistic curation and validation are not equal-sized tasks.
 
 ## Scope and constraints
 
