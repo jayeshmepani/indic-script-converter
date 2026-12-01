@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { inspectUnicodeScalars } from '../src/index.js';
+import { readFileSync } from 'node:fs';
+import { inspectGraphemes, inspectUnicodeScalars } from '../src/index.js';
 
 test('inspects original Unicode scalar values without normalization', () => {
     assert.deepEqual(inspectUnicodeScalars('कि𑬀'), {
@@ -26,5 +27,26 @@ test('inspects original Unicode scalar values without normalization', () => {
             scalarCount: null,
             scalars: null,
         });
+        assert.deepEqual(inspectGraphemes(text), {
+            original: text,
+            status: 'unavailable',
+            count: null,
+            boundaries: null,
+            clusters: null,
+        });
     }
+});
+
+test('Unicode 18 extended grapheme break conformance', () => {
+    const cases = JSON.parse(
+        readFileSync(new URL('./grapheme-break-test.txt', import.meta.url), 'utf8'),
+    );
+    for (const [scalars, expected] of cases) {
+        const input = String.fromCodePoint(...scalars);
+        const result = inspectGraphemes(input);
+        assert.deepEqual(result.boundaries, expected);
+        assert.equal(result.clusters.join(''), input);
+    }
+    const count = cases.length;
+    assert.equal(count, 853);
 });

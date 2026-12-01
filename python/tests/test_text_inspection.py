@@ -1,4 +1,7 @@
-from lipimala import inspect_unicode_scalars
+import json
+from pathlib import Path
+
+from lipimala import inspect_graphemes, inspect_unicode_scalars
 
 
 def test_inspects_original_unicode_scalars():
@@ -22,3 +25,22 @@ def test_inspects_original_unicode_scalars():
             'scalarCount': None,
             'scalars': None,
         }
+        assert inspect_graphemes(text) == {
+            'original': text,
+            'status': 'unavailable',
+            'count': None,
+            'boundaries': None,
+            'clusters': None,
+        }
+
+
+def test_unicode_18_grapheme_conformance():
+    cases = json.loads(
+        Path(__file__).with_name('grapheme-break-test.txt').read_text(encoding='utf8')
+    )
+    for scalars, expected in cases:
+        text = ''.join(map(chr, scalars))
+        result = inspect_graphemes(text)
+        assert result['boundaries'] == expected
+        assert ''.join(result['clusters']) == text
+    assert len(cases) == 853

@@ -115,6 +115,11 @@ metadata. If the input contains an unpaired surrogate, the original input is
 retained and the scalar status is `unavailable`, with a null count and values.
 Scalar counts differ from grapheme, akṣara, and spoken syllable counts.
 
+`inspectGraphemes` (Python: `inspect_graphemes`) returns Unicode 18.0
+extended grapheme clusters and their boundaries in Unicode scalar offsets. It
+inspects the original text without normalization, and its clusters join back to
+the original input. Malformed input is retained with an unavailable status.
+
 ## Exact source recovery
 
 Visible transliteration may not retain distinctions such as capitalization, input aliases, or Unicode normalization. Use a `TransliterationResult` envelope when source and rendered text should travel together:
