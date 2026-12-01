@@ -108,8 +108,11 @@ void main() {
   test('moving average TTR uses exact token windows', () {
     final tokens = ['rain', 'rain', 'falls', 'softly'];
     expect(inspectMovingAverageTtr(tokens, 2), <String, Object?>{
-      'original': tokens, 'windowSize': 2, 'windowCount': 3,
-      'status': 'observed', 'movingAverageTtr': 5 / 6,
+      'original': tokens,
+      'windowSize': 2,
+      'windowCount': 3,
+      'status': 'observed',
+      'movingAverageTtr': 5 / 6,
     });
     expect(inspectMovingAverageTtr(tokens, 1)['movingAverageTtr'], 1);
     expect(inspectMovingAverageTtr(tokens, 4)['movingAverageTtr'], 0.75);

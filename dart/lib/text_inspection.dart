@@ -195,14 +195,22 @@ Map<String, Object?> inspectTokenStatistics(List<String> tokens) {
 }
 
 /// Calculates moving-average type-token ratio for a selected window.
-Map<String, Object?> inspectMovingAverageTtr(List<String> tokens, int windowSize) {
+Map<String, Object?> inspectMovingAverageTtr(
+  List<String> tokens,
+  int windowSize,
+) {
   if (windowSize <= 0 || windowSize > 9007199254740991) {
     throw RangeError('Window size must be a positive safe integer');
   }
   final original = List<String>.of(tokens);
   if (original.length < windowSize) {
-    return {'original': original, 'windowSize': windowSize, 'windowCount': 0,
-      'status': 'unavailable', 'movingAverageTtr': null};
+    return {
+      'original': original,
+      'windowSize': windowSize,
+      'windowCount': 0,
+      'status': 'unavailable',
+      'movingAverageTtr': null,
+    };
   }
   final counts = <String, int>{};
   for (var i = 0; i < windowSize; i++) {
@@ -222,6 +230,11 @@ Map<String, Object?> inspectMovingAverageTtr(List<String> tokens, int windowSize
     counts[incoming] = (counts[incoming] ?? 0) + 1;
     total += counts.length / windowSize;
   }
-  return {'original': original, 'windowSize': windowSize, 'windowCount': windowCount,
-    'status': 'observed', 'movingAverageTtr': total / windowCount};
+  return {
+    'original': original,
+    'windowSize': windowSize,
+    'windowCount': windowCount,
+    'status': 'observed',
+    'movingAverageTtr': total / windowCount,
+  };
 }
