@@ -105,6 +105,15 @@ The Brahmic converters support Devanagari and Gujarati, including their assigned
 
 Vowels, consonants, nasal and visarga signs, Gujarati Arabic-transliteration marks, editorial signs, and numeric symbols are handled according to their role. Unknown or unassigned characters follow the selected unknown-character policy.
 
+## Unicode scalar inspection
+
+`inspectUnicodeScalars` (Python: `inspect_unicode_scalars`) returns the original
+text, its Unicode scalar count, and the scalar values in logical order. For
+`कि𑬀`, the count is 3 and the values are `[0x0915, 0x093F, 0x11B00]`.
+The input is inspected as supplied, including combining marks and invisible
+metadata. Invalid surrogate values are rejected. Scalar counts differ from
+grapheme, akṣara, and spoken syllable counts.
+
 ## Exact source recovery
 
 Visible transliteration may not retain distinctions such as capitalization, input aliases, or Unicode normalization. Use a `TransliterationResult` envelope when source and rendered text should travel together:

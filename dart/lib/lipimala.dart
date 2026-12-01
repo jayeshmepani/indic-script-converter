@@ -9,3 +9,4 @@ export 'latn_iast_transcription.dart' hide RomanizationProfile;
 export 'list_converters.dart';
 export 'transliteration_core.dart';
 export 'transliteration_result.dart';
+export 'text_inspection.dart';
