@@ -1,0 +1,24 @@
+name: Inspection formatting diagnostics
+on: [pull_request]
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: dart-lang/setup-dart@v1
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+      - run: composer install --prefer-dist --no-interaction
+        working-directory: php
+      - name: Show Dart formatting
+        run: |
+          dart format dart/lib/src/validation/semantics.dart dart/test/semantics_test.dart
+          git diff -- dart/lib/src/validation/semantics.dart dart/test/semantics_test.dart
+      - name: Show PHP formatting
+        run: |
+          ./vendor/bin/pint src/Validation/Semantics.php tests/run.php
+          git diff -- src/Validation/Semantics.php tests/run.php
+        working-directory: php

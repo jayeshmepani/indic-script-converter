@@ -198,7 +198,7 @@ Map<String, Object?> inspectTokenStatistics(List<String> tokens) {
     if (frequency == 2) dislegomenaCount++;
     frequencySquares += frequency * frequency;
   }
-  final double? concentration = tokenCount > 1
+  final concentration = tokenCount > 1
       ? (frequencySquares - tokenCount) / (tokenCount * (tokenCount - 1))
       : null;
   return {
