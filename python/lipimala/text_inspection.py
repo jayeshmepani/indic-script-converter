@@ -7,8 +7,18 @@ def inspect_unicode_scalars(text: str) -> dict:
         raise TypeError('Expected a string')
     scalars = [ord(character) for character in text]
     if any(0xD800 <= value <= 0xDFFF for value in scalars):
-        raise ValueError('Text contains an unpaired surrogate')
-    return {'original': text, 'scalarCount': len(scalars), 'scalars': scalars}
+        return {
+            'original': text,
+            'scalarStatus': 'unavailable',
+            'scalarCount': None,
+            'scalars': None,
+        }
+    return {
+        'original': text,
+        'scalarStatus': 'observed',
+        'scalarCount': len(scalars),
+        'scalars': scalars,
+    }
 
 
 inspectUnicodeScalars = inspect_unicode_scalars

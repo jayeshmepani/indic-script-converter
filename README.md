@@ -111,8 +111,9 @@ Vowels, consonants, nasal and visarga signs, Gujarati Arabic-transliteration mar
 text, its Unicode scalar count, and the scalar values in logical order. For
 `कि𑬀`, the count is 3 and the values are `[0x0915, 0x093F, 0x11B00]`.
 The input is inspected as supplied, including combining marks and invisible
-metadata. Invalid surrogate values are rejected. Scalar counts differ from
-grapheme, akṣara, and spoken syllable counts.
+metadata. If the input contains an unpaired surrogate, the original input is
+retained and the scalar status is `unavailable`, with a null count and values.
+Scalar counts differ from grapheme, akṣara, and spoken syllable counts.
 
 ## Exact source recovery
 
