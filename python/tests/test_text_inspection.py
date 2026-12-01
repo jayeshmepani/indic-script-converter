@@ -3,11 +3,14 @@ import pytest
 
 
 def test_inspects_original_unicode_scalars():
-    assert inspect_unicode_scalars('કિ𑬀') == {
-        'original': 'કિ𑬀',
+    assert inspect_unicode_scalars('कि𑬀') == {
+        'original': 'कि𑬀',
         'scalarCount': 3,
-        'scalars': [0xA95, 0xABF, 0x11B00],
+        'scalars': [0x915, 0x93F, 0x11B00],
     }
     assert inspect_unicode_scalars('') == {'original': '', 'scalarCount': 0, 'scalars': []}
+    assert inspect_unicode_scalars('a\u0304॑\U000e0001')['scalars'] == [0x61, 0x304, 0x951, 0xE0001]
     with pytest.raises(ValueError):
         inspect_unicode_scalars('\ud800')
+    with pytest.raises(ValueError):
+        inspect_unicode_scalars('\udfff')
