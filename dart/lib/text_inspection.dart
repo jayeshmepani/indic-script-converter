@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:math' as math;
 
 import 'grapheme_data.dart';
 
@@ -143,6 +142,24 @@ Map<String, Object?> inspectGraphemes(String text) {
   };
 }
 
+double _deterministicLog2(double probability) {
+  var x = probability;
+  var exponent = 0;
+  while (x < 1) {
+    x *= 2;
+    exponent--;
+  }
+  final y = (x - 1) / (x + 1);
+  final square = y * y;
+  var term = y;
+  var series = 0.0;
+  for (var i = 0; i < 32; i++) {
+    series += term / (2 * i + 1);
+    term *= square;
+  }
+  return exponent + (2 * series) * 1.4426950408889634;
+}
+
 /// Measures type-token ratio and unigram entropy over caller-supplied tokens.
 Map<String, Object?> inspectTokenStatistics(List<String> tokens) {
   final original = List<String>.of(tokens);
@@ -165,7 +182,7 @@ Map<String, Object?> inspectTokenStatistics(List<String> tokens) {
   var entropy = 0.0;
   for (final frequency in frequencies.values) {
     final probability = frequency / tokenCount;
-    entropy -= probability * (math.log(probability) / math.ln2);
+    entropy -= probability * _deterministicLog2(probability);
   }
   return {
     'original': original,

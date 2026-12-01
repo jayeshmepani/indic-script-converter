@@ -1,7 +1,6 @@
 """Inspection of the original Unicode scalar sequence."""
 
 import json
-import math
 
 from ._grapheme_data import DATA
 
@@ -115,6 +114,22 @@ def inspect_graphemes(text: str) -> dict:
 inspectGraphemes = inspect_graphemes
 
 
+def _deterministic_log2(probability: float) -> float:
+    """Use fixed-order binary64 arithmetic for probabilities in (0, 1]."""
+    x = probability
+    exponent = 0
+    while x < 1:
+        x *= 2
+        exponent -= 1
+    y = (x - 1) / (x + 1)
+    square = y * y
+    term, series = y, 0.0
+    for i in range(32):
+        series += term / (2 * i + 1)
+        term *= square
+    return exponent + (2 * series) * 1.4426950408889634
+
+
 def inspect_token_statistics(tokens: list[str]) -> dict:
     """Measure type-token ratio and unigram entropy over supplied tokens."""
     if not isinstance(tokens, list) or any(not isinstance(token, str) for token in tokens):
@@ -136,7 +151,7 @@ def inspect_token_statistics(tokens: list[str]) -> dict:
     entropy = 0.0
     for frequency in frequencies.values():
         probability = frequency / token_count
-        entropy -= probability * (math.log(probability) / math.log(2))
+        entropy -= probability * _deterministic_log2(probability)
     return {
         'original': original,
         'tokenCount': token_count,

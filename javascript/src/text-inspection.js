@@ -94,6 +94,26 @@ export function inspectGraphemes(text) {
 
 export const inspect_graphemes = inspectGraphemes;
 
+// Range reduction followed by the atanh series gives the same operation order
+// on each runtime. Inputs here are probabilities in (0, 1].
+function deterministicLog2(probability) {
+    let x = probability;
+    let exponent = 0;
+    while (x < 1) {
+        x *= 2;
+        exponent -= 1;
+    }
+    const y = (x - 1) / (x + 1);
+    const square = y * y;
+    let term = y;
+    let series = 0;
+    for (let i = 0; i < 32; i += 1) {
+        series += term / (2 * i + 1);
+        term *= square;
+    }
+    return exponent + 2 * series * 1.4426950408889634;
+}
+
 /** Measure type-token ratio and unigram entropy over caller-supplied tokens. */
 export function inspectTokenStatistics(tokens) {
     if (!Array.isArray(tokens) || tokens.some((token) => typeof token !== 'string')) {
@@ -117,7 +137,7 @@ export function inspectTokenStatistics(tokens) {
     let entropyBits = 0;
     for (const frequency of frequencies.values()) {
         const probability = frequency / tokenCount;
-        entropyBits -= probability * (Math.log(probability) / Math.LN2);
+        entropyBits -= probability * deterministicLog2(probability);
     }
     return {
         original,

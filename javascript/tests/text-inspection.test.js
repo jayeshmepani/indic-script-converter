@@ -74,6 +74,17 @@ test('type-token ratio and entropy retain the caller token sequence', () => {
     assert.throws(() => inspectTokenStatistics([1]), TypeError);
     assert.equal(
         inspectTokenStatistics(['a', 'b', 'b', 'c', 'c', 'c', 'c']).entropyBits,
-        1.3787834934861756,
+        1.3787834934861753,
     );
+});
+
+test('entropy matches cross-runtime binary64 vectors', () => {
+    const cases = JSON.parse(
+        readFileSync(new URL('./entropy-parity.txt', import.meta.url), 'utf8'),
+    );
+    for (const [a, b, expected] of cases) {
+        const tokens = [...Array(a).fill('a'), ...Array(b).fill('b')];
+        assert.equal(inspectTokenStatistics(tokens).entropyBits, expected);
+    }
+    assert.equal(cases.length, 144);
 });

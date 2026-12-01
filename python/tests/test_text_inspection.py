@@ -1,4 +1,5 @@
 import json
+import math
 from pathlib import Path
 
 from lipimala import inspect_graphemes, inspect_token_statistics, inspect_unicode_scalars
@@ -70,5 +71,15 @@ def test_token_statistics():
         inspect_token_statistics([1])
     assert (
         inspect_token_statistics(['a', 'b', 'b', 'c', 'c', 'c', 'c'])['entropyBits']
-        == 1.3787834934861756
+        == 1.3787834934861753
     )
+
+
+def test_entropy_cross_runtime_and_math():
+    cases = json.loads(Path(__file__).with_name('entropy-parity.txt').read_text(encoding='utf8'))
+    for a, b, expected in cases:
+        result = inspect_token_statistics(['a'] * a + ['b'] * b)['entropyBits']
+        reference = -sum((n / (a + b)) * math.log2(n / (a + b)) for n in (a, b))
+        assert result == expected
+        assert abs(result - reference) < 3e-15
+    assert len(cases) == 144
