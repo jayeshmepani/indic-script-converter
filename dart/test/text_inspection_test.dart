@@ -48,7 +48,7 @@ void main() {
       final text = String.fromCharCodes(scalars);
       final result = inspectGraphemes(text);
       expect(result['boundaries'], expected);
-      expect((result['clusters'] as List<String>).join(), text);
+      expect((result['clusters']! as List<String>).join(), text);
     }
     expect(cases.length, 853);
   });
