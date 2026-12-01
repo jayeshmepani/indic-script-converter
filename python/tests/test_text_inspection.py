@@ -45,6 +45,7 @@ def test_unicode_18_grapheme_conformance():
         assert result['boundaries'] == expected
         assert ''.join(result['clusters']) == text
     assert len(cases) == 853
+    assert inspect_graphemes('🇮' * 2049)['count'] == 1025
 
 
 def test_token_statistics():

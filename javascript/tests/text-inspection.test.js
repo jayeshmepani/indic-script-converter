@@ -49,6 +49,7 @@ test('Unicode 18 extended grapheme break conformance', () => {
     }
     const count = cases.length;
     assert.equal(count, 853);
+    assert.equal(inspectGraphemes('🇮'.repeat(2049)).count, 1025);
 });
 
 test('type-token ratio and entropy retain the caller token sequence', () => {

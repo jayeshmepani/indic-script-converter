@@ -31,6 +31,7 @@ def _grapheme_boundaries(scalars: list[int]) -> list[int]:
     indic = [_property(value, _GRAPHEME_PROPERTIES['incb']) for value in scalars]
     pict = [bool(_property(value, _GRAPHEME_PROPERTIES['ep'])) for value in scalars]
     boundaries = [0]
+    regional_run = 1 if props[0] == 'Regional_Indicator' else 0
     for i in range(1, len(scalars)):
         left, right = props[i - 1], props[i]
         join = False
@@ -57,12 +58,10 @@ def _grapheme_boundaries(scalars: list[int]) -> list[int]:
                 j -= 1
             join = j >= 0 and pict[j]
         if not join and left == 'Regional_Indicator' and right == 'Regional_Indicator':
-            j = i - 1
-            while j >= 0 and props[j] == 'Regional_Indicator':
-                j -= 1
-            join = (i - 1 - j) % 2 == 1
+            join = regional_run % 2 == 1
         if not join:
             boundaries.append(i)
+        regional_run = regional_run + 1 if right == 'Regional_Indicator' else 0
     boundaries.append(len(scalars))
     return boundaries
 

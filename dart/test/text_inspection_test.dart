@@ -51,17 +51,26 @@ void main() {
       expect((result['clusters']! as List<String>).join(), text);
     }
     expect(cases.length, 853);
+    expect(inspectGraphemes('🇮' * 2049)['count'], 1025);
   });
 
   test('type-token ratio and entropy preserve the supplied tokens', () {
     final tokens = ['राम', 'राम', 'कृष्ण', 'શિવ'];
     expect(inspectTokenStatistics(tokens), <String, Object?>{
-      'original': tokens, 'tokenCount': 4, 'typeCount': 3,
-      'status': 'observed', 'typeTokenRatio': 0.75, 'entropyBits': 1.5,
+      'original': tokens,
+      'tokenCount': 4,
+      'typeCount': 3,
+      'status': 'observed',
+      'typeTokenRatio': 0.75,
+      'entropyBits': 1.5,
     });
     expect(inspectTokenStatistics([]), <String, Object?>{
-      'original': <String>[], 'tokenCount': 0, 'typeCount': 0,
-      'status': 'unavailable', 'typeTokenRatio': null, 'entropyBits': null,
+      'original': <String>[],
+      'tokenCount': 0,
+      'typeCount': 0,
+      'status': 'unavailable',
+      'typeTokenRatio': null,
+      'entropyBits': null,
     });
   });
 }

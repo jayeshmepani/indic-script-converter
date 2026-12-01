@@ -20,6 +20,7 @@ function graphemeBoundaries(scalars) {
     const indic = scalars.map((value) => property(value, properties.incb));
     const pict = scalars.map((value) => Boolean(property(value, properties.ep)));
     const boundaries = [0];
+    let regionalRun = props[0] === 'Regional_Indicator' ? 1 : 0;
     for (let i = 1; i < scalars.length; i += 1) {
         const left = props[i - 1];
         const right = props[i];
@@ -50,11 +51,10 @@ function graphemeBoundaries(scalars) {
             join = j >= 0 && pict[j];
         }
         if (!join && left === 'Regional_Indicator' && right === 'Regional_Indicator') {
-            let j = i - 1;
-            while (j >= 0 && props[j] === 'Regional_Indicator') j -= 1;
-            join = (i - 1 - j) % 2 === 1;
+            join = regionalRun % 2 === 1;
         }
         if (!join) boundaries.push(i);
+        regionalRun = right === 'Regional_Indicator' ? regionalRun + 1 : 0;
     }
     boundaries.push(scalars.length);
     return boundaries;

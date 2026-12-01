@@ -35,6 +35,7 @@ List<int> _graphemeBoundaries(List<int> scalars) {
       .map((v) => _property(v, _properties['ep'] as List<dynamic>) != null)
       .toList();
   final boundaries = <int>[0];
+  var regionalRun = props[0] == 'Regional_Indicator' ? 1 : 0;
   for (var i = 1; i < scalars.length; i++) {
     final left = props[i - 1];
     final right = props[i];
@@ -70,13 +71,10 @@ List<int> _graphemeBoundaries(List<int> scalars) {
     if (!join &&
         left == 'Regional_Indicator' &&
         right == 'Regional_Indicator') {
-      var j = i - 1;
-      while (j >= 0 && props[j] == 'Regional_Indicator') {
-        j--;
-      }
-      join = (i - 1 - j).isOdd;
+      join = regionalRun.isOdd;
     }
     if (!join) boundaries.add(i);
+    regionalRun = right == 'Regional_Indicator' ? regionalRun + 1 : 0;
   }
   boundaries.add(scalars.length);
   return boundaries;
@@ -155,14 +153,26 @@ Map<String, Object?> inspectTokenStatistics(List<String> tokens) {
   final tokenCount = original.length;
   final typeCount = frequencies.length;
   if (tokenCount == 0) {
-    return {'original': original, 'tokenCount': 0, 'typeCount': 0,
-      'status': 'unavailable', 'typeTokenRatio': null, 'entropyBits': null};
+    return {
+      'original': original,
+      'tokenCount': 0,
+      'typeCount': 0,
+      'status': 'unavailable',
+      'typeTokenRatio': null,
+      'entropyBits': null,
+    };
   }
   var entropy = 0.0;
   for (final frequency in frequencies.values) {
     final probability = frequency / tokenCount;
     entropy -= probability * (math.log(probability) / math.ln2);
   }
-  return {'original': original, 'tokenCount': tokenCount, 'typeCount': typeCount,
-    'status': 'observed', 'typeTokenRatio': typeCount / tokenCount, 'entropyBits': entropy};
+  return {
+    'original': original,
+    'tokenCount': tokenCount,
+    'typeCount': typeCount,
+    'status': 'observed',
+    'typeTokenRatio': typeCount / tokenCount,
+    'entropyBits': entropy,
+  };
 }
