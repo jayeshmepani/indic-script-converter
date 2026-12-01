@@ -170,3 +170,8 @@ Canonical reverse functions always derive IAST from visible Brahmic text. Smart 
 ## License
 
 MIT. See [LICENSE](./LICENSE).
+
+Jaccard similarity compares sets of caller-supplied string units without implicit
+normalization. It reports intersection and union counts and marks an empty union
+as unavailable. Use `jaccardSimilarity` (Python: `jaccard_similarity`; PHP:
+`Lipimala\Metrics\jaccardSimilarity`).
