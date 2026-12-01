@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { inspectGraphemes, inspectUnicodeScalars } from '../src/index.js';
+import { inspectGraphemes, inspectTokenStatistics, inspectUnicodeScalars } from '../src/index.js';
 
 test('inspects original Unicode scalar values without normalization', () => {
     assert.deepEqual(inspectUnicodeScalars('कि𑬀'), {
@@ -49,4 +49,26 @@ test('Unicode 18 extended grapheme break conformance', () => {
     }
     const count = cases.length;
     assert.equal(count, 853);
+});
+
+test('type-token ratio and entropy retain the caller token sequence', () => {
+    const tokens = ['राम', 'राम', 'कृष्ण', 'શિવ'];
+    const result = inspectTokenStatistics(tokens);
+    assert.deepEqual(result, {
+        original: tokens,
+        tokenCount: 4,
+        typeCount: 3,
+        status: 'observed',
+        typeTokenRatio: 0.75,
+        entropyBits: 1.5,
+    });
+    assert.deepEqual(inspectTokenStatistics([]), {
+        original: [],
+        tokenCount: 0,
+        typeCount: 0,
+        status: 'unavailable',
+        typeTokenRatio: null,
+        entropyBits: null,
+    });
+    assert.throws(() => inspectTokenStatistics([1]), TypeError);
 });

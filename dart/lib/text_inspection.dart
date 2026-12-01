@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'grapheme_data.dart';
 
@@ -142,4 +143,26 @@ Map<String, Object?> inspectGraphemes(String text) {
     'boundaries': boundaries,
     'clusters': clusters,
   };
+}
+
+/// Measures type-token ratio and unigram entropy over caller-supplied tokens.
+Map<String, Object?> inspectTokenStatistics(List<String> tokens) {
+  final original = List<String>.of(tokens);
+  final frequencies = <String, int>{};
+  for (final token in original) {
+    frequencies[token] = (frequencies[token] ?? 0) + 1;
+  }
+  final tokenCount = original.length;
+  final typeCount = frequencies.length;
+  if (tokenCount == 0) {
+    return {'original': original, 'tokenCount': 0, 'typeCount': 0,
+      'status': 'unavailable', 'typeTokenRatio': null, 'entropyBits': null};
+  }
+  var entropy = 0.0;
+  for (final frequency in frequencies.values) {
+    final probability = frequency / tokenCount;
+    entropy -= probability * (math.log(probability) / math.ln2);
+  }
+  return {'original': original, 'tokenCount': tokenCount, 'typeCount': typeCount,
+    'status': 'observed', 'typeTokenRatio': typeCount / tokenCount, 'entropyBits': entropy};
 }

@@ -1,6 +1,6 @@
 import { GRAPHEME_DATA } from './grapheme-data.js';
 
-const properties = JSON.parse(GRAPHEME_DATA);
+let properties;
 
 function property(value, ranges) {
     let low = 0;
@@ -15,6 +15,7 @@ function property(value, ranges) {
 
 function graphemeBoundaries(scalars) {
     if (!scalars.length) return [0];
+    properties ??= JSON.parse(GRAPHEME_DATA);
     const props = scalars.map((value) => property(value, properties.gcb) ?? 'Other');
     const indic = scalars.map((value) => property(value, properties.incb));
     const pict = scalars.map((value) => Boolean(property(value, properties.ep)));
@@ -92,3 +93,40 @@ export function inspectGraphemes(text) {
 }
 
 export const inspect_graphemes = inspectGraphemes;
+
+/** Measure type-token ratio and unigram entropy over caller-supplied tokens. */
+export function inspectTokenStatistics(tokens) {
+    if (!Array.isArray(tokens) || tokens.some((token) => typeof token !== 'string')) {
+        throw new TypeError('Expected an array of strings');
+    }
+    const original = [...tokens];
+    const frequencies = new Map();
+    for (const token of original) frequencies.set(token, (frequencies.get(token) ?? 0) + 1);
+    const tokenCount = original.length;
+    const typeCount = frequencies.size;
+    if (tokenCount === 0) {
+        return {
+            original,
+            tokenCount,
+            typeCount,
+            status: 'unavailable',
+            typeTokenRatio: null,
+            entropyBits: null,
+        };
+    }
+    let entropyBits = 0;
+    for (const frequency of frequencies.values()) {
+        const probability = frequency / tokenCount;
+        entropyBits -= probability * Math.log2(probability);
+    }
+    return {
+        original,
+        tokenCount,
+        typeCount,
+        status: 'observed',
+        typeTokenRatio: typeCount / tokenCount,
+        entropyBits,
+    };
+}
+
+export const inspect_token_statistics = inspectTokenStatistics;

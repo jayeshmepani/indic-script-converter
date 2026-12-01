@@ -120,6 +120,11 @@ extended grapheme clusters and their boundaries in Unicode scalar offsets. It
 inspects the original text without normalization, and its clusters join back to
 the original input. Malformed input is retained with an unavailable status.
 
+`inspectTokenStatistics` (Python: `inspect_token_statistics`) computes the
+type-token ratio and unigram Shannon entropy in bits from a caller-supplied
+list of tokens. Tokens are compared exactly as supplied. For an empty list,
+both measures are unavailable while the token and type counts are zero.
+
 ## Exact source recovery
 
 Visible transliteration may not retain distinctions such as capitalization, input aliases, or Unicode normalization. Use a `TransliterationResult` envelope when source and rendered text should travel together:

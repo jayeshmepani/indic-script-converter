@@ -1,7 +1,8 @@
 import json
 from pathlib import Path
 
-from lipimala import inspect_graphemes, inspect_unicode_scalars
+from lipimala import inspect_graphemes, inspect_token_statistics, inspect_unicode_scalars
+import pytest
 
 
 def test_inspects_original_unicode_scalars():
@@ -44,3 +45,25 @@ def test_unicode_18_grapheme_conformance():
         assert result['boundaries'] == expected
         assert ''.join(result['clusters']) == text
     assert len(cases) == 853
+
+
+def test_token_statistics():
+    tokens = ['राम', 'राम', 'कृष्ण', 'શિવ']
+    assert inspect_token_statistics(tokens) == {
+        'original': tokens,
+        'tokenCount': 4,
+        'typeCount': 3,
+        'status': 'observed',
+        'typeTokenRatio': 0.75,
+        'entropyBits': 1.5,
+    }
+    assert inspect_token_statistics([]) == {
+        'original': [],
+        'tokenCount': 0,
+        'typeCount': 0,
+        'status': 'unavailable',
+        'typeTokenRatio': None,
+        'entropyBits': None,
+    }
+    with pytest.raises(TypeError):
+        inspect_token_statistics([1])

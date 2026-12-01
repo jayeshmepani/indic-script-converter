@@ -1,10 +1,11 @@
 """Inspection of the original Unicode scalar sequence."""
 
 import json
+import math
 
 from ._grapheme_data import DATA
 
-_GRAPHEME_PROPERTIES = json.loads(DATA)
+_GRAPHEME_PROPERTIES = None
 
 
 def _property(value: int, ranges: list) -> str | None:
@@ -21,8 +22,11 @@ def _property(value: int, ranges: list) -> str | None:
 
 
 def _grapheme_boundaries(scalars: list[int]) -> list[int]:
+    global _GRAPHEME_PROPERTIES
     if not scalars:
         return [0]
+    if _GRAPHEME_PROPERTIES is None:
+        _GRAPHEME_PROPERTIES = json.loads(DATA)
     props = [_property(value, _GRAPHEME_PROPERTIES['gcb']) or 'Other' for value in scalars]
     indic = [_property(value, _GRAPHEME_PROPERTIES['incb']) for value in scalars]
     pict = [bool(_property(value, _GRAPHEME_PROPERTIES['ep'])) for value in scalars]
@@ -111,9 +115,46 @@ def inspect_graphemes(text: str) -> dict:
 
 inspectGraphemes = inspect_graphemes
 
+
+def inspect_token_statistics(tokens: list[str]) -> dict:
+    """Measure type-token ratio and unigram entropy over supplied tokens."""
+    if not isinstance(tokens, list) or any(not isinstance(token, str) for token in tokens):
+        raise TypeError('Expected a list of strings')
+    original = tokens.copy()
+    frequencies = {}
+    for token in original:
+        frequencies[token] = frequencies.get(token, 0) + 1
+    token_count, type_count = len(original), len(frequencies)
+    if token_count == 0:
+        return {
+            'original': original,
+            'tokenCount': 0,
+            'typeCount': 0,
+            'status': 'unavailable',
+            'typeTokenRatio': None,
+            'entropyBits': None,
+        }
+    entropy = 0.0
+    for frequency in frequencies.values():
+        probability = frequency / token_count
+        entropy -= probability * math.log2(probability)
+    return {
+        'original': original,
+        'tokenCount': token_count,
+        'typeCount': type_count,
+        'status': 'observed',
+        'typeTokenRatio': type_count / token_count,
+        'entropyBits': entropy,
+    }
+
+
+inspectTokenStatistics = inspect_token_statistics
+
 __all__ = [
     'inspectGraphemes',
+    'inspectTokenStatistics',
     'inspectUnicodeScalars',
     'inspect_graphemes',
+    'inspect_token_statistics',
     'inspect_unicode_scalars',
 ]
