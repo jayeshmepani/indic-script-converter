@@ -3285,8 +3285,7 @@ echo toExactDevanagariFromGujarati($tagged), PHP_EOL; // कृष्ण</code><
                             <section class="doc-section" id="metadata" aria-labelledby="metadata-heading">
                                 <h2 id="metadata-heading">11. Metadata &amp; Unicode helpers</h2>
                                 <p class="section-lead">
-                                    Low-level functions for manually manipulating embedded Unicode tag trailers, decoding checksummed metadata payloads, and performing Unicode 17.0.0 normalization and
-                                    mark classification.
+                                    Low-level functions for manipulating embedded Unicode tag trailers, decoding checksummed metadata payloads, normalizing Unicode, and classifying marks.
                                 </p>
 
                                 <div class="table-wrap" role="region" aria-labelledby="cap-metadata" tabindex="0">
@@ -3406,15 +3405,8 @@ echo toExactDevanagariFromGujarati($tagged), PHP_EOL; // कृष्ण</code><
                                                 </td>
                                                 <td><code>string</code></td>
                                                 <td>
-                                                    Performs canonical Unicode normalization (
-                                                    <code>NFC</code>
-                                                    ,
-                                                    <code>NFD</code>
-                                                    ,
-                                                    <code>NFKC</code>
-                                                    , or
-                                                    <code>NFKD</code>
-                                                    ) using Unicode 17.0.0 rules.
+                                                    Applies <code>nfc</code> or <code>nfd</code> canonical normalization, or returns the input unchanged for <code>preserve</code>.
+                                                    Unicode data depends on the runtime or normalization library. PHP uses bundled Unicode 17.0.0 data.
                                                 </td>
                                             </tr>
                                             <tr>
@@ -4164,8 +4156,12 @@ echo isEncodedVedicMark(0x0951) ? 'true' : 'false', PHP_EOL; // true</code></pre
                             <section class="doc-section" id="opts-reverse" aria-labelledby="opts-reverse-heading">
                                 <h2 id="opts-reverse-heading">15. Reverse options</h2>
                                 <h3 id="script-to-iast-options-detail">ScriptToIastOptions</h3>
-                                <p class="section-lead">Options class controlling Brahmic → IAST reverse transliteration (Devanagari → IAST and Gujarati → IAST).</p>
-
+                                <p class="section-lead">Options for canonical Devanagari or Gujarati to IAST conversion.</p>
+                                <p>
+                                    Smart reverse uses these options when it falls back to canonical conversion. If valid exact-source metadata is present,
+                                    smart reverse returns the original source. Use the canonical function to convert the visible script.
+                                    Python uses the snake_case field names shown below.
+                                </p>
                                 <div class="table-wrap" role="region" aria-labelledby="cap-reverse-opts-detail" tabindex="0">
                                     <table>
                                         <caption id="cap-reverse-opts-detail">ScriptToIastOptions parameter fields &amp; defaults</caption>
@@ -4179,114 +4175,28 @@ echo isEncodedVedicMark(0x0951) ? 'true' : 'false', PHP_EOL; // true</code></pre
                                         </thead>
                                         <tbody>
                                             <tr>
-                                                <th scope="row"><code>targetProfile</code></th>
-                                                <td>
-                                                    <code>TransliterationProfile</code>
-                                                    <br />
-                                                    (
-                                                    <code>strictIast</code>
-                                                    |
-                                                    <code>extendedIndic</code>
-                                                    )
-                                                </td>
-                                                <td><code>strictIast</code></td>
-                                                <td>
-                                                    Target character inventory profile for visible reverse mapping.
-                                                    <code>strictIast</code>
-                                                    uses standard academic IAST diacritics.
-                                                </td>
+                                                <th scope="row"><code>inputNormalization</code> / <code>input_normalization</code></th>
+                                                <td><code>preserve</code> | <code>nfc</code> | <code>nfd</code></td>
+                                                <td><code>nfd</code></td>
+                                                <td>Normalizes the visible input before conversion.</td>
                                             </tr>
                                             <tr>
-                                                <th scope="row"><code>preserveVedicAccents</code></th>
+                                                <th scope="row"><code>outputNormalization</code> / <code>output_normalization</code></th>
+                                                <td><code>preserve</code> | <code>nfc</code> | <code>nfd</code></td>
+                                                <td><code>nfc</code></td>
+                                                <td>Normalizes the canonical Latin output.</td>
+                                            </tr>
+                                            <tr>
+                                                <th scope="row"><code>preserveUnmapped</code> / <code>preserve_unmapped</code></th>
                                                 <td><code>bool</code></td>
                                                 <td><code>true</code></td>
-                                                <td>
-                                                    When
-                                                    <code>true</code>
-                                                    , preserves Vedic accent marks (svara, anudātta, svarita) in the reversed IAST output.
-                                                </td>
+                                                <td>Retains unmapped characters and dotted circles. When false, omits them.</td>
                                             </tr>
                                             <tr>
-                                                <th scope="row"><code>unknownPolicy</code></th>
-                                                <td>
-                                                    <code>passThrough</code>
-                                                    |
-                                                    <code>bracket</code>
-                                                    |
-                                                    <code>throwError</code>
-                                                </td>
-                                                <td><code>passThrough</code></td>
-                                                <td>
-                                                    Policy for unmapped input characters.
-                                                    <code>passThrough</code>
-                                                    keeps them as-is;
-                                                    <code>bracket</code>
-                                                    wraps them in
-                                                    <code>[...]</code>
-                                                    ;
-                                                    <code>throwError</code>
-                                                    raises an exception.
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th scope="row"><code>digitPolicy</code></th>
-                                                <td>
-                                                    <code>preserveScriptDigits</code>
-                                                    |
-                                                    <code>convertToAsciiDigits</code>
-                                                </td>
-                                                <td><code>preserveScriptDigits</code></td>
-                                                <td>
-                                                    Determines whether Indic script digits (e.g.
-                                                    <code>०-९</code>
-                                                    or
-                                                    <code>૦-૯</code>
-                                                    ) are converted to ASCII digits (
-                                                    <code>0-9</code>
-                                                    ) or preserved.
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th scope="row"><code>punctuationPolicy</code></th>
-                                                <td>
-                                                    <code>preserveDanda</code>
-                                                    |
-                                                    <code>convertToPeriod</code>
-                                                </td>
-                                                <td><code>preserveDanda</code></td>
-                                                <td>
-                                                    Determines whether Indic dandas (
-                                                    <code>।</code>
-                                                    ,
-                                                    <code>॥</code>
-                                                    ) are converted to standard periods (
-                                                    <code>.</code>
-                                                    ) or preserved.
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th scope="row"><code>collapseWhitespace</code></th>
+                                                <th scope="row"><code>preserveEncodedVedicMarks</code> / <code>preserve_encoded_vedic_marks</code></th>
                                                 <td><code>bool</code></td>
-                                                <td><code>false</code></td>
-                                                <td>
-                                                    When
-                                                    <code>true</code>
-                                                    , collapses multiple consecutive whitespace characters into a single space.
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th scope="row"><code>ignoreEmbeddedMetadata</code></th>
-                                                <td><code>bool</code></td>
-                                                <td><code>false</code></td>
-                                                <td>
-                                                    When
-                                                    <code>true</code>
-                                                    , forces
-                                                    <code>toIastFromDevanagari()</code>
-                                                    /
-                                                    <code>toIastFromGujarati()</code>
-                                                    to ignore any embedded metadata trailer and execute canonical visible reverse.
-                                                </td>
+                                                <td><code>true</code></td>
+                                                <td>Preserves recognized Vedic tone and cantillation marks and retains encoded segmental marks alongside their Latin rendering.</td>
                                             </tr>
                                         </tbody>
                                     </table>
