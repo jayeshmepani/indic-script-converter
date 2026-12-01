@@ -72,4 +72,8 @@ test('type-token ratio and entropy retain the caller token sequence', () => {
         entropyBits: null,
     });
     assert.throws(() => inspectTokenStatistics([1]), TypeError);
+    assert.equal(
+        inspectTokenStatistics(['a', 'b', 'b', 'c', 'c', 'c', 'c']).entropyBits,
+        1.3787834934861756,
+    );
 });

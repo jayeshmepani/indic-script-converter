@@ -117,7 +117,7 @@ export function inspectTokenStatistics(tokens) {
     let entropyBits = 0;
     for (const frequency of frequencies.values()) {
         const probability = frequency / tokenCount;
-        entropyBits -= probability * Math.log2(probability);
+        entropyBits -= probability * (Math.log(probability) / Math.LN2);
     }
     return {
         original,

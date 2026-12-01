@@ -72,5 +72,6 @@ void main() {
       'typeTokenRatio': null,
       'entropyBits': null,
     });
+    expect(inspectTokenStatistics(['a', 'b', 'b', 'c', 'c', 'c', 'c'])['entropyBits'], 1.3787834934861756);
   });
 }

@@ -136,7 +136,7 @@ def inspect_token_statistics(tokens: list[str]) -> dict:
     entropy = 0.0
     for frequency in frequencies.values():
         probability = frequency / token_count
-        entropy -= probability * math.log2(probability)
+        entropy -= probability * (math.log(probability) / math.log(2))
     return {
         'original': original,
         'tokenCount': token_count,

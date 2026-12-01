@@ -68,3 +68,7 @@ def test_token_statistics():
     }
     with pytest.raises(TypeError):
         inspect_token_statistics([1])
+    assert (
+        inspect_token_statistics(['a', 'b', 'b', 'c', 'c', 'c', 'c'])['entropyBits']
+        == 1.3787834934861756
+    )
