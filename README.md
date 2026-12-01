@@ -159,6 +159,12 @@ For a standalone rendered string, enable `embedExactSourceMetadata` and use the 
 
 Canonical reverse functions always derive IAST from visible Brahmic text. Smart reverse functions use valid embedded metadata when present and otherwise return canonical IAST. Exact reverse functions require valid metadata.
 
+## Development handover
+
+For the post-1.2.1 scope, current implementation status, remaining work, and
+contribution constraints, see [the implementation handover](docs/implementation-handover.md)
+and [the scientific roadmap](docs/future-roadmap.md).
+
 ## Package documentation
 
 - [API reference](https://jayeshmepani.github.io/indic-script-converter/)
