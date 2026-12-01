@@ -133,7 +133,7 @@ Each entry below is **0% (0/1) for the named deliverable**, unless its row expli
 
 #### Metrics and corpus analysis — roadmap §§4.1–4.5
 
-- **Indic readability:** RH1, RH2, JUK, MCI with correctly scoped inputs and calibration. 0%. Hindi-only coefficients must not be presented as validated for Gujarati.
+- **Indic readability:** RH1, RH2, JUK, and MCI (Mātrā Complexity Index, a readability metric) with correctly scoped inputs and calibration. 0%. Hindi-only coefficients must not be presented as validated for Gujarati.
 - **Latin readability:** FKGL, FRE, GFI, CLI, ARI, SMOG. 0%; specify language applicability and input definitions.
 - **Lexical measures beyond the five groups listed above:** Ure lexical density, MTLD, HD-D, voc-D fitting, Maas, Herdan, Honoré, Zipf/Heaps, sophistication and diction. 0% for each remaining named item. Corpus-dependent measures need licensed and matched reference data.
 - **Additional information theory:** conditional entropy, mutual information, JSD, surprisal/PPL, Markov transition entropy and weighted/smoothed distributions. 0% for each. The implemented unigram entropy is not a substitute.
@@ -154,7 +154,7 @@ Each entry below is **0% (0/1) for the named deliverable**, unless its row expli
 - **Inference:** document/author cluster bootstrap, paired permutation tests, effect sizes, Bonferroni and Benjamini–Hochberg. 0%.
 - **Round-trip diagnostics:** explicit source/output comparison, loss classification, held-out and independent correctness checks. 0% for the new diagnostic module. Existing exact-source recovery and conversion tests are useful but do not establish linguistic correctness.
 
-#### Additional text analysis requested in the discussion
+#### Additional text analysis
 
 - **Word, sentence and line counts; standalone character frequency:** 0% as the requested new Unicode-/policy-aware APIs. Existing token statistics accept caller-provided tokens; they do not supply sentence detection or a word-boundary tokenizer. A Unicode scalar is not a surrogate code point, so keep raw code-point and scalar definitions explicit.
 - **Language/dialect identification and corpus-derived diction for non-poetry analysis:** 0% for the requested new subsystem. A corpus count table has dataset, domain and evaluation requirements; do not present inferred language, etymology or register as certain without evidence. Language identification for poetry analysis is excluded.
