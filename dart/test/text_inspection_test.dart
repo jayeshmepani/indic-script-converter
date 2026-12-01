@@ -86,14 +86,22 @@ void main() {
     );
   });
   test('entropy matches cross-runtime binary64 vectors', () {
-    final cases = jsonDecode(File('test/entropy-parity.txt').readAsStringSync()) as List<dynamic>;
+    final cases = jsonDecode(
+      File('test/entropy-parity.txt').readAsStringSync(),
+    ) as List<dynamic>;
     for (final item in cases) {
       final values = item as List<dynamic>;
       final a = values[0] as int;
       final b = values[1] as int;
       final expected = values[2] as num;
-      final tokens = [...List<String>.filled(a, 'a'), ...List<String>.filled(b, 'b')];
-      expect(inspectTokenStatistics(tokens)['entropyBits'], expected.toDouble());
+      final tokens = [
+        ...List<String>.filled(a, 'a'),
+        ...List<String>.filled(b, 'b'),
+      ];
+      expect(
+        inspectTokenStatistics(tokens)['entropyBits'],
+        expected.toDouble(),
+      );
     }
     expect(cases.length, 144);
   });
