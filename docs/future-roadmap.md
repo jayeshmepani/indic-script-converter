@@ -9,6 +9,8 @@
 
 `lipimala` performs deterministic script conversion and transliteration across **Latin** (strict IAST, ISO 15919, Extended Indic, Hunterian, and natural readable romanization), **Devanagari** (including Extended, Extended-A, and Vedic Extensions), and **Gujarati** (including Khoja Arabic-transliteration signs).
 
+**Intentional Pragmatic Fallbacks:** Across all lipimala conversions, including transliteration, transcription, and conversion between writing systems, when a source element has no exact one-to-one technical counterpart in the target representation, the conversion deliberately uses the closest practical equivalent or sequence available for the relevant language, convention, and context. This design applies across scripts and representations. Practical approximations support usable output while preserving the distinction between correspondence and exact identity. Existing fallback mappings remain stable, and exact source recovery can retain distinctions that the visible output cannot represent.
+
 Moving beyond pure text-to-text transliteration requires grounding future capabilities in six formal scientific, mathematical, and linguistic foundations:
 
 1. **Textual-Unit Separation, IPA Phonology, Syllabification & Quantitative Weight** — cleanly separating Unicode scalar code points, extended grapheme clusters, written _akṣaras_, spoken syllables, consonant conjuncts, IPA phonetic/phonemic layers, sonority structure, grapheme-to-phoneme resolution, and quantitative syllable weight.
@@ -251,8 +253,6 @@ Structured script conversion and text analysis should preserve accessibility alo
 
 ### 3.1 Governing Cross-Script Principles & Latin-Scheme Collisions
 
-**Intentional Pragmatic Fallbacks:** When a source character or sign has no exact one-to-one technical counterpart in the target script, conversion deliberately uses the closest practical target character or sequence, selected for the most accurate correspondence available in the relevant linguistic and orthographic context. For example, Devanagari-to-Gujarati conversion uses `ॽ` → `ઽ`, `ऄ` → `અ`, and `ॸ` → `ડ`. These approximations provide usable conversion while preserving the distinction between a practical correspondence and an exact identity. Existing fallback mappings remain stable, and exact source recovery can retain distinctions that the visible target cannot represent.
-
 1. **“Brahmic” names a script family, not one universal alphabet or one-to-one transliteration table.**
 2. **No Single Universal Latin Alphabet:** Basic English uses 26 letters (`A–Z`, `a–z`), but there is no single complete Latin alphabet across all languages; language-specific orthographies add letters, digraphs, diacritics, and historical forms. IAST is a defined scholarly Sanskrit/Prakrit convention, not an enumeration of all Latin characters.
 3. **Counterparts vs. Identities:** Regional and historical extensions do not always have one-to-one cross-script mappings. A counterpart is a correspondence supported for a stated sound, language, or transliteration convention; shared structural function does not make two characters identical.
@@ -273,6 +273,8 @@ Use **IAST** for scholarly Sanskrit, **ISO 15919** for systematic Indic translit
 ---
 
 ### 3.2 Character-Level Script Traps & Non-1:1 Extensions
+
+Devanagari-to-Gujarati pragmatic fallback examples include `ॽ` → `ઽ`, `ऄ` → `અ`, and `ॸ` → `ડ`.
 
 Detailed character-level distinctions across Devanagari, Gujarati, and Latin extensions prevent silent corruption:
 
