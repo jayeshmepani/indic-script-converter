@@ -164,11 +164,53 @@ def inspect_token_statistics(tokens: list[str]) -> dict:
 
 inspectTokenStatistics = inspect_token_statistics
 
+
+def inspect_moving_average_ttr(tokens: list[str], window_size: int) -> dict:
+    """Calculate moving-average TTR for the selected token window."""
+    if not isinstance(tokens, list) or any(not isinstance(token, str) for token in tokens):
+        raise TypeError('Expected a list of strings')
+    if type(window_size) is not int or window_size <= 0 or window_size > 9007199254740991:
+        raise ValueError('Window size must be a positive safe integer')
+    original = tokens.copy()
+    if len(original) < window_size:
+        return {
+            'original': original,
+            'windowSize': window_size,
+            'windowCount': 0,
+            'status': 'unavailable',
+            'movingAverageTtr': None,
+        }
+    counts = {}
+    for token in original[:window_size]:
+        counts[token] = counts.get(token, 0) + 1
+    total = len(counts) / window_size
+    window_count = len(original) - window_size + 1
+    for i in range(window_size, len(original)):
+        outgoing = original[i - window_size]
+        counts[outgoing] -= 1
+        if counts[outgoing] == 0:
+            del counts[outgoing]
+        incoming = original[i]
+        counts[incoming] = counts.get(incoming, 0) + 1
+        total += len(counts) / window_size
+    return {
+        'original': original,
+        'windowSize': window_size,
+        'windowCount': window_count,
+        'status': 'observed',
+        'movingAverageTtr': total / window_count,
+    }
+
+
+inspectMovingAverageTtr = inspect_moving_average_ttr
+
 __all__ = [
     'inspectGraphemes',
+    'inspectMovingAverageTtr',
     'inspectTokenStatistics',
     'inspectUnicodeScalars',
     'inspect_graphemes',
+    'inspect_moving_average_ttr',
     'inspect_token_statistics',
     'inspect_unicode_scalars',
 ]

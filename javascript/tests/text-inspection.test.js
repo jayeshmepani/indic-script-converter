@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { inspectGraphemes, inspectTokenStatistics, inspectUnicodeScalars } from '../src/index.js';
+import {
+    inspectGraphemes,
+    inspectMovingAverageTtr,
+    inspectTokenStatistics,
+    inspectUnicodeScalars,
+} from '../src/index.js';
 
 test('inspects original Unicode scalar values without normalization', () => {
     assert.deepEqual(inspectUnicodeScalars('कि𑬀'), {
@@ -87,4 +92,19 @@ test('entropy matches cross-runtime binary64 vectors', () => {
         assert.equal(inspectTokenStatistics(tokens).entropyBits, expected);
     }
     assert.equal(cases.length, 144);
+});
+
+test('moving average TTR uses exact token windows', () => {
+    const tokens = ['rain', 'rain', 'falls', 'softly'];
+    assert.deepEqual(inspectMovingAverageTtr(tokens, 2), {
+        original: tokens,
+        windowSize: 2,
+        windowCount: 3,
+        status: 'observed',
+        movingAverageTtr: 5 / 6,
+    });
+    assert.equal(inspectMovingAverageTtr(tokens, 1).movingAverageTtr, 1);
+    assert.equal(inspectMovingAverageTtr(tokens, 4).movingAverageTtr, 0.75);
+    assert.equal(inspectMovingAverageTtr(tokens, 5).status, 'unavailable');
+    assert.throws(() => inspectMovingAverageTtr(tokens, 0), RangeError);
 });

@@ -2,7 +2,12 @@ import json
 import math
 from pathlib import Path
 
-from lipimala import inspect_graphemes, inspect_token_statistics, inspect_unicode_scalars
+from lipimala import (
+    inspect_graphemes,
+    inspect_moving_average_ttr,
+    inspect_token_statistics,
+    inspect_unicode_scalars,
+)
 import pytest
 
 
@@ -83,3 +88,19 @@ def test_entropy_cross_runtime_and_math():
         assert result == expected
         assert abs(result - reference) < 3e-15
     assert len(cases) == 144
+
+
+def test_moving_average_ttr():
+    tokens = ['rain', 'rain', 'falls', 'softly']
+    assert inspect_moving_average_ttr(tokens, 2) == {
+        'original': tokens,
+        'windowSize': 2,
+        'windowCount': 3,
+        'status': 'observed',
+        'movingAverageTtr': 5 / 6,
+    }
+    assert inspect_moving_average_ttr(tokens, 1)['movingAverageTtr'] == 1
+    assert inspect_moving_average_ttr(tokens, 4)['movingAverageTtr'] == 0.75
+    assert inspect_moving_average_ttr(tokens, 5)['status'] == 'unavailable'
+    with pytest.raises(ValueError):
+        inspect_moving_average_ttr(tokens, 0)

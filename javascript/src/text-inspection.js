@@ -150,3 +150,45 @@ export function inspectTokenStatistics(tokens) {
 }
 
 export const inspect_token_statistics = inspectTokenStatistics;
+
+/** Moving-average type-token ratio for an explicit window size. */
+export function inspectMovingAverageTtr(tokens, windowSize) {
+    if (!Array.isArray(tokens) || tokens.some((token) => typeof token !== 'string')) {
+        throw new TypeError('Expected an array of strings');
+    }
+    if (!Number.isSafeInteger(windowSize) || windowSize <= 0) {
+        throw new RangeError('Window size must be a positive integer');
+    }
+    const original = [...tokens];
+    if (original.length < windowSize) {
+        return {
+            original,
+            windowSize,
+            windowCount: 0,
+            status: 'unavailable',
+            movingAverageTtr: null,
+        };
+    }
+    const counts = new Map();
+    const add = (token) => counts.set(token, (counts.get(token) ?? 0) + 1);
+    for (let i = 0; i < windowSize; i += 1) add(original[i]);
+    let sum = counts.size / windowSize;
+    const windowCount = original.length - windowSize + 1;
+    for (let i = windowSize; i < original.length; i += 1) {
+        const outgoing = original[i - windowSize];
+        const remaining = counts.get(outgoing) - 1;
+        if (remaining === 0) counts.delete(outgoing);
+        else counts.set(outgoing, remaining);
+        add(original[i]);
+        sum += counts.size / windowSize;
+    }
+    return {
+        original,
+        windowSize,
+        windowCount,
+        status: 'observed',
+        movingAverageTtr: sum / windowCount,
+    };
+}
+
+export const inspect_moving_average_ttr = inspectMovingAverageTtr;

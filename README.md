@@ -124,6 +124,11 @@ the original input. Malformed input is retained with an unavailable status.
 type-token ratio and unigram Shannon entropy in bits from a caller-supplied
 list of tokens. Tokens are compared exactly as supplied. For an empty list,
 both measures are unavailable while the token and type counts are zero.
+Entropy uses a fixed-order binary64 approximation of the base-2 logarithm,
+with matching arithmetic across the four runtimes.
+`inspectMovingAverageTtr` (Python: `inspect_moving_average_ttr`) computes
+moving-average TTR for a caller-selected token window. If the text has fewer
+tokens than the window size, the measure is unavailable.
 
 ## Exact source recovery
 

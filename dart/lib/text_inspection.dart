@@ -193,3 +193,35 @@ Map<String, Object?> inspectTokenStatistics(List<String> tokens) {
     'entropyBits': entropy,
   };
 }
+
+/// Calculates moving-average type-token ratio for a selected window.
+Map<String, Object?> inspectMovingAverageTtr(List<String> tokens, int windowSize) {
+  if (windowSize <= 0 || windowSize > 9007199254740991) {
+    throw RangeError('Window size must be a positive safe integer');
+  }
+  final original = List<String>.of(tokens);
+  if (original.length < windowSize) {
+    return {'original': original, 'windowSize': windowSize, 'windowCount': 0,
+      'status': 'unavailable', 'movingAverageTtr': null};
+  }
+  final counts = <String, int>{};
+  for (var i = 0; i < windowSize; i++) {
+    counts[original[i]] = (counts[original[i]] ?? 0) + 1;
+  }
+  var total = counts.length / windowSize;
+  final windowCount = original.length - windowSize + 1;
+  for (var i = windowSize; i < original.length; i++) {
+    final outgoing = original[i - windowSize];
+    final remaining = counts[outgoing]! - 1;
+    if (remaining == 0) {
+      counts.remove(outgoing);
+    } else {
+      counts[outgoing] = remaining;
+    }
+    final incoming = original[i];
+    counts[incoming] = (counts[incoming] ?? 0) + 1;
+    total += counts.length / windowSize;
+  }
+  return {'original': original, 'windowSize': windowSize, 'windowCount': windowCount,
+    'status': 'observed', 'movingAverageTtr': total / windowCount};
+}
