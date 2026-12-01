@@ -1,4 +1,4 @@
-# Post-1.2.1 implementation handover
+# Post-1.2.1 implementation plan
 
 **Snapshot:** 1 December 2026. This is a status report for the draft work, not a release announcement. The implementation snapshot is monorepo commit `69bb117f6716cdf594fa5af9c5a983862bba64cf`, whose `php` submodule points to PHP commit `623eeacd6ef883e700e2f92cc272fb90eba8816d`. Later commits can change this status; update this document whenever the implementation changes.
 
