@@ -132,6 +132,17 @@ with matching arithmetic across the four runtimes.
 moving-average TTR for a caller-selected token window. If the text has fewer
 tokens than the window size, the measure is unavailable.
 
+## Analysis result states
+
+The result constructors `observed`, `notApplicable`, `unavailable`, and
+`uncertain` produce records with `kind`, `value`, and `reason` fields. Python
+uses `not_applicable`; PHP exposes these functions in the `Lipimala\Validation`
+namespace. An observed value must be non-null, but may be zero, false, or an
+empty string. The other states have a null value and an optional textual reason:
+`N/A` means a measure does not apply, `unavailable` means required evidence is
+missing, and `uncertain` means the evidence does not determine an answer.
+Existing inspection functions retain their documented result formats.
+
 ## Exact source recovery
 
 Visible transliteration may not retain distinctions such as capitalization, input aliases, or Unicode normalization. Use a `TransliterationResult` envelope when source and rendered text should travel together:
