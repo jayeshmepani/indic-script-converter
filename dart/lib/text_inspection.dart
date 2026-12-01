@@ -213,7 +213,8 @@ Map<String, Object?> inspectTokenStatistics(List<String> tokens) {
     'hapaxTypeRatio': hapaxCount / typeCount,
     'hapaxTokenRatio': hapaxCount / tokenCount,
     'dislegomenaTypeRatio': dislegomenaCount / typeCount,
-    'yuleK': 10000 * (frequencySquares - tokenCount) / (tokenCount * tokenCount),
+    'yuleK':
+        10000 * (frequencySquares - tokenCount) / (tokenCount * tokenCount),
     'simpsonConcentration': concentration,
     'simpsonDiversity': concentration == null ? null : 1 - concentration,
   };
