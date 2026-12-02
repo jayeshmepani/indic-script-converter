@@ -24,3 +24,4 @@ export 'src/metrics/maas.dart';
 export 'src/metrics/honore.dart';
 export 'src/metrics/hdd.dart';
 export 'src/metrics/mtld.dart';
+export 'src/metrics/ndcg.dart';

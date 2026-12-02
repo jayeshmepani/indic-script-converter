@@ -29,3 +29,5 @@ export { honoreR, honore_r } from './metrics/honore.js';
 export { hdD, hd_d } from './metrics/hdd.js';
 
 export { mtld } from './metrics/mtld.js';
+
+export { ndcgAtK, ndcg_at_k } from './metrics/ndcg.js';

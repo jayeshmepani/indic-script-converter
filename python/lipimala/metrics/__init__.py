@@ -8,6 +8,7 @@ from .honore import honore_r
 from .jaccard import jaccard_similarity
 from .maas import maas_a_squared
 from .mtld import mtld
+from .ndcg import ndcg_at_k
 from .ngrams import (
     ngram_novelty,
     ngram_statistics,
@@ -28,6 +29,7 @@ __all__ = [
     'length_dispersion',
     'maas_a_squared',
     'mtld',
+    'ndcg_at_k',
     'ngram_novelty',
     'ngram_statistics',
     'precision_at_k',
