@@ -172,3 +172,13 @@ Map<String, Object?> rougeNBestReference(
     'pairwise': scores
   };
 }
+
+/// Pooled-reference ROUGE-N recall over fully evaluable references.
+Map<String, Object?> rougeNPooledRecall(List<String> candidate, List<List<String>> references, int n) {
+  final base = rougeNBestReference(candidate, references, n);
+  final scores = base['pairwise']! as List<Map<String, Object?>>;
+  var numerator = 0;
+  var denominator = 0;
+  for (final score in scores) { numerator += score['numerator']! as int; denominator += score['denominator']! as int; }
+  return {'kind': base['kind'], 'value': base['kind'] == 'observed' ? numerator / denominator : null, 'reason': base['reason'], 'n': n, 'unit': 'caller-supplied string', 'policy': 'pooled-reference-recall', 'numerator': numerator, 'denominator': denominator, 'referenceCount': base['referenceCount'], 'evaluatedReferenceCount': base['evaluatedReferenceCount'], 'pairwise': scores};
+}

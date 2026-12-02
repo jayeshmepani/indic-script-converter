@@ -149,3 +149,24 @@ def rouge_n_best_reference(candidate: list[str], references: list[list[str]], n:
         'bestReferenceIndices': indices,
         'pairwise': scores,
     }
+
+
+def rouge_n_pooled_recall(candidate: list[str], references: list[list[str]], n: int) -> dict:
+    """Pooled-reference ROUGE-N recall over fully evaluable references."""
+    base = rouge_n_best_reference(candidate, references, n)
+    scores = base['pairwise']
+    numerator = sum(score['numerator'] for score in scores)
+    denominator = sum(score['denominator'] for score in scores)
+    return {
+        'kind': base['kind'],
+        'value': numerator / denominator if base['kind'] == 'observed' else None,
+        'reason': base['reason'],
+        'n': n,
+        'unit': 'caller-supplied string',
+        'policy': 'pooled-reference-recall',
+        'numerator': numerator,
+        'denominator': denominator,
+        'referenceCount': base['referenceCount'],
+        'evaluatedReferenceCount': base['evaluatedReferenceCount'],
+        'pairwise': scores,
+    }

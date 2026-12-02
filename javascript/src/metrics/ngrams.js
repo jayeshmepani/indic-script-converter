@@ -177,3 +177,28 @@ export function rougeNBestReference(candidate, references, n) {
     };
 }
 export const rouge_n_best_reference = rougeNBestReference;
+
+/** Pooled-reference ROUGE-N recall over fully evaluable references. */
+export function rougeNPooledRecall(candidate, references, n) {
+    const base = rougeNBestReference(candidate, references, n);
+    let numerator = 0,
+        denominator = 0;
+    for (const score of base.pairwise) {
+        numerator += score.numerator;
+        denominator += score.denominator;
+    }
+    return {
+        kind: base.kind,
+        value: base.kind === 'observed' ? numerator / denominator : null,
+        reason: base.reason,
+        n,
+        unit: 'caller-supplied string',
+        policy: 'pooled-reference-recall',
+        numerator,
+        denominator,
+        referenceCount: base.referenceCount,
+        evaluatedReferenceCount: base.evaluatedReferenceCount,
+        pairwise: base.pairwise,
+    };
+}
+export const rouge_n_pooled_recall = rougeNPooledRecall;
