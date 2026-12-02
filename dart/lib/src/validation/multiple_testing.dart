@@ -8,7 +8,13 @@ Map<String, Object?> adjustPValues(List<num> values, String method) {
   }
   final n = values.length;
   if (n == 0) {
-    return {'kind': 'unavailable', 'value': null, 'reason': 'Empty hypothesis family', 'method': method, 'familySize': 0};
+    return {
+      'kind': 'unavailable',
+      'value': null,
+      'reason': 'Empty hypothesis family',
+      'method': method,
+      'familySize': 0
+    };
   }
   final adjusted = List<double>.filled(n, 0);
   if (method == 'bonferroni') {
@@ -30,5 +36,11 @@ Map<String, Object?> adjustPValues(List<num> values, String method) {
       adjusted[i] = running;
     }
   }
-  return {'kind': 'observed', 'value': adjusted, 'reason': null, 'method': method, 'familySize': n};
+  return {
+    'kind': 'observed',
+    'value': adjusted,
+    'reason': null,
+    'method': method,
+    'familySize': n
+  };
 }
