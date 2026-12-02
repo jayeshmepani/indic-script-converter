@@ -57,7 +57,7 @@ Map<String, Object?> comparatorNovelty(List<num> target, List<List<num>> pool) {
     if (pair['kind'] != 'observed') {
       reason = 'A vector has zero norm';
     } else {
-      final value = (pair['value'] as num).toDouble();
+      final value = (pair['value']! as num).toDouble();
       if (maximum == null || value > maximum) maximum = value;
     }
   }
