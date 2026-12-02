@@ -20,6 +20,7 @@ def ndcg_at_k(judgments: list[int | None], k: int) -> dict:
     )
     dcg = ideal = None
     if reason is None:
+
         def score(values):
             return sum((2**grade - 1) / log2(rank + 2) for rank, grade in enumerate(values[:k]))
 

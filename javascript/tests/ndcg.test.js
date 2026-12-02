@@ -10,11 +10,13 @@ test('NDCG shared examples', () => {
         assert.equal(result.kind, item.kind);
         assert.equal(result.reason, item.reason);
         for (const key of ['dcg', 'idealDcg', 'value']) {
-            if (item[key] === null) assert.equal(result[key], null);
-            else
+            if (item[key] === null) {
+                assert.equal(result[key], null);
+            } else {
                 assert.ok(
                     Math.abs(result[key] - item[key]) <= 1e-14 * Math.max(1, Math.abs(item[key])),
                 );
+            }
         }
     }
     for (const x of [-1, 53, 1.5, true]) assert.throws(() => ndcgAtK([x], 1), TypeError);

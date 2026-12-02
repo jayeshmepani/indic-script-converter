@@ -6,8 +6,9 @@ export function ndcgAtK(judgments, k) {
     ) {
         throw new TypeError('Expected integer grades from 0 to 52 or null');
     }
-    if (!Number.isSafeInteger(k) || k <= 0)
+    if (!Number.isSafeInteger(k) || k <= 0) {
         throw new RangeError('k must be a positive safe integer');
+    }
     let reason =
         judgments.length < k
             ? 'Fewer than k ranked items'

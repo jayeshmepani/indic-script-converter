@@ -20,8 +20,8 @@ Map<String, Object?> ndcgAtK(List<int?> judgments, int k) {
     double score(List<int> values) {
       var sum = 0.0;
       for (var rank = 0; rank < k; rank++) {
-        sum += (math.pow(2, values[rank]) - 1) /
-            (math.log(rank + 2) / math.ln2);
+        final denominator = math.log(rank + 2) / math.ln2;
+        sum += (math.pow(2, values[rank]) - 1) / denominator;
       }
       return sum;
     }
