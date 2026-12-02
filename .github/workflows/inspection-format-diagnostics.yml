@@ -1,0 +1,27 @@
+name: Inspection formatting diagnostics
+on: [pull_request]
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+        working-directory: dart
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+      - run: composer install --prefer-dist --no-interaction
+        working-directory: php
+      - name: Show Dart formatting
+        run: |
+          cd dart
+          dart format lib/src/metrics/ngrams.dart test/rouge_n_best_test.dart
+          git diff -- lib/src/metrics/ngrams.dart test/rouge_n_best_test.dart
+      - name: Show PHP formatting
+        run: |
+          ./vendor/bin/pint src/Metrics/Ngrams.php tests/run.php
+          git diff -- src/Metrics/Ngrams.php tests/run.php
+        working-directory: php

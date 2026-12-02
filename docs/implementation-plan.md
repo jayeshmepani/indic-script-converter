@@ -106,6 +106,8 @@ Use these as starting points, not as proof that a particular rule or catalog ent
 
 The published PHP functions use the `Lipimala\Validation` and `Lipimala\Metrics` namespaces. Python exposes snake_case and, for some existing inspection functions, camelCase aliases; JavaScript also exposes relevant aliases. Consult the source exports rather than assuming every spelling exists in every port.
 
+**In progress:** Best-pairwise multi-reference ROUGE-N recall is implemented across the four ports, with all pairwise scores and ties exposed. Python/JavaScript checks and shared-fixture consistency pass locally; full cross-runtime CI remains pending. Pooled-reference and jackknife methods remain separate work. See [Lin (2004), Section 2.1](https://aclanthology.org/W04-1013/).
+
 ### Partial groups with explicitly counted components
 
 | Group | Completion | Implemented | Remaining |

@@ -140,3 +140,40 @@ export function rougeNScores(candidate, reference, n) {
     };
 }
 export const rouge_n_scores = rougeNScores;
+
+/** Best pairwise ROUGE-N recall; every reference must be evaluable. */
+export function rougeNBestReference(candidate, references, n) {
+    rougeN(candidate, [], n);
+    if (!Array.isArray(references) || Array.from(references).some((x) => !Array.isArray(x))) {
+        throw new TypeError('Expected an array of reference arrays');
+    }
+    const scores = references.map((ref) => rougeN(candidate, ref, n));
+    const evaluated = scores.filter((score) => score.kind === 'observed').length;
+    const reason = !scores.length
+        ? 'No references supplied'
+        : evaluated < scores.length
+          ? 'Reference n-grams unavailable'
+          : null;
+    let value = null,
+        indices = null;
+    if (reason === null) {
+        value = scores[0].value;
+        for (const score of scores) {
+            if (score.value > value) value = score.value;
+        }
+        indices = scores.flatMap((score, i) => (score.value === value ? [i] : []));
+    }
+    return {
+        kind: reason === null ? 'observed' : 'unavailable',
+        value,
+        reason,
+        n,
+        unit: 'caller-supplied string',
+        policy: 'maximum-pairwise-recall',
+        referenceCount: scores.length,
+        evaluatedReferenceCount: evaluated,
+        bestReferenceIndices: indices,
+        pairwise: scores,
+    };
+}
+export const rouge_n_best_reference = rougeNBestReference;

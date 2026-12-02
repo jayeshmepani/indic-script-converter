@@ -117,3 +117,35 @@ def rouge_n_scores(candidate: list[str], reference: list[str], n: int) -> dict:
         'recall': measure(overlap, reference_count, 'No reference n-grams available'),
         'f1': f1,
     }
+
+
+def rouge_n_best_reference(candidate: list[str], references: list[list[str]], n: int) -> dict:
+    """Best pairwise ROUGE-N recall; require every reference to be evaluable."""
+    rouge_n(candidate, [], n)  # Validate even for an empty reference list.
+    if not isinstance(references, list):
+        raise TypeError('Expected a list of reference lists')
+    scores = [rouge_n(candidate, reference, n) for reference in references]
+    evaluated = sum(score['kind'] == 'observed' for score in scores)
+    reason = (
+        'No references supplied'
+        if not scores
+        else 'Reference n-grams unavailable'
+        if evaluated < len(scores)
+        else None
+    )
+    value = max(score['value'] for score in scores) if reason is None else None
+    indices = (
+        [i for i, score in enumerate(scores) if score['value'] == value] if reason is None else None
+    )
+    return {
+        'kind': 'observed' if reason is None else 'unavailable',
+        'value': value,
+        'reason': reason,
+        'n': n,
+        'unit': 'caller-supplied string',
+        'policy': 'maximum-pairwise-recall',
+        'referenceCount': len(scores),
+        'evaluatedReferenceCount': evaluated,
+        'bestReferenceIndices': indices,
+        'pairwise': scores,
+    }
