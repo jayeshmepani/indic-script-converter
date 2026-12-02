@@ -22,3 +22,27 @@ Map<String, Object?> ngramStatistics(List<String> units, int n) {
     'repeatRate': total == 0 ? null : 1 - unique / total,
   };
 }
+
+/// Novelty of generated n-grams compared with an explicit reference.
+Map<String, Object?> ngramNovelty(List<String> generated, List<String> reference, int n) {
+  if (n <= 0 || n > 9007199254740991) {
+    throw RangeError('n must be a positive safe integer');
+  }
+  final total = generated.length < n ? 0 : generated.length - n + 1;
+  final referenceTotal = reference.length < n ? 0 : reference.length - n + 1;
+  final reason = total == 0 ? 'No generated n-grams available' : referenceTotal == 0 ? 'No reference n-grams available' : null;
+  int? novelCount;
+  if (reason == null) {
+    final seen = <String>{};
+    for (var i = 0; i < referenceTotal; i++) {
+      seen.add(jsonEncode(reference.sublist(i, i + n)));
+    }
+    novelCount = 0;
+    for (var i = 0; i < total; i++) {
+      if (!seen.contains(jsonEncode(generated.sublist(i, i + n)))) {
+        novelCount++;
+      }
+    }
+  }
+  return {'n': n, 'unit': 'caller-supplied string', 'kind': reason == null ? 'observed' : 'unavailable', 'reason': reason, 'numerator': novelCount, 'denominator': total, 'referenceNgramCount': referenceTotal, 'value': novelCount == null ? null : novelCount / total};
+}
