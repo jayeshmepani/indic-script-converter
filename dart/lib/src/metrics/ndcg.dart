@@ -8,7 +8,7 @@ Map<String, Object?> ndcgAtK(List<int?> judgments, int k) {
   if (k <= 0 || k > 9007199254740991) {
     throw RangeError('k must be a positive safe integer');
   }
-  String? reason = judgments.length < k
+  var reason = judgments.length < k
       ? 'Fewer than k ranked items'
       : judgments.contains(null)
           ? 'Missing relevance judgments in reference pool'
