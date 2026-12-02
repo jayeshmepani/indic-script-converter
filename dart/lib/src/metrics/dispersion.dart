@@ -9,17 +9,47 @@ Map<String, Object?> lengthDispersion(List<int> lengths) {
   }
   final n = lengths.length;
   if (n == 0) {
-    return {'kind': 'unavailable', 'reason': 'No lengths', 'count': 0, 'mean': null, 'median': null, 'variance': null, 'standardDeviation': null, 'coefficientOfVariation': null, 'histogramEntropyBits': null, 'cvReason': 'No lengths'};
+    return {
+      'kind': 'unavailable',
+      'reason': 'No lengths',
+      'count': 0,
+      'mean': null,
+      'median': null,
+      'variance': null,
+      'standardDeviation': null,
+      'coefficientOfVariation': null,
+      'histogramEntropyBits': null,
+      'cvReason': 'No lengths'
+    };
   }
   var total = 0.0;
-  for (final x in lengths) { total += x.toDouble(); }
+  for (final x in lengths) {
+    total += x.toDouble();
+  }
   final mean = total / n;
   final ordered = List<int>.of(lengths)..sort();
   final middle = n ~/ 2;
-  final median = n.isOdd ? ordered[middle].toDouble() : ordered[middle - 1] / 2 + ordered[middle] / 2;
+  final median = n.isOdd
+      ? ordered[middle].toDouble()
+      : ordered[middle - 1] / 2 + ordered[middle] / 2;
   var squares = 0.0;
-  for (final x in lengths) { final delta = x.toDouble() - mean; squares += delta * delta; }
+  for (final x in lengths) {
+    final delta = x.toDouble() - mean;
+    squares += delta * delta;
+  }
   final variance = squares / n;
   final sd = math.sqrt(variance);
-  return {'kind': 'observed', 'reason': null, 'count': n, 'mean': mean, 'median': median, 'variance': variance, 'standardDeviation': sd, 'coefficientOfVariation': mean == 0 ? null : sd / mean, 'histogramEntropyBits': inspectTokenStatistics(lengths.map((x) => x.toString()).toList())['entropyBits'], 'cvReason': mean == 0 ? 'Mean is zero' : null};
+  return {
+    'kind': 'observed',
+    'reason': null,
+    'count': n,
+    'mean': mean,
+    'median': median,
+    'variance': variance,
+    'standardDeviation': sd,
+    'coefficientOfVariation': mean == 0 ? null : sd / mean,
+    'histogramEntropyBits': inspectTokenStatistics(
+        lengths.map((x) => x.toString()).toList())['entropyBits'],
+    'cvReason': mean == 0 ? 'Mean is zero' : null
+  };
 }
