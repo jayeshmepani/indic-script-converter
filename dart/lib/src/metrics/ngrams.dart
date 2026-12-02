@@ -36,13 +36,12 @@ Map<String, Object?> ngramNovelty(
       : referenceTotal == 0
           ? 'No reference n-grams available'
           : null;
-  int? novelCount;
+  var novelCount = 0;
   if (reason == null) {
     final seen = <String>{};
     for (var i = 0; i < referenceTotal; i++) {
       seen.add(jsonEncode(reference.sublist(i, i + n)));
     }
-    novelCount = 0;
     for (var i = 0; i < total; i++) {
       if (!seen.contains(jsonEncode(generated.sublist(i, i + n)))) {
         novelCount++;
@@ -54,9 +53,9 @@ Map<String, Object?> ngramNovelty(
     'unit': 'caller-supplied string',
     'kind': reason == null ? 'observed' : 'unavailable',
     'reason': reason,
-    'numerator': novelCount,
+    'numerator': reason == null ? novelCount : null,
     'denominator': total,
     'referenceNgramCount': referenceTotal,
-    'value': novelCount == null ? null : novelCount / total
+    'value': reason == null ? novelCount / total : null
   };
 }
