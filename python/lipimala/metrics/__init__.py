@@ -1,7 +1,7 @@
 """Metrics operating on explicitly supplied units."""
 
 from .constraints import constraint_satisfaction
-from .cosine import cosine_similarity
+from .cosine import comparator_novelty, cosine_similarity
 from .dispersion import length_dispersion
 from .hdd import hd_d
 from .herdan import herdan_c
@@ -23,6 +23,7 @@ from .ranking import precision_at_k
 
 __all__ = [
     'constraint_satisfaction',
+    'comparator_novelty',
     'cosine_similarity',
     'hd_d',
     'herdan_c',

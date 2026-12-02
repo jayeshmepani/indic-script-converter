@@ -41,3 +41,29 @@ def cosine_similarity(left: list[float], right: list[float]) -> dict:
         'scaleRight': b,
         'unit': 'caller-supplied feature vector',
     }
+
+
+def comparator_novelty(target: list[float], comparators: list[list[float]]) -> dict:
+    """Compare a target to every supplied vector using cosine similarity."""
+    if not isinstance(comparators, list):
+        raise TypeError('Expected a list of comparator vectors')
+    target_status = cosine_similarity(target, target)
+    pairs = [cosine_similarity(target, vector) for vector in comparators]
+    reason = (
+        'No comparator vectors supplied'
+        if not pairs
+        else 'A vector has zero norm'
+        if target_status['kind'] != 'observed' or any(p['kind'] != 'observed' for p in pairs)
+        else None
+    )
+    maximum = max((p['value'] for p in pairs), default=None) if reason is None else None
+    return {
+        'kind': 'observed' if reason is None else 'unavailable',
+        'reason': reason,
+        'maximumSimilarity': maximum,
+        'rawDistance': 1 - maximum if maximum is not None else None,
+        'boundedNovelty': 1 - (1 + maximum) / 2 if maximum is not None else None,
+        'comparatorCount': len(pairs),
+        'comparisons': pairs,
+        'unit': 'caller-supplied feature vector',
+    }

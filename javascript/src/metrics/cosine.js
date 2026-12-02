@@ -49,3 +49,34 @@ export function cosineSimilarity(left, right) {
     };
 }
 export const cosine_similarity = cosineSimilarity;
+
+/** Maximum cosine, raw comparator distance and bounded novelty. */
+export function comparatorNovelty(target, comparators) {
+    if (!Array.isArray(comparators)) {
+        throw new TypeError('Expected an array of comparator vectors');
+    }
+    const targetStatus = cosineSimilarity(target, target);
+    const comparisons = Array.from(comparators, (vector) => cosineSimilarity(target, vector));
+    const reason = !comparisons.length
+        ? 'No comparator vectors supplied'
+        : targetStatus.kind !== 'observed' || comparisons.some((pair) => pair.kind !== 'observed')
+          ? 'A vector has zero norm'
+          : null;
+    let maximum = null;
+    if (reason === null) {
+        for (const pair of comparisons) {
+            if (maximum === null || pair.value > maximum) maximum = pair.value;
+        }
+    }
+    return {
+        kind: reason === null ? 'observed' : 'unavailable',
+        reason,
+        maximumSimilarity: maximum,
+        rawDistance: maximum === null ? null : 1 - maximum,
+        boundedNovelty: maximum === null ? null : 1 - (1 + maximum) / 2,
+        comparatorCount: comparisons.length,
+        comparisons,
+        unit: 'caller-supplied feature vector',
+    };
+}
+export const comparator_novelty = comparatorNovelty;

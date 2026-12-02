@@ -33,3 +33,5 @@ export { mtld } from './metrics/mtld.js';
 export { ndcgAtK, ndcg_at_k } from './metrics/ndcg.js';
 
 export { cosineSimilarity, cosine_similarity } from './metrics/cosine.js';
+
+export { comparatorNovelty, comparator_novelty } from './metrics/cosine.js';

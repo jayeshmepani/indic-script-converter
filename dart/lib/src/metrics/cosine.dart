@@ -40,3 +40,32 @@ Map<String, Object?> cosineSimilarity(List<num> left, List<num> right) {
     'unit': 'caller-supplied feature vector',
   };
 }
+
+/// Maximum cosine, raw comparator distance and bounded novelty.
+Map<String, Object?> comparatorNovelty(
+    List<num> target, List<List<num>> comparators) {
+  final targetStatus = cosineSimilarity(target, target);
+  final comparisons = comparators.map((v) => cosineSimilarity(target, v)).toList();
+  final reason = comparisons.isEmpty
+      ? 'No comparator vectors supplied'
+      : targetStatus['kind'] != 'observed' ||
+              comparisons.any((p) => p['kind'] != 'observed')
+          ? 'A vector has zero norm'
+          : null;
+  double? maximum;
+  if (reason == null) {
+    maximum = comparisons
+        .map((p) => (p['value'] as num).toDouble())
+        .reduce(math.max);
+  }
+  return {
+    'kind': reason == null ? 'observed' : 'unavailable',
+    'reason': reason,
+    'maximumSimilarity': maximum,
+    'rawDistance': maximum == null ? null : 1 - maximum,
+    'boundedNovelty': maximum == null ? null : 1 - (1 + maximum) / 2,
+    'comparatorCount': comparisons.length,
+    'comparisons': comparisons,
+    'unit': 'caller-supplied feature vector',
+  };
+}
