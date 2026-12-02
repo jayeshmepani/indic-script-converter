@@ -12,9 +12,13 @@ Map<String, Object?> binaryClassificationMetrics(
   if (expected.length != predicted.length) {
     throw ArgumentError('Label lists must have equal length');
   }
-  var tp = 0, fp = 0, fn = 0, tn = 0;
+  var tp = 0;
+  var fp = 0;
+  var fn = 0;
+  var tn = 0;
   for (var i = 0; i < expected.length; i++) {
-    final actual = expected[i], guess = predicted[i];
+    final actual = expected[i];
+    final guess = predicted[i];
     if (actual == null || guess == null) continue;
     if (actual && guess) {
       tp++;
@@ -27,7 +31,8 @@ Map<String, Object?> binaryClassificationMetrics(
     }
   }
   final evaluated = tp + fp + fn + tn;
-  final f1Numerator = 2 * tp, f1Denominator = 2 * tp + fp + fn;
+  final f1Numerator = 2 * tp;
+  final f1Denominator = 2 * tp + fp + fn;
   final f1 = tp + fp == 0 || tp + fn == 0
       ? <String, Object?>{
           'kind': 'unavailable',
