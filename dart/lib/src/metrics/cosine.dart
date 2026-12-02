@@ -42,22 +42,26 @@ Map<String, Object?> cosineSimilarity(List<num> left, List<num> right) {
 }
 
 /// Maximum cosine, raw comparator distance and bounded novelty.
-Map<String, Object?> comparatorNovelty(
-    List<num> target, List<List<num>> comparators) {
+Map<String, Object?> comparatorNovelty(List<num> target, List<List<num>> pool) {
   final targetStatus = cosineSimilarity(target, target);
-  final comparisons = comparators.map((v) => cosineSimilarity(target, v)).toList();
-  final reason = comparisons.isEmpty
-      ? 'No comparator vectors supplied'
-      : targetStatus['kind'] != 'observed' ||
-              comparisons.any((p) => p['kind'] != 'observed')
-          ? 'A vector has zero norm'
-          : null;
-  double? maximum;
-  if (reason == null) {
-    maximum = comparisons
-        .map((p) => (p['value'] as num).toDouble())
-        .reduce(math.max);
+  final comparisons = <Map<String, Object?>>[];
+  for (final vector in pool) {
+    comparisons.add(cosineSimilarity(target, vector));
   }
+  var reason = comparisons.isEmpty ? 'No comparator vectors supplied' : null;
+  if (reason == null && targetStatus['kind'] != 'observed') {
+    reason = 'A vector has zero norm';
+  }
+  double? maximum;
+  for (final pair in comparisons) {
+    if (pair['kind'] != 'observed') {
+      reason = 'A vector has zero norm';
+    } else {
+      final value = (pair['value'] as num).toDouble();
+      if (maximum == null || value > maximum) maximum = value;
+    }
+  }
+  if (reason != null) maximum = null;
   return {
     'kind': reason == null ? 'observed' : 'unavailable',
     'reason': reason,

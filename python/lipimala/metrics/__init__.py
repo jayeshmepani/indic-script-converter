@@ -22,8 +22,8 @@ from .ngrams import (
 from .ranking import precision_at_k
 
 __all__ = [
-    'constraint_satisfaction',
     'comparator_novelty',
+    'constraint_satisfaction',
     'cosine_similarity',
     'hd_d',
     'herdan_c',

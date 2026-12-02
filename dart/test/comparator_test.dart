@@ -11,9 +11,10 @@ void main() {
     for (final item in cases) {
       final entry = item as Map<String, dynamic>;
       final target = (entry['target'] as List<dynamic>).cast<num>();
-      final vectors = (entry['comparators'] as List<dynamic>)
-          .map((v) => (v as List<dynamic>).cast<num>())
-          .toList();
+      final vectors = <List<num>>[];
+      for (final v in entry['comparators'] as List<dynamic>) {
+        vectors.add((v as List<dynamic>).cast<num>());
+      }
       final result = comparatorNovelty(target, vectors);
       expect(result['kind'], entry['kind']);
       expect(result['reason'], entry['reason']);
