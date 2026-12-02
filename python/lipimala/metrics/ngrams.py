@@ -84,3 +84,36 @@ def rouge_n(candidate: list[str], reference: list[str], n: int) -> dict:
         'denominator': reference_count,
         'candidateNgramCount': candidate_count,
     }
+
+
+def rouge_n_scores(candidate: list[str], reference: list[str], n: int) -> dict:
+    """Single-reference clipped n-gram precision, recall and F1."""
+    recall = rouge_n(candidate, reference, n)
+    overlap = recall['numerator']
+    candidate_count = recall['candidateNgramCount']
+    reference_count = recall['denominator']
+
+    def measure(numerator: int, denominator: int, reason: str) -> dict:
+        return {
+            'kind': 'observed' if denominator else 'unavailable',
+            'value': numerator / denominator if denominator else None,
+            'reason': None if denominator else reason,
+            'numerator': numerator,
+            'denominator': denominator,
+        }
+
+    precision = measure(overlap, candidate_count, 'No candidate n-grams available')
+    f1_denominator = candidate_count + reference_count
+    f1 = measure(2 * overlap, f1_denominator, 'No n-grams available')
+    if not candidate_count or not reference_count:
+        f1.update(kind='unavailable', value=None, reason='Precision or recall is unavailable')
+    return {
+        'n': n,
+        'unit': 'caller-supplied string',
+        'overlapCount': overlap,
+        'candidateNgramCount': candidate_count,
+        'referenceNgramCount': reference_count,
+        'precision': precision,
+        'recall': measure(overlap, reference_count, 'No reference n-grams available'),
+        'f1': f1,
+    }

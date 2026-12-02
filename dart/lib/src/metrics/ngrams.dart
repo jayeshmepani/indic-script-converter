@@ -95,3 +95,17 @@ Map<String, Object?> rougeN(
     'candidateNgramCount': candidateCount
   };
 }
+
+/// Single-reference clipped n-gram precision, recall and F1.
+Map<String, Object?> rougeNScores(List<String> candidate, List<String> reference, int n) {
+  final base = rougeN(candidate, reference, n);
+  final overlap = base['numerator']! as int;
+  final candidateCount = base['candidateNgramCount']! as int;
+  final referenceCount = base['denominator']! as int;
+  Map<String, Object?> measure(int numerator, int denominator, String reason) => {'kind': denominator == 0 ? 'unavailable' : 'observed', 'value': denominator == 0 ? null : numerator / denominator, 'reason': denominator == 0 ? reason : null, 'numerator': numerator, 'denominator': denominator};
+  final precision = measure(overlap, candidateCount, 'No candidate n-grams available');
+  final recall = measure(overlap, referenceCount, 'No reference n-grams available');
+  final f1 = measure(2 * overlap, candidateCount + referenceCount, 'No n-grams available');
+  if (candidateCount == 0 || referenceCount == 0) { f1['kind'] = 'unavailable'; f1['value'] = null; f1['reason'] = 'Precision or recall is unavailable'; }
+  return {'n': n, 'unit': 'caller-supplied string', 'overlapCount': overlap, 'candidateNgramCount': candidateCount, 'referenceNgramCount': referenceCount, 'precision': precision, 'recall': recall, 'f1': f1};
+}

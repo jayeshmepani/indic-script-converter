@@ -106,3 +106,37 @@ export function rougeN(candidate, reference, n) {
     };
 }
 export const rouge_n = rougeN;
+
+/** Single-reference clipped n-gram precision, recall and F1. */
+export function rougeNScores(candidate, reference, n) {
+    const base = rougeN(candidate, reference, n);
+    const overlap = base.numerator,
+        candidateCount = base.candidateNgramCount,
+        referenceCount = base.denominator;
+    const measure = (numerator, denominator, reason) => ({
+        kind: denominator ? 'observed' : 'unavailable',
+        value: denominator ? numerator / denominator : null,
+        reason: denominator ? null : reason,
+        numerator,
+        denominator,
+    });
+    const precision = measure(overlap, candidateCount, 'No candidate n-grams available');
+    const recall = measure(overlap, referenceCount, 'No reference n-grams available');
+    const f1 = measure(2 * overlap, candidateCount + referenceCount, 'No n-grams available');
+    if (!candidateCount || !referenceCount) {
+        f1.kind = 'unavailable';
+        f1.value = null;
+        f1.reason = 'Precision or recall is unavailable';
+    }
+    return {
+        n,
+        unit: 'caller-supplied string',
+        overlapCount: overlap,
+        candidateNgramCount: candidateCount,
+        referenceNgramCount: referenceCount,
+        precision,
+        recall,
+        f1,
+    };
+}
+export const rouge_n_scores = rougeNScores;
