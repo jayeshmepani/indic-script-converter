@@ -175,6 +175,12 @@ Because script identity does not determine phonological realization:
 
 ---
 
+#### Explicit Schwa-Realization Controls
+
+Expose language- and profile-aware schwa realization as an explicit analysis policy, distinguishing retention, final deletion, and language-governed deletion where applicable. Retain the existing conversion options and their defaults; a new convenience control must not silently replace a more expressive policy or assume that syncope has identical semantics in every conversion direction. Each result must record the selected profile, policy, and unresolved pronunciations.
+
+---
+
 ## Part II — Script Integrity, Unicode Normalization, Mixed-Script Spans & Reversible Alignment
 
 ### 2.1 The Script Integrity Principle & Unicode Standard Pipeline
@@ -209,6 +215,12 @@ Real-world South Asian and multilingual text frequently mixes Devanagari, Gujara
 - **Valid Mixed Registers:** Treat Hinglish, Roman Urdu, Gujarati-English, and transliterated Hindi as legitimate linguistic registers—never as orthographic errors merely for lacking diacritics or mixing scripts.
 - **Borrowings vs. Code-Switches:** Distinguish established lexical borrowings/loanwords from genuine code-switches under an explicit policy, identify matrix-language syntax where defensible, inspect grammatical agreement across switch boundaries, and mark ambiguous or uncertain tokens explicitly.
 - **Separate Script-Transition Tracking:** Report script-change transitions (e.g., Devanagari → Latin → Devanagari) separately from language-switch rates, because a script transition can occur within a single language (e.g., Hindi in Devanagari followed by transliterated Hindi in Latin) and a language switch can occur within a single script.
+
+#### Protected Spans & Scheme Identification
+
+Support caller-designated spans that are preserved during conversion or excluded from analysis under an explicit, opt-in policy. Define source intervals in Unicode scalar coordinates, conversion versus analysis behavior, literal marker escaping if textual markers are offered, malformed or unclosed markers, and interaction with normalization, alignment, and exact-source recovery. Default conversion must continue to treat existing input literally.
+
+Provide optional script identification and scheme candidates for individual spans. Script identity, language identity, and Latin scheme are separate observations: a shared Latin string can be valid under several schemes. Preserve unknown and ambiguous outcomes and the supporting evidence; report numerical confidence only when it is calibrated on appropriate held-out data. Any corpus-based n-gram evidence requires disclosed provenance and evaluation. Detection must not silently replace an explicitly selected scheme.
 
 #### Formal Code-Switch Rate
 
@@ -282,6 +294,12 @@ Use **IAST** for scholarly Sanskrit, **ISO 15919** for systematic Indic translit
 
 ---
 
+#### Declared Conversion Loss & Source Recovery
+
+Describe preservation and loss relative to a declared source and target scheme, direction, input repertoire, normalization, options, and the distinctions being measured. Scheme metadata and conversion diagnostics should identify representable distinctions, collisions, and intentional pragmatic fallbacks without declaring a scheme universally lossless. Visible-output injectivity and exact restoration using a separately retained source or valid metadata are distinct properties. When evidence does not support a definitive classification, report the classification as unavailable or uncertain.
+
+---
+
 ### 3.2 Character-Level Script Traps & Non-1:1 Extensions
 
 Devanagari-to-Gujarati pragmatic fallback examples include `ॽ` → `ઽ`, `ऄ` → `અ`, and `ॸ` → `ડ`.
@@ -329,6 +347,12 @@ Accurate word boundary detection, schwa retention, _nuqta_ preservation, and rom
 5. **Minimal Pairs & Lexical-Collision Taxonomy:**
     - **Phonological Minimal Pairs & _Yugma Śabda_:** Pairs differing by a single vowel length or consonant contrast—such as Hindi/Sanskrit `अनल` (fire) vs. `अनिल` (wind), `कुल` (clan) vs. `कूल` (riverbank), or English _ship / sheep_ and _bat / pat_—demonstrate why lossy vowel-length or place-of-articulation merging introduces semantic collisions.
     - **Form-Sound-Meaning Relations:** Distinguish **homophones** (same sound, different spelling and meaning), **homographs** (same spelling, different meaning, potentially different sound), **homonyms** (same sound and spelling, unrelated meaning), **heteronyms** (same spelling, different sound and meaning—critical for G2P disambiguation), **polysemy** (same form, related senses, e.g., _anekārthaka_ `कनक`), **paronyms** (similar form/sound, different meaning), **capitonyms** (case-sensitive meaning change), **heterographs**, **false friends** across languages (e.g., Hindi `कमरा` vs. English _camera_), and **etymological doublets**.
+
+---
+
+#### Sandhi & Compound Candidate Analysis
+
+Provide opt-in, non-neural Sanskrit sandhi and compound analysis using source-backed rules and, where appropriate, licensed lexical evidence. Preserve source boundaries, derive candidate splits, and return competing readings and uncertainty rather than forcing a single answer. Validate rule coverage and candidate selection against independently annotated material, with the applicable language, period, and convention identified. This analysis must not change existing conversion output.
 
 ---
 
@@ -449,6 +473,16 @@ $$
 $$
 
 measures weight distribution only (not difficulty, sonority, or quality without validation). The denominator counts only _classified_ syllables (excluding _uncertain_ units) and remains undefined when zero syllables are classified rather than dividing by zero or fabricating defaults.
+
+---
+
+#### Conjunct and Virāma Statistics
+
+Report raw virāma counts separately from conjunct-bond and conjunct-cluster counts. Define the script, orthographic segmentation policy, treatment of terminal virāmas, join controls and multi-consonant clusters, and the denominator for each density. A virāma is not automatically an orthographic conjunct. Ratios per word, per akṣara, and per syllable are distinct measures and cannot be substituted for one another within a calibrated formula.
+
+#### Hindi Readability Score (`HRS`)
+
+A Hindi-only `HRS` is a candidate for opt-in readability analysis, separate from `RH1`, `RH2`, `JUK`, and `MCI`. Before implementing it, reconcile the published paper, executable implementation, documentation, coefficient versions, input definitions, conjunct-density denominator, clipping, and evaluation method. The [published record](https://zenodo.org/records/20522230) and [reference implementation](https://github.com/Erprabhat8423/hindi-readability) must not be treated as interchangeable without checking their definitions. In particular, vowel-sign-based “matra complexity” is not automatically the same as the heavy/classified-syllable `MCI` above. Report the formula version, inputs, evidence, and the limits of validation; do not infer Gujarati coefficients from Hindi. Where the definition or necessary evidence remains unresolved, report unavailable or uncertain rather than inventing a score.
 
 ---
 
@@ -744,6 +778,12 @@ $$
 
 ---
 
+#### Auditable Measurement Results
+
+Return the raw counts, relevant numerators and denominators, scoring units, tokenization and normalization policies, profile identity, coverage, formula version, and evidence needed to reproduce each quantitative result. A multivariate score must expose its constituent inputs and terms; it need not have a fabricated single numerator or denominator. Preserve observed zero values, explicitly distinguish missing evidence, and retain source data or references needed for verification.
+
+---
+
 ### 5.2 Gold-Corpus Construction & Split Discipline
 
 Empirical validation of schwa-deletion rules, syllabification, G2P models, or romanization profiles requires rigorous dataset hygiene:
@@ -794,6 +834,12 @@ alongside exact pattern match, per-position precision/recall, and **segmentation
 
 - **Cluster-Level Inference:** Compute $95$% confidence intervals via **cluster bootstrapping by document or author**—never by bootstrapping correlated tokens independently. For paired system comparisons, apply paired permutation tests or appropriate rank tests, report effect sizes, and control for multiple testing.
 - **Round-Trip / Back-Translation Diagnostic Principle:** Round-trip conversion or back-translation is a valuable **diagnostic of divergence and information loss**, not standalone proof of phonological or orthographic correctness (a system can round-trip internally via an erroneous intermediate representation while violating external linguistic standards).
+
+---
+
+#### Reproducible Accuracy & Parity Reporting
+
+Publish reproducible results by conversion direction, scheme, language/profile, option set, implementation version, and runtime. Document fixtures, reference versions, data licenses, exact denominators, normalization, held-out splits, disagreement examples, and uncertainty. Report agreement with other implementations separately from accuracy against independently verified ground truth: shared errors, differing conventions, and intentional pragmatic fallbacks can affect agreement. Verify shared fixture consistency and distinguish cross-runtime parity from proof of linguistic correctness or exact visible-output reversibility.
 
 ---
 
