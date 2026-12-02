@@ -11,9 +11,8 @@ Map<String, Object?> hdD(List<String> tokens, int sampleSize) {
   }
   final n = tokens.length;
   final valid = n >= sampleSize;
-  double? expected;
+  var expected = 0.0;
   if (valid) {
-    expected = 0;
     for (final frequency in counts.values) {
       final draws = math.min(sampleSize, frequency);
       final marked = math.max(sampleSize, frequency);
@@ -26,12 +25,12 @@ Map<String, Object?> hdD(List<String> tokens, int sampleSize) {
   }
   return {
     'kind': valid ? 'observed' : 'unavailable',
-    'value': valid ? expected! / sampleSize : null,
+    'value': valid ? expected / sampleSize : null,
     'reason': valid ? null : 'Insufficient tokens for sample',
     'tokenCount': n,
     'typeCount': counts.length,
     'sampleSize': sampleSize,
-    'expectedTypes': expected,
+    'expectedTypes': valid ? expected : null,
     'unit': 'caller-supplied tokens',
   };
 }
