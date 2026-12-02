@@ -18,3 +18,4 @@ export * from './metrics/ranking.js';
 export * from './validation/accuracy.js';
 export * from './validation/multiple-testing.js';
 export * from './validation/decision.js';
+export * from './metrics/dispersion.js';
