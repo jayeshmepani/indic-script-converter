@@ -1,10 +1,7 @@
 /** Mean forward/reverse MTLD at the roadmap's fixed 0.72 threshold. */
 export function mtld(tokens) {
-    if (
-        !Array.isArray(tokens) ||
-        Array.from(tokens).some((t) => typeof t !== "string")
-    ) {
-        throw new TypeError("Expected an array of strings");
+    if (!Array.isArray(tokens) || Array.from(tokens).some((t) => typeof t !== 'string')) {
+        throw new TypeError('Expected an array of strings');
     }
     function factors(sequence) {
         const types = new Set();
@@ -30,9 +27,9 @@ export function mtld(tokens) {
     const fv = valid ? tokens.length / ff : null;
     const rv = valid ? tokens.length / rf : null;
     return {
-        kind: valid ? "observed" : "unavailable",
+        kind: valid ? 'observed' : 'unavailable',
         value: valid ? (fv + rv) / 2 : null,
-        reason: valid ? null : "No factors observed",
+        reason: valid ? null : 'No factors observed',
         tokenCount: tokens.length,
         threshold: 0.72,
         forwardCompleteFactors: forward.complete,
@@ -41,6 +38,6 @@ export function mtld(tokens) {
         reversePartialFactor: reverse.partial,
         forwardValue: fv,
         reverseValue: rv,
-        unit: "caller-supplied tokens",
+        unit: 'caller-supplied tokens',
     };
 }
