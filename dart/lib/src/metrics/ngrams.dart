@@ -59,3 +59,20 @@ Map<String, Object?> ngramNovelty(
     'value': reason == null ? novelCount / total : null
   };
 }
+
+/// Single-reference clipped n-gram recall over supplied units.
+Map<String, Object?> rougeN(List<String> candidate, List<String> reference, int n) {
+  if (n <= 0 || n > 9007199254740991) { throw RangeError('n must be a positive safe integer'); }
+  final candidateCount = candidate.length < n ? 0 : candidate.length - n + 1;
+  final referenceCount = reference.length < n ? 0 : reference.length - n + 1;
+  Map<String, int> counts(List<String> units, int total) {
+    final result = <String, int>{};
+    for (var i = 0; i < total; i++) { final key = jsonEncode(units.sublist(i, i + n)); result[key] = (result[key] ?? 0) + 1; }
+    return result;
+  }
+  final c = counts(candidate, candidateCount);
+  final ref = counts(reference, referenceCount);
+  var overlap = 0;
+  for (final entry in ref.entries) { final x = c[entry.key] ?? 0; overlap += x < entry.value ? x : entry.value; }
+  return {'kind': referenceCount == 0 ? 'unavailable' : 'observed', 'value': referenceCount == 0 ? null : overlap / referenceCount, 'reason': referenceCount == 0 ? 'No reference n-grams available' : null, 'n': n, 'unit': 'caller-supplied string', 'numerator': overlap, 'denominator': referenceCount, 'candidateNgramCount': candidateCount};
+}

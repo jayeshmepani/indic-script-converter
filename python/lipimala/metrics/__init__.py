@@ -3,7 +3,7 @@
 from .constraints import constraint_satisfaction
 from .dispersion import length_dispersion
 from .jaccard import jaccard_similarity
-from .ngrams import ngram_novelty, ngram_statistics
+from .ngrams import ngram_novelty, ngram_statistics, rouge_n
 from .ranking import precision_at_k
 
 __all__ = [
@@ -13,4 +13,5 @@ __all__ = [
     'ngram_novelty',
     'ngram_statistics',
     'precision_at_k',
+    'rouge_n',
 ]

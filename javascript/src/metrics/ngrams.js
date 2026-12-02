@@ -67,3 +67,40 @@ export function ngramNovelty(generated, reference, n) {
     };
 }
 export const ngram_novelty = ngramNovelty;
+
+/** Single-reference clipped n-gram recall over supplied units. */
+export function rougeN(candidate, reference, n) {
+    if (
+        !Array.isArray(candidate) ||
+        !Array.isArray(reference) ||
+        [...candidate, ...reference].some((x) => typeof x !== 'string')
+    )
+        throw new TypeError('Expected two arrays of strings');
+    if (!Number.isSafeInteger(n) || n <= 0)
+        throw new RangeError('n must be a positive safe integer');
+    const candidateCount = Math.max(0, candidate.length - n + 1);
+    const referenceCount = Math.max(0, reference.length - n + 1);
+    const counts = (units, total) => {
+        const map = new Map();
+        for (let i = 0; i < total; i += 1) {
+            const key = JSON.stringify(units.slice(i, i + n));
+            map.set(key, (map.get(key) ?? 0) + 1);
+        }
+        return map;
+    };
+    const c = counts(candidate, candidateCount),
+        ref = counts(reference, referenceCount);
+    let overlap = 0;
+    for (const [key, count] of ref) overlap += Math.min(count, c.get(key) ?? 0);
+    return {
+        kind: referenceCount ? 'observed' : 'unavailable',
+        value: referenceCount ? overlap / referenceCount : null,
+        reason: referenceCount ? null : 'No reference n-grams available',
+        n,
+        unit: 'caller-supplied string',
+        numerator: overlap,
+        denominator: referenceCount,
+        candidateNgramCount: candidateCount,
+    };
+}
+export const rouge_n = rougeN;

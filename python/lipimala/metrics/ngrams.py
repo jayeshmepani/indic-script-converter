@@ -54,3 +54,33 @@ def ngram_novelty(generated: list[str], reference: list[str], n: int) -> dict:
         'referenceNgramCount': reference_total,
         'value': novel_count / total if novel_count is not None else None,
     }
+
+
+def rouge_n(candidate: list[str], reference: list[str], n: int) -> dict:
+    """Single-reference clipped n-gram recall over supplied units."""
+    if (
+        not isinstance(candidate, list)
+        or not isinstance(reference, list)
+        or any(not isinstance(x, str) for x in candidate + reference)
+    ):
+        raise TypeError('Expected two lists of strings')
+    if type(n) is not int or n <= 0 or n > 9007199254740991:
+        raise ValueError('n must be a positive safe integer')
+    from collections import Counter
+
+    candidate_count = max(0, len(candidate) - n + 1)
+    reference_count = max(0, len(reference) - n + 1)
+    c = Counter(tuple(candidate[i : i + n]) for i in range(candidate_count))
+    ref = Counter(tuple(reference[i : i + n]) for i in range(reference_count))
+    overlap = sum(min(count, c[gram]) for gram, count in ref.items())
+    reason = None if reference_count else 'No reference n-grams available'
+    return {
+        'kind': 'observed' if reference_count else 'unavailable',
+        'value': overlap / reference_count if reference_count else None,
+        'reason': reason,
+        'n': n,
+        'unit': 'caller-supplied string',
+        'numerator': overlap,
+        'denominator': reference_count,
+        'candidateNgramCount': candidate_count,
+    }
