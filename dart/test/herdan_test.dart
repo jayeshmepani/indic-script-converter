@@ -6,24 +6,21 @@ import 'package:test/test.dart';
 
 void main() {
   test('Herdan C shared examples', () {
-    final cases =
-        jsonDecode(File('test/herdan.json').readAsStringSync()) as List<dynamic>;
+    final data = File('test/herdan.json').readAsStringSync();
+    final cases = jsonDecode(data) as List<dynamic>;
     for (final item in cases) {
       final entry = item as Map<String, dynamic>;
-      final result = herdanC((entry['tokens'] as List<dynamic>).cast<String>());
+      final tokens = (entry['tokens'] as List<dynamic>).cast<String>();
+      final result = herdanC(tokens);
+      final expected = entry['expected'] as num?;
       expect(result['tokenCount'], entry['n']);
       expect(result['typeCount'], entry['v']);
-      expect(
-        result['kind'],
-        entry['expected'] == null ? 'unavailable' : 'observed',
-      );
-      if (entry['expected'] == null) {
+      final kind = expected == null ? 'unavailable' : 'observed';
+      expect(result['kind'], kind);
+      if (expected == null) {
         expect(result['value'], isNull);
       } else {
-        expect(
-          result['value'],
-          closeTo((entry['expected'] as num).toDouble(), 1e-14),
-        );
+        expect(result['value'], closeTo(expected, 1e-14));
       }
     }
   });
