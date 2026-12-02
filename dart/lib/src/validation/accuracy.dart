@@ -57,3 +57,26 @@ Map<String, Object?> binaryClassificationMetrics(
     'f1': f1
   };
 }
+
+/// Compare unique caller-selected Unicode scalar boundary offsets.
+Map<String, Object?> boundaryMetrics(List<int> reference, List<int> predicted) {
+  for (final offsets in [reference, predicted]) {
+    if (offsets.any((x) => x < 0 || x > 9007199254740991)) {
+      throw RangeError('Offsets must be nonnegative safe integers');
+    }
+    if (offsets.toSet().length != offsets.length) {
+      throw ArgumentError('Boundary offsets must be unique');
+    }
+  }
+  final ref = reference.toSet();
+  final pred = predicted.toSet();
+  final tp = ref.intersection(pred).length;
+  final fp = pred.length - tp;
+  final fn = ref.length - tp;
+  final f1Num = 2 * tp;
+  final f1Den = 2 * tp + fp + fn;
+  final f1 = pred.isEmpty || ref.isEmpty
+      ? <String, Object?>{'kind': 'unavailable', 'value': null, 'reason': 'Precision or recall is unavailable', 'numerator': f1Num, 'denominator': f1Den}
+      : _ratio(f1Num, f1Den, 'No boundaries');
+  return {'unit': 'Unicode scalar boundary', 'referenceCount': ref.length, 'predictedCount': pred.length, 'truePositive': tp, 'falsePositive': fp, 'falseNegative': fn, 'precision': _ratio(tp, pred.length, 'No predicted boundaries'), 'recall': _ratio(tp, ref.length, 'No reference boundaries'), 'f1': f1};
+}

@@ -66,3 +66,43 @@ def binary_classification_metrics(
         'recall': _ratio(tp, tp + fn, 'No positive reference labels'),
         'f1': f1,
     }
+
+
+def boundary_metrics(reference: list[int], predicted: list[int]) -> dict:
+    """Compare caller-selected Unicode scalar boundary offsets.
+
+    Offsets are unique, nonnegative safe integers. Endpoint inclusion and
+    validation against the original text are the caller's responsibility.
+    """
+    if not isinstance(reference, list) or not isinstance(predicted, list):
+        raise TypeError('Expected two lists of scalar boundary offsets')
+    for offsets in (reference, predicted):
+        if any(type(x) is not int or x < 0 or x > 9007199254740991 for x in offsets):
+            raise ValueError('Offsets must be nonnegative safe integers')
+        if len(set(offsets)) != len(offsets):
+            raise ValueError('Boundary offsets must be unique')
+    ref, pred = set(reference), set(predicted)
+    tp = len(ref & pred)
+    fp = len(pred - ref)
+    fn = len(ref - pred)
+    f1_num, f1_den = 2 * tp, 2 * tp + fp + fn
+    f1 = _ratio(f1_num, f1_den, 'No boundaries')
+    if not pred or not ref:
+        f1 = {
+            'kind': 'unavailable',
+            'value': None,
+            'reason': 'Precision or recall is unavailable',
+            'numerator': f1_num,
+            'denominator': f1_den,
+        }
+    return {
+        'unit': 'Unicode scalar boundary',
+        'referenceCount': len(ref),
+        'predictedCount': len(pred),
+        'truePositive': tp,
+        'falsePositive': fp,
+        'falseNegative': fn,
+        'precision': _ratio(tp, len(pred), 'No predicted boundaries'),
+        'recall': _ratio(tp, len(ref), 'No reference boundaries'),
+        'f1': f1,
+    }

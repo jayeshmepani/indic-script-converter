@@ -62,3 +62,50 @@ export function binaryClassificationMetrics(expected, predicted) {
     };
 }
 export const binary_classification_metrics = binaryClassificationMetrics;
+
+/** Compare unique caller-selected Unicode scalar boundary offsets. */
+export function boundaryMetrics(reference, predicted) {
+    if (!Array.isArray(reference) || !Array.isArray(predicted)) {
+        throw new TypeError('Expected two arrays of scalar boundary offsets');
+    }
+    for (const offsets of [reference, predicted]) {
+        if (Array.from(offsets).some((x) => !Number.isSafeInteger(x) || x < 0)) {
+            throw new RangeError('Offsets must be nonnegative safe integers');
+        }
+        if (new Set(offsets).size !== offsets.length) {
+            throw new RangeError('Boundary offsets must be unique');
+        }
+    }
+    const ref = new Set(reference),
+        pred = new Set(predicted);
+    let tp = 0;
+    for (const offset of pred) {
+        if (ref.has(offset)) tp += 1;
+    }
+    const fp = pred.size - tp,
+        fn = ref.size - tp;
+    const f1Num = 2 * tp,
+        f1Den = 2 * tp + fp + fn;
+    const f1 =
+        !pred.size || !ref.size
+            ? {
+                  kind: 'unavailable',
+                  value: null,
+                  reason: 'Precision or recall is unavailable',
+                  numerator: f1Num,
+                  denominator: f1Den,
+              }
+            : ratio(f1Num, f1Den, 'No boundaries');
+    return {
+        unit: 'Unicode scalar boundary',
+        referenceCount: ref.size,
+        predictedCount: pred.size,
+        truePositive: tp,
+        falsePositive: fp,
+        falseNegative: fn,
+        precision: ratio(tp, pred.size, 'No predicted boundaries'),
+        recall: ratio(tp, ref.size, 'No reference boundaries'),
+        f1,
+    };
+}
+export const boundary_metrics = boundaryMetrics;
