@@ -1,7 +1,11 @@
 /// Fraction of caller-supplied tested constraints that passed.
 Map<String, Object?> constraintSatisfaction(int passed, int tested) {
-  if (passed < 0 || tested < 0 || passed > tested || tested > 9007199254740991) {
-    throw RangeError('Counts must be safe nonnegative integers with passed <= tested');
+  if (passed < 0 ||
+      tested < 0 ||
+      passed > tested ||
+      tested > 9007199254740991) {
+    throw RangeError(
+        'Counts must be safe nonnegative integers with passed <= tested');
   }
   return {
     'kind': tested == 0 ? 'unavailable' : 'observed',
