@@ -15,3 +15,4 @@ export 'src/metrics/jaccard.dart';
 export 'src/metrics/ngrams.dart';
 export 'src/metrics/constraints.dart';
 export 'src/metrics/ranking.dart';
+export 'src/validation/accuracy.dart';

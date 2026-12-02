@@ -15,3 +15,4 @@ export * from './metrics/jaccard.js';
 export * from './metrics/ngrams.js';
 export * from './metrics/constraints.js';
 export * from './metrics/ranking.js';
+export * from './validation/accuracy.js';
