@@ -74,10 +74,12 @@ export function rougeN(candidate, reference, n) {
         !Array.isArray(candidate) ||
         !Array.isArray(reference) ||
         [...candidate, ...reference].some((x) => typeof x !== 'string')
-    )
+    ) {
         throw new TypeError('Expected two arrays of strings');
-    if (!Number.isSafeInteger(n) || n <= 0)
+    }
+    if (!Number.isSafeInteger(n) || n <= 0) {
         throw new RangeError('n must be a positive safe integer');
+    }
     const candidateCount = Math.max(0, candidate.length - n + 1);
     const referenceCount = Math.max(0, reference.length - n + 1);
     const counts = (units, total) => {
