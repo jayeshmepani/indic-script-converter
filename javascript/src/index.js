@@ -12,3 +12,4 @@ export * from './list-converters.js';
 export * from './text-inspection.js';
 export * from './validation/semantics.js';
 export * from './metrics/jaccard.js';
+export * from './metrics/ngrams.js';

@@ -12,3 +12,4 @@ export 'transliteration_result.dart';
 export 'text_inspection.dart';
 export 'src/validation/semantics.dart';
 export 'src/metrics/jaccard.dart';
+export 'src/metrics/ngrams.dart';

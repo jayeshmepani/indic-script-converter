@@ -116,7 +116,7 @@ function deterministicLog2(probability) {
 
 /** Measure type-token ratio and unigram entropy over caller-supplied tokens. */
 export function inspectTokenStatistics(tokens) {
-    if (!Array.isArray(tokens) || tokens.some((token) => typeof token !== 'string')) {
+    if (!Array.isArray(tokens) || Array.from(tokens).some((token) => typeof token !== 'string')) {
         throw new TypeError('Expected an array of strings');
     }
     const original = [...tokens];
@@ -177,7 +177,7 @@ export const inspect_token_statistics = inspectTokenStatistics;
 
 /** Moving-average type-token ratio for an explicit window size. */
 export function inspectMovingAverageTtr(tokens, windowSize) {
-    if (!Array.isArray(tokens) || tokens.some((token) => typeof token !== 'string')) {
+    if (!Array.isArray(tokens) || Array.from(tokens).some((token) => typeof token !== 'string')) {
         throw new TypeError('Expected an array of strings');
     }
     if (!Number.isSafeInteger(windowSize) || windowSize <= 0) {

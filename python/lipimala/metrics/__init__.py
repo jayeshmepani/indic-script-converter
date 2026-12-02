@@ -1,5 +1,6 @@
 """Metrics operating on explicitly supplied units."""
 
 from .jaccard import jaccard_similarity
+from .ngrams import ngram_statistics
 
-__all__ = ['jaccard_similarity']
+__all__ = ['jaccard_similarity', 'ngram_statistics']

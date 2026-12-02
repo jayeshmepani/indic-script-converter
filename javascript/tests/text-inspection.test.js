@@ -125,3 +125,8 @@ test('moving average TTR uses exact token windows', () => {
     assert.equal(inspectMovingAverageTtr(tokens, 5).status, 'unavailable');
     assert.throws(() => inspectMovingAverageTtr(tokens, 0), RangeError);
 });
+
+test('token statistics reject sparse arrays', () => {
+    assert.throws(() => inspectTokenStatistics(new Array(1)), TypeError);
+    assert.throws(() => inspectMovingAverageTtr(new Array(1), 1), TypeError);
+});
