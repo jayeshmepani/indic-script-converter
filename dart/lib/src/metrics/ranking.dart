@@ -8,7 +8,7 @@ Map<String, Object?> precisionAtK(List<bool?> judgments, int k) {
   var relevant = 0;
   for (var i = 0; i < retrieved; i++) {
     if (judgments[i] != null) judged++;
-    if (judgments[i] == true) relevant++;
+    if (judgments[i] ?? false) relevant++;
   }
   final reason = retrieved < k
       ? 'Fewer than k ranked items'
