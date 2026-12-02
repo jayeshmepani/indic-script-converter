@@ -10,6 +10,19 @@ Map<String, Object?> precisionAtK(List<bool?> judgments, int k) {
     if (judgments[i] != null) judged++;
     if (judgments[i] == true) relevant++;
   }
-  final reason = retrieved < k ? 'Fewer than k ranked items' : judged < k ? 'Missing relevance judgments in top k' : null;
-  return {'kind': reason == null ? 'observed' : 'unavailable', 'value': reason == null ? relevant / k : null, 'reason': reason, 'numerator': reason == null ? relevant : null, 'denominator': k, 'retrievedCount': retrieved, 'judgedCount': judged, 'unit': 'ranked item'};
+  final reason = retrieved < k
+      ? 'Fewer than k ranked items'
+      : judged < k
+          ? 'Missing relevance judgments in top k'
+          : null;
+  return {
+    'kind': reason == null ? 'observed' : 'unavailable',
+    'value': reason == null ? relevant / k : null,
+    'reason': reason,
+    'numerator': reason == null ? relevant : null,
+    'denominator': k,
+    'retrievedCount': retrieved,
+    'judgedCount': judged,
+    'unit': 'ranked item'
+  };
 }
