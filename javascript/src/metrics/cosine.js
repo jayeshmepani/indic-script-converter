@@ -80,3 +80,33 @@ export function comparatorNovelty(target, comparators) {
     };
 }
 export const comparator_novelty = comparatorNovelty;
+
+/** Mean cosine of every adjacent pair of supplied vectors. */
+export function adjacentCohesion(vectors) {
+    if (!Array.isArray(vectors)) {
+        throw new TypeError('Expected an array of vectors');
+    }
+    for (const vector of vectors) cosineSimilarity(vector, vector);
+    const comparisons = [];
+    for (let i = 0; i + 1 < vectors.length; i += 1) {
+        comparisons.push(cosineSimilarity(vectors[i], vectors[i + 1]));
+    }
+    const reason =
+        vectors.length < 2
+            ? 'At least two vectors required'
+            : comparisons.some((p) => p.kind !== 'observed')
+              ? 'A vector has zero norm'
+              : null;
+    const numerator = reason === null ? comparisons.reduce((sum, p) => sum + p.value, 0) : null;
+    return {
+        kind: reason === null ? 'observed' : 'unavailable',
+        value: numerator === null ? null : numerator / comparisons.length,
+        reason,
+        numerator,
+        denominator: comparisons.length,
+        vectorCount: vectors.length,
+        comparisons,
+        unit: 'adjacent vector pair',
+    };
+}
+export const adjacent_cohesion = adjacentCohesion;

@@ -67,3 +67,30 @@ def comparator_novelty(target: list[float], comparators: list[list[float]]) -> d
         'comparisons': pairs,
         'unit': 'caller-supplied feature vector',
     }
+
+
+def adjacent_cohesion(vectors: list[list[float]]) -> dict:
+    """Average cosine similarity across every adjacent vector pair."""
+    if not isinstance(vectors, list):
+        raise TypeError('Expected a list of vectors')
+    for vector in vectors:
+        cosine_similarity(vector, vector)
+    comparisons = [cosine_similarity(vectors[i], vectors[i + 1]) for i in range(len(vectors) - 1)]
+    reason = (
+        'At least two vectors required'
+        if len(vectors) < 2
+        else 'A vector has zero norm'
+        if any(p['kind'] != 'observed' for p in comparisons)
+        else None
+    )
+    numerator = sum(p['value'] for p in comparisons) if reason is None else None
+    return {
+        'kind': 'observed' if reason is None else 'unavailable',
+        'value': numerator / len(comparisons) if numerator is not None else None,
+        'reason': reason,
+        'numerator': numerator,
+        'denominator': len(comparisons),
+        'vectorCount': len(vectors),
+        'comparisons': comparisons,
+        'unit': 'adjacent vector pair',
+    }

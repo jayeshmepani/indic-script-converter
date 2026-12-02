@@ -73,3 +73,34 @@ Map<String, Object?> comparatorNovelty(List<num> target, List<List<num>> pool) {
     'unit': 'caller-supplied feature vector',
   };
 }
+
+/// Mean cosine of every adjacent pair of supplied vectors.
+Map<String, Object?> adjacentCohesion(List<List<num>> vectors) {
+  for (final vector in vectors) {
+    cosineSimilarity(vector, vector);
+  }
+  final comparisons = <Map<String, Object?>>[];
+  for (var i = 0; i + 1 < vectors.length; i++) {
+    comparisons.add(cosineSimilarity(vectors[i], vectors[i + 1]));
+  }
+  var reason = vectors.length < 2 ? 'At least two vectors required' : null;
+  if (reason == null && comparisons.any((p) => p['kind'] != 'observed')) {
+    reason = 'A vector has zero norm';
+  }
+  var total = 0.0;
+  if (reason == null) {
+    for (final pair in comparisons) {
+      total += (pair['value']! as num).toDouble();
+    }
+  }
+  return {
+    'kind': reason == null ? 'observed' : 'unavailable',
+    'value': reason == null ? total / comparisons.length : null,
+    'reason': reason,
+    'numerator': reason == null ? total : null,
+    'denominator': comparisons.length,
+    'vectorCount': vectors.length,
+    'comparisons': comparisons,
+    'unit': 'adjacent vector pair',
+  };
+}

@@ -1,7 +1,7 @@
 """Metrics operating on explicitly supplied units."""
 
 from .constraints import constraint_satisfaction
-from .cosine import comparator_novelty, cosine_similarity
+from .cosine import adjacent_cohesion, comparator_novelty, cosine_similarity
 from .dispersion import length_dispersion
 from .hdd import hd_d
 from .herdan import herdan_c
@@ -22,6 +22,7 @@ from .ngrams import (
 from .ranking import precision_at_k
 
 __all__ = [
+    'adjacent_cohesion',
     'comparator_novelty',
     'constraint_satisfaction',
     'cosine_similarity',
