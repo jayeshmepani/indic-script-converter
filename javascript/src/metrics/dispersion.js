@@ -23,15 +23,17 @@ export function lengthDispersion(lengths) {
             cvReason: 'No lengths',
         };
     }
+    const origin = lengths[0];
     let total = 0;
-    for (const x of lengths) total += x;
-    const mean = total / n;
+    for (const x of lengths) total += x - origin;
+    const offset = total / n;
+    const mean = origin + offset;
     const ordered = [...lengths].sort((a, b) => a - b);
     const middle = Math.floor(n / 2);
     const median = n % 2 ? ordered[middle] : ordered[middle - 1] / 2 + ordered[middle] / 2;
     let squares = 0;
     for (const x of lengths) {
-        const delta = x - mean;
+        const delta = x - origin - offset;
         squares += delta * delta;
     }
     const variance = squares / n,

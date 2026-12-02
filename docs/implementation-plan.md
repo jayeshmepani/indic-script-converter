@@ -104,6 +104,8 @@ Use these as starting points, not as proof that a particular rule or catalog ent
 
 The published PHP functions use the `Lipimala\Validation` and `Lipimala\Metrics` namespaces. Python exposes snake_case and, for some existing inspection functions, camelCase aliases; JavaScript also exposes relevant aliases. Consult the source exports rather than assuming every spelling exists in every port.
 
+**Verification in progress:** The length-dispersion implementation has a numerical-stability correction for large, nearly equal integer lengths in all four ports. Python and JavaScript regression cases pass locally; the full Dart/PHP CI matrix is pending. Binary64 rounding remains relevant.
+
 ### Partial groups with explicitly counted components
 
 | Group | Completion | Implemented | Remaining |

@@ -25,10 +25,12 @@ def length_dispersion(lengths: list[int]) -> dict:
             'histogramEntropyBits': None,
             'cvReason': 'No lengths',
         }
+    origin = float(lengths[0])
     total = 0.0
     for x in lengths:
-        total += float(x)
-    mean = total / n
+        total += float(x) - origin
+    offset = total / n
+    mean = origin + offset
     ordered = sorted(lengths)
     middle = n // 2
     median = (
@@ -38,7 +40,7 @@ def length_dispersion(lengths: list[int]) -> dict:
     )
     squares = 0.0
     for x in lengths:
-        delta = float(x) - mean
+        delta = (float(x) - origin) - offset
         squares += delta * delta
     variance = squares / n
     sd = math.sqrt(variance)

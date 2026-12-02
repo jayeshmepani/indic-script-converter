@@ -22,11 +22,13 @@ Map<String, Object?> lengthDispersion(List<int> lengths) {
       'cvReason': 'No lengths'
     };
   }
+  final origin = lengths[0].toDouble();
   var total = 0.0;
   for (final x in lengths) {
-    total += x.toDouble();
+    total += x.toDouble() - origin;
   }
-  final mean = total / n;
+  final offset = total / n;
+  final mean = origin + offset;
   final ordered = List<int>.of(lengths)..sort();
   final middle = n ~/ 2;
   final median = n.isOdd
@@ -34,7 +36,7 @@ Map<String, Object?> lengthDispersion(List<int> lengths) {
       : ordered[middle - 1] / 2 + ordered[middle] / 2;
   var squares = 0.0;
   for (final x in lengths) {
-    final delta = x.toDouble() - mean;
+    final delta = x.toDouble() - origin - offset;
     squares += delta * delta;
   }
   final variance = squares / n;
