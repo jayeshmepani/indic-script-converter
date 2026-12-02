@@ -9,13 +9,27 @@ Map<String, Object?> candidateDecision(List<num> costs) {
   final String? value;
   final String? reason;
   if (n == 0) {
-    kind = 'unavailable'; value = null; reason = 'No candidate pronunciations';
+    kind = 'unavailable';
+    value = null;
+    reason = 'No candidate pronunciations';
   } else if (matches == n) {
-    kind = 'observed'; value = 'pass'; reason = null;
+    kind = 'observed';
+    value = 'pass';
+    reason = null;
   } else if (matches == 0) {
-    kind = 'observed'; value = 'fail'; reason = null;
+    kind = 'observed';
+    value = 'fail';
+    reason = null;
   } else {
-    kind = 'uncertain'; value = null; reason = 'Candidate pronunciations disagree';
+    kind = 'uncertain';
+    value = null;
+    reason = 'Candidate pronunciations disagree';
   }
-  return {'kind': kind, 'value': value, 'reason': reason, 'candidateCount': n, 'matchingCount': matches};
+  return {
+    'kind': kind,
+    'value': value,
+    'reason': reason,
+    'candidateCount': n,
+    'matchingCount': matches
+  };
 }
