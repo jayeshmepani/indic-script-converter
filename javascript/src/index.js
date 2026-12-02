@@ -21,3 +21,5 @@ export * from './validation/decision.js';
 export * from './metrics/dispersion.js';
 
 export { herdanC, herdan_c } from './metrics/herdan.js';
+
+export { maasASquared, maas_a_squared } from './metrics/maas.js';

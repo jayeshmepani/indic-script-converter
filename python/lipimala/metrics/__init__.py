@@ -4,6 +4,7 @@ from .constraints import constraint_satisfaction
 from .dispersion import length_dispersion
 from .herdan import herdan_c
 from .jaccard import jaccard_similarity
+from .maas import maas_a_squared
 from .ngrams import (
     ngram_novelty,
     ngram_statistics,
@@ -20,6 +21,7 @@ __all__ = [
     'herdan_c',
     'jaccard_similarity',
     'length_dispersion',
+    'maas_a_squared',
     'ngram_novelty',
     'ngram_statistics',
     'precision_at_k',

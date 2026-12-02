@@ -75,6 +75,8 @@ Use these as starting points, not as proof that a particular rule or catalog ent
 - Sanskrit saṃyoga and quantity: Pāṇini's *Aṣṭādhyāyī*, including [1.4.11](https://www.bhagavadgita.org.in/panini/1/4/11), together with relevant context and commentaries; do not assume a single sūtra completely specifies modern syllabification or every language profile's closure policy.
 - Hindi schwa: Manjari Ohala's [study of phonological variation](https://www.sciencedirect.com/science/article/pii/0024384177900250) and Narasimhan, Sproat and Kiraz's [Hindi schwa-deletion study](https://www.mpi.nl/publications/item59025/schwa-deletion-hindi-text-speech-synthesis). Gujarati grammar: George Cardona, [*A Gujarati Reference Grammar*](https://www.pennpress.org/9781512801217/a-gujarati-reference-grammar/). Consult relevant primary grammars and dialect evidence for each additional profile.
 
+**In progress:** Maas a² for caller-supplied tokens is present in the four ports with shared vectors; Python and JavaScript examples pass locally, and Dart, PHP and full CI verification remain pending. It is not yet counted as a completed checklist item.
+
 ## Current implementation and evidence
 
 ### Complete for the narrowly named API checklists
