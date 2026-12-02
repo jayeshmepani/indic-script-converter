@@ -101,6 +101,8 @@ Use these as starting points, not as proof that a particular rule or catalog ent
 
 The published PHP functions use the `Lipimala\Validation` and `Lipimala\Metrics` namespaces. Python exposes snake_case and, for some existing inspection functions, camelCase aliases; JavaScript also exposes relevant aliases. Consult the source exports rather than assuming every spelling exists in every port.
 
+**In progress:** Bonferroni and Benjamini-Hochberg adjustments have been added for a caller-declared family across four ports. Shared fixtures and Python/JavaScript checks pass locally; the complete CI matrix is pending. See [R statistical documentation](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html) for method definitions and references. The inference checklist below remains unchanged until verification.
+
 ### Partial groups with explicitly counted components
 
 | Group | Completion | Implemented | Remaining |
