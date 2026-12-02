@@ -98,10 +98,12 @@ Map<String, Object?> boundaryMetrics(List<int> reference, List<int> predicted) {
 }
 
 /// Mean squared probability error for evaluable binary outcomes.
-Map<String, Object?> brierScore(List<bool?> expected, List<num?> probabilities) {
+Map<String, Object?> brierScore(
+    List<bool?> expected, List<num?> probabilities) {
   for (final value in probabilities) {
     if (value != null && (!value.isFinite || value < 0 || value > 1)) {
-      throw RangeError('Probabilities must be finite numbers in [0, 1] or null');
+      throw RangeError(
+          'Probabilities must be finite numbers in [0, 1] or null');
     }
   }
   if (expected.length != probabilities.length) {
@@ -117,5 +119,14 @@ Map<String, Object?> brierScore(List<bool?> expected, List<num?> probabilities) 
     squaredError += difference * difference;
     evaluated++;
   }
-  return {'kind': evaluated == 0 ? 'unavailable' : 'observed', 'value': evaluated == 0 ? null : squaredError / evaluated, 'reason': evaluated == 0 ? 'No evaluable items' : null, 'numerator': squaredError, 'denominator': evaluated, 'totalItems': expected.length, 'excludedItems': expected.length - evaluated, 'unit': 'item'};
+  return {
+    'kind': evaluated == 0 ? 'unavailable' : 'observed',
+    'value': evaluated == 0 ? null : squaredError / evaluated,
+    'reason': evaluated == 0 ? 'No evaluable items' : null,
+    'numerator': squaredError,
+    'denominator': evaluated,
+    'totalItems': expected.length,
+    'excludedItems': expected.length - evaluated,
+    'unit': 'item'
+  };
 }

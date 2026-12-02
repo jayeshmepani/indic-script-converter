@@ -6,11 +6,22 @@ import 'package:test/test.dart';
 
 void main() {
   test('Brier score uses shared vectors', () {
-    final cases = jsonDecode(File('test/brier-score.json').readAsStringSync()) as List<dynamic>;
+    final cases = jsonDecode(File('test/brier-score.json').readAsStringSync())
+        as List<dynamic>;
     for (final item in cases) {
       final entry = item as Map<String, dynamic>;
-      final result = brierScore((entry['expected'] as List<dynamic>).cast<bool?>(), (entry['probabilities'] as List<dynamic>).cast<num?>());
-      for (final key in ['kind', 'value', 'reason', 'numerator', 'denominator', 'totalItems', 'excludedItems']) {
+      final result = brierScore(
+          (entry['expected'] as List<dynamic>).cast<bool?>(),
+          (entry['probabilities'] as List<dynamic>).cast<num?>());
+      for (final key in [
+        'kind',
+        'value',
+        'reason',
+        'numerator',
+        'denominator',
+        'totalItems',
+        'excludedItems'
+      ]) {
         expect(result[key], entry[key]);
       }
       expect(result['unit'], 'item');
