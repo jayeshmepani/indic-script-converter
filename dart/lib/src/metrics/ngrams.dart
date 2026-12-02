@@ -135,19 +135,40 @@ Map<String, Object?> rougeNScores(
 }
 
 /// Best pairwise ROUGE-N recall; every reference must be evaluable.
-Map<String, Object?> rougeNBestReference(List<String> candidate, List<List<String>> references, int n) {
+Map<String, Object?> rougeNBestReference(
+    List<String> candidate, List<List<String>> references, int n) {
   rougeN(candidate, [], n);
   final scores = references.map((ref) => rougeN(candidate, ref, n)).toList();
   final evaluated = scores.where((score) => score['kind'] == 'observed').length;
-  final String? reason = scores.isEmpty ? 'No references supplied' : evaluated < scores.length ? 'Reference n-grams unavailable' : null;
+  final String? reason = scores.isEmpty
+      ? 'No references supplied'
+      : evaluated < scores.length
+          ? 'Reference n-grams unavailable'
+          : null;
   double? value;
   List<int>? indices;
   if (reason == null) {
     var best = (scores.first['value']! as num).toDouble();
-    for (final score in scores.skip(1)) { final x = (score['value']! as num).toDouble(); if (x > best) best = x; }
+    for (final score in scores.skip(1)) {
+      final x = (score['value']! as num).toDouble();
+      if (x > best) best = x;
+    }
     value = best;
     indices = [];
-    for (var i = 0; i < scores.length; i++) { if (scores[i]['value'] == value) indices.add(i); }
+    for (var i = 0; i < scores.length; i++) {
+      if (scores[i]['value'] == value) indices.add(i);
+    }
   }
-  return {'kind': reason == null ? 'observed' : 'unavailable', 'value': value, 'reason': reason, 'n': n, 'unit': 'caller-supplied string', 'policy': 'maximum-pairwise-recall', 'referenceCount': scores.length, 'evaluatedReferenceCount': evaluated, 'bestReferenceIndices': indices, 'pairwise': scores};
+  return {
+    'kind': reason == null ? 'observed' : 'unavailable',
+    'value': value,
+    'reason': reason,
+    'n': n,
+    'unit': 'caller-supplied string',
+    'policy': 'maximum-pairwise-recall',
+    'referenceCount': scores.length,
+    'evaluatedReferenceCount': evaluated,
+    'bestReferenceIndices': indices,
+    'pairwise': scores
+  };
 }
