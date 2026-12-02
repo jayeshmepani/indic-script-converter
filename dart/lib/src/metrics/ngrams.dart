@@ -140,7 +140,7 @@ Map<String, Object?> rougeNBestReference(
   rougeN(candidate, [], n);
   final scores = references.map((ref) => rougeN(candidate, ref, n)).toList();
   final evaluated = scores.where((score) => score['kind'] == 'observed').length;
-  final String? reason = scores.isEmpty
+  final reason = scores.isEmpty
       ? 'No references supplied'
       : evaluated < scores.length
           ? 'Reference n-grams unavailable'
