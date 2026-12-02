@@ -148,3 +148,30 @@ export function brierScore(expected, probabilities) {
     };
 }
 export const brier_score = brierScore;
+
+/** Compare complete patterns exactly; null pairs are excluded. */
+export function exactPatternMatch(reference, predicted) {
+    if (!Array.isArray(reference) || !Array.isArray(predicted)) {
+        throw new TypeError('Expected two arrays of strings or null patterns');
+    }
+    if ([...reference, ...predicted].some((x) => x !== null && typeof x !== 'string')) {
+        throw new TypeError('Patterns must be strings or null');
+    }
+    if (reference.length !== predicted.length) {
+        throw new RangeError('Pattern arrays must have equal length');
+    }
+    let evaluated = 0;
+    let matches = 0;
+    for (let i = 0; i < reference.length; i += 1) {
+        if (reference[i] === null || predicted[i] === null) continue;
+        evaluated += 1;
+        if (reference[i] === predicted[i]) matches += 1;
+    }
+    return {
+        ...ratio(matches, evaluated, 'No evaluable patterns'),
+        unit: 'pattern',
+        totalItems: reference.length,
+        excludedItems: reference.length - evaluated,
+    };
+}
+export const exact_pattern_match = exactPatternMatch;

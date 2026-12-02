@@ -142,3 +142,28 @@ def brier_score(expected: list[bool | None], probabilities: list[float | None]) 
         'excludedItems': len(expected) - evaluated,
         'unit': 'item',
     }
+
+
+def exact_pattern_match(reference: list[str | None], predicted: list[str | None]) -> dict:
+    """Compare complete pattern strings exactly, without normalization.
+
+    Missing pairs are excluded; empty strings are valid patterns.
+    """
+    if not isinstance(reference, list) or not isinstance(predicted, list):
+        raise TypeError('Expected two lists of strings or null patterns')
+    if any(item is not None and not isinstance(item, str) for item in reference + predicted):
+        raise TypeError('Patterns must be strings or null')
+    if len(reference) != len(predicted):
+        raise ValueError('Pattern lists must have equal length')
+    evaluated = matches = 0
+    for actual, guess in zip(reference, predicted, strict=True):
+        if actual is None or guess is None:
+            continue
+        evaluated += 1
+        matches += actual == guess
+    return {
+        **_ratio(matches, evaluated, 'No evaluable patterns'),
+        'unit': 'pattern',
+        'totalItems': len(reference),
+        'excludedItems': len(reference) - evaluated,
+    }

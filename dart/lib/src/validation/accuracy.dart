@@ -130,3 +130,24 @@ Map<String, Object?> brierScore(
     'unit': 'item'
   };
 }
+
+/// Compare complete patterns exactly; null pairs are excluded.
+Map<String, Object?> exactPatternMatch(
+    List<String?> reference, List<String?> predicted) {
+  if (reference.length != predicted.length) {
+    throw ArgumentError('Pattern lists must have equal length');
+  }
+  var evaluated = 0;
+  var matches = 0;
+  for (var i = 0; i < reference.length; i++) {
+    if (reference[i] == null || predicted[i] == null) continue;
+    evaluated++;
+    if (reference[i] == predicted[i]) matches++;
+  }
+  return {
+    ..._ratio(matches, evaluated, 'No evaluable patterns'),
+    'unit': 'pattern',
+    'totalItems': reference.length,
+    'excludedItems': reference.length - evaluated
+  };
+}
