@@ -76,7 +76,23 @@ Map<String, Object?> boundaryMetrics(List<int> reference, List<int> predicted) {
   final f1Num = 2 * tp;
   final f1Den = 2 * tp + fp + fn;
   final f1 = pred.isEmpty || ref.isEmpty
-      ? <String, Object?>{'kind': 'unavailable', 'value': null, 'reason': 'Precision or recall is unavailable', 'numerator': f1Num, 'denominator': f1Den}
+      ? <String, Object?>{
+          'kind': 'unavailable',
+          'value': null,
+          'reason': 'Precision or recall is unavailable',
+          'numerator': f1Num,
+          'denominator': f1Den
+        }
       : _ratio(f1Num, f1Den, 'No boundaries');
-  return {'unit': 'Unicode scalar boundary', 'referenceCount': ref.length, 'predictedCount': pred.length, 'truePositive': tp, 'falsePositive': fp, 'falseNegative': fn, 'precision': _ratio(tp, pred.length, 'No predicted boundaries'), 'recall': _ratio(tp, ref.length, 'No reference boundaries'), 'f1': f1};
+  return {
+    'unit': 'Unicode scalar boundary',
+    'referenceCount': ref.length,
+    'predictedCount': pred.length,
+    'truePositive': tp,
+    'falsePositive': fp,
+    'falseNegative': fn,
+    'precision': _ratio(tp, pred.length, 'No predicted boundaries'),
+    'recall': _ratio(tp, ref.length, 'No reference boundaries'),
+    'f1': f1
+  };
 }
