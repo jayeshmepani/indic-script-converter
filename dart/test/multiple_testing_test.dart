@@ -19,7 +19,7 @@ void main() {
         expect(result['value'], null);
       } else {
         final expected = (entry['expected'] as List<dynamic>).cast<num>();
-        final actual = result['value'] as List<double>;
+        final actual = result['value']! as List<double>;
         for (var i = 0; i < actual.length; i++) {
           expect(actual[i], closeTo(expected[i], 1e-14));
         }
