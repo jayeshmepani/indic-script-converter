@@ -33,6 +33,8 @@ void main() {
         }
       }
     }
-    expect(() => comparatorNovelty([1], [[1, 2]]), throwsArgumentError);
+    final mismatch = <List<num>>[];
+    mismatch.add([1, 2]);
+    expect(() => comparatorNovelty([1], mismatch), throwsArgumentError);
   });
 }
