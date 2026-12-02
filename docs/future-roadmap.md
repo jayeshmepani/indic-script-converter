@@ -1,7 +1,17 @@
 # `lipimala` — Scientific, Mathematical & Linguistic Roadmap
 
-**Scope:** Post-1.2.1 conceptual, mathematical, and linguistic specification for Indic script conversion, phonological analysis, and quantitative text measurement
+**Scope:** Post-1.2.1 conceptual, mathematical, and linguistic specification for Latin, Devanagari, and Gujarati conversion, phonological analysis, and quantitative text measurement
 **Status:** Architectural & Linguistic Specification (non-breaking to existing default conversions)
+
+---
+
+## Implementation Scope
+
+The supported conversion and linguistic-analysis domain is Latin (IAST, ISO 15919, Extended Indic, Hunterian, and plain/readable representations), Devanagari (including Extended, Extended-A, and Vedic signs), and Gujarati (including Khoja signs). Text units, IPA and rule-based phonology, syllable weight, language and period profiles, morphology, Unicode normalization and grapheme segmentation, mixed-script spans, reversible alignment, non-neural quantitative metrics, and scientific validation are within this domain. Syllable weight is general phonological analysis; poetry, literary-form and meter identification are not included.
+
+The following are excluded from the present implementation scope: new pan-Indic or non-Indic conversion profiles; a full Perso-Arabic transliteration or linguistic profile; UAX #9 bidirectional reordering; Bangla readability models; Gujarati-specific readability calibration; full dependency parsing; neural models, neural embeddings, neural G2P or language identification, neural or learned model-based evaluation metrics, OCR/HTR, forced alignment, and neural pitch estimation. Poetic rhyme, meter and form analysis are outside the library's scope. Existing unknown or mixed-script input must remain preserved according to the selected conversion policy. Identification of an unsupported script span does not imply support for transliterating or linguistically analyzing that span.
+
+Acoustic measures require suitable aligned audio and calibration; corpus-based measures require the relevant licensed, matched reference data. When evidence or a denominator is unavailable, report the corresponding result as unavailable or uncertain rather than inventing a value. Gujarati readability must not use Hindi coefficients as a substitute for independent validation. Limited syntactic heuristics must be labeled as such. Count-based statistical methods are permitted when their provenance and evaluation are disclosed; neural models remain excluded. No new runtime dependencies are introduced; existing Dart Unicode dependencies remain permitted. Formulas and examples presented for excluded domains below are retained as scientific reference and are not implementation requirements.
 
 ---
 
@@ -15,7 +25,7 @@ Moving beyond pure text-to-text transliteration requires grounding future capabi
 
 1. **Textual-Unit Separation, IPA Phonology, Syllabification & Quantitative Weight** — cleanly separating Unicode scalar code points, extended grapheme clusters, written _akṣaras_, spoken syllables, consonant conjuncts, IPA phonetic/phonemic layers, sonority structure, grapheme-to-phoneme resolution, and quantitative syllable weight.
 2. **Script Integrity, Normalization Boundaries, Mixed-Script Spans & Reversible Alignment** — preserving original scripts, diplomatic readings, and accessibility reading order untouched while maintaining independent normalized, code-switched, or phonological layers linked back via a reversible, monotonic span correspondence.
-3. **Morphology, Lexical Semantics, Orthographic Traps & Multi-Script Reference** — cataloging cross-scheme Latin collisions, non-1:1 Unicode extensions, Indo-Aryan etymological/case strata, intra-Devanagari and Gujarati profiles, pan-Indic checklists, comparative non-Indic scripts, and an explicit boundary for unvocalized Perso-Arabic scripts.
+3. **Morphology, Lexical Semantics, Orthographic Traps & Multi-Script Reference** — cataloging cross-scheme Latin collisions, non-1:1 Unicode extensions, Indo-Aryan etymological/case strata, and intra-Devanagari and Gujarati profiles, with explicit boundaries for unsupported scripts.
 4. **Quantitative Linguistics, Readability, Information Theory & Corpus Statistics** — documenting Indic and Latin-script readability models, lexical richness and scaling laws, Shannon information theory, sequence-evaluation metrics, and syntactic/corpus statistics.
 5. **Scientific Measurement, Reliability & Validation Rigor** — establishing four-way value semantics, gold-corpus hygiene, inter-annotator agreement statistics, cluster-level inference, and round-trip diagnostic discipline.
 6. **Staged Conceptual Expansion & Linguistic Guarantees** — organizing additive capabilities without altering established conversion behavior.
@@ -112,14 +122,14 @@ Where:
     - **Modern Hindi & Sanskrit Words:** `प्रेम` (_prem_, long/closed) $= G = 2$; `कमल` (_ka-mal_ in modern Hindi) $= L + G = 3$ (not automatically three written syllables); `आत्मा` (_āt-mā_) $= G + G = 4$ (not $5$); `अग्र` (_ag-ra_) $= G + L = 3$.
     - **Historical Awadhi Word-Level Calculation:** For `श्रीगुरु चरन सरोज रज, निज मनु मुकुरु सुधारि। बरनउँ रघुबर बिमल जसु, जो दायकु फल चारि॥`, one conventional word-level annotation yields: `श्रीगुरु` ($4$) $+$ `चरन` ($3$) $+$ `सरोज` ($4$) $+$ `रज` ($2$) $= 13$; `निज` ($2$) $+$ `मनु` ($2$) $+$ `मुकुरु` ($3$) $+$ `सुधारि` ($4$) $= 11$; `बरनउँ` ($4$) $+$ `रघुबर` ($4$) $+$ `बिमल` ($3$) $+$ `जसु` ($2$) $= 13$; `जो` ($2$) $+$ `दायकु` ($4$) $+$ `फल` ($2$) $+$ `चारि` ($3$) $= 11$ (total $= 48$; word-level annotation is not an independent phonological recording, and modern pronunciation alters the counts).
     - **Gujarati Phrase Calculation:** For `મારું ઘર` (_mā-rũ ghar_), one simple quantity profile gives $G\ G\ G$ (long vowels and closed _ghar_), total $= 6$, noting that nasalization of a vowel alone is not an extra mātrā and alternative dialect realizations must be compared.
-    - **Perso-Arabic Phonological Unit Calculation:** In a selected reading, `نہ` `/na/` is short $L$, `دل` `/dil/` is heavy $G$, and `میں` `/mẽː/` is $G$, yielding $L\ G\ G$.
+    - **Perso-Arabic Phonological Unit Calculation (reference only):** In a selected reading, `نہ` `/na/` is short $L$, `دل` `/dil/` is heavy $G$, and `میں` `/mẽː/` is $G$, yielding $L\ G\ G$.
 
 - **Boundary & Realization Constraints:**
     1. **Nasalized Open Vowels (_Candrabindu_ vs. _Anusvāra_):** Nasalized open vowels do not automatically become heavy; _candrabindu / anunāsika_ (`ँ`/`ઁ`) must remain distinct from _anusvāra_ (`ं`/`ં`).
     2. **Word-Initial Conjuncts:** A word-initial conjunct does not itself add weight. Whether it closes the final short open vowel of a preceding word depends on an explicit word-boundary sandhi policy.
     3. **Terminal Lengthening:** End-of-utterance or end-of-line optional lengthening is profile-specific and must not be assumed by default.
     4. **Phonological Ambiguity:** When alternative dialect or historical realizations disagree on vowel quantity or schwa retention, the analysis must preserve uncertainty rather than fabricating a single deterministic weight.
-    5. **Three-Way Quantity in Perso-Arabic Phonological Traditions:** Unlike binary light/heavy Brahmic weight, Perso-Arabic traditions distinguish **short** (`مختصر`), **long** (`بلند`), and **overlong** (`کشیدہ`, long vowel + consonant, e.g., `دوست`, `عشق`) syllables, where an overlong syllable may have a context-specific realization (not always forced to a single fixed decomposition) alongside licensed vowel elision (_isqāt_) and liaison (_wasl_) preserved as annotated transformations.
+    5. **Three-Way Quantity in Perso-Arabic Phonological Traditions (reference only):** Unlike binary light/heavy Brahmic weight, Perso-Arabic traditions distinguish **short** (`مختصر`), **long** (`بلند`), and **overlong** (`کشیدہ`, long vowel + consonant, e.g., `دوست`, `عشق`) syllables, where an overlong syllable may have a context-specific realization (not always forced to a single fixed decomposition) alongside licensed vowel elision (_isqāt_) and liaison (_wasl_) preserved as annotated transformations.
 
 ---
 
@@ -176,7 +186,7 @@ A core requirement for faithful multilingual text processing is **Script Integri
 3. **Unicode Standard Pipeline:**
     - **Normalization (UAX #15):** Retain raw source scalars; apply NFC when canonical-equivalence alignment is appropriate (noting Unicode composition exclusions such as Devanagari _nuqta_ characters `U+0958–U+095F`, which decompose to `base + U+093C` and do not recompose in NFC); apply NFD only for declared decomposition; use NFKC/NFKD only when compatibility folding is explicitly safe, because compatibility normalization can erase meaningful orthographic distinctions.
     - **Grapheme & Control Integrity (UAX #29):** Segment extended grapheme clusters per UAX #29 without mistaking them for spoken syllables; preserve `ZWJ` (`U+200D`), `ZWNJ` (`U+200C`), Combining Grapheme Joiner (`U+034F`), variation selectors (`U+FE00–U+FE0F`, `U+E0100–U+E01EF`), and combining marks when meaningful.
-    - **Bidirectionality (UAX #9):** Inspect directional runs under UAX #9 whenever right-to-left scripts or mixed-direction text are present.
+    - **Mixed-direction text:** Preserve unsupported or mixed-direction input according to the chosen policy; UAX #9 reordering is outside the present implementation scope.
 
 ---
 
@@ -244,7 +254,7 @@ To preserve exact traceability without offset drift across multi-stage transform
 Structured script conversion and text analysis should preserve accessibility alongside visual fidelity:
 
 - **Logical Reading Sequence:** Preserve a coherent screen-reader sequence that explicitly communicates structural and line/paragraph boundaries, alongside alternative reading-path descriptions for spatial or tabular text layouts.
-- **Explicit Language & Script Metadata:** Attach language and script tags to each run so assistive technologies select appropriate pronunciation engines and bidirectional ordering.
+- **Explicit Language & Script Metadata:** Attach language and script tags to each run so assistive technologies can select appropriate pronunciation engines and handle reading order.
 - **Typographic Respect:** Support user-selectable spacing and scale without presuming a single universal dyslexia-friendly typeface or silently stripping meaningful source typography.
 
 ---
@@ -339,7 +349,9 @@ Even within Devanagari and Gujarati, distinct languages, dialects, and historica
 
 ---
 
-### 3.5 Pan-Indic Script Checklists
+### 3.5 Pan-Indic Script Checklists — Reference Only
+
+These script-specific checklists are not conversion or analysis implementation requirements for the present scope.
 
 1. **Bengali / Assamese / Odia (Unicode `U+0980`, `U+0B00`):**
     - **Script & Orthography:** Language-specific consonants and conjuncts, vowel signs, _virāma_/_hasanta_, **Assamese `ৰ` and `ৱ`**, _danda_ and modern punctuation.
@@ -359,7 +371,9 @@ Even within Devanagari and Gujarati, distinct languages, dialects, and historica
 
 ---
 
-### 3.6 Architectural Boundary for Unvocalized Perso-Arabic Scripts
+### 3.6 Architectural Boundary for Unvocalized Perso-Arabic Scripts — Reference Only
+
+A full Perso-Arabic profile is outside the present scope. Unsupported spans may be identified and preserved without implementing conversion or linguistic analysis of those spans.
 
 _(Urdu, Shahmukhi Punjabi, Arabic-script Sindhi, Perso-Arabic Kashmiri, Arabic, Persian, Ottoman Turkish)_
 
@@ -372,7 +386,9 @@ _(Urdu, Shahmukhi Punjabi, Arabic-script Sindhi, Perso-Arabic Kashmiri, Arabic, 
 
 ---
 
-### 3.7 Comparative Non-Indic Writing Systems & Segmentation Context
+### 3.7 Comparative Non-Indic Writing Systems & Segmentation Context — Reference Only
+
+These comparative profiles are outside the present conversion and linguistic-analysis scope.
 
 When multilingual corpora intersect with non-Indic writing systems—especially where historical Latin diacritics or cross-script segmentation norms interact with transliteration—the following script-specific linguistic properties apply:
 
@@ -401,6 +417,8 @@ $$
 RH2=0.211+1.37AWL+0.005JUK
 $$
 
+**Bangla models (reference only; not implementation requirements):**
+
 $$
 RB1=-5.23+1.43AWL+0.01PSW
 $$
@@ -420,7 +438,7 @@ Where:
 **Empirical Scope & Mathematical Guardrails:**
 
 - Calibrated on prose excerpts of $400\text{–}1000$ words (validation $\mathrm{RMSE}$ for $\mathrm{RH1}/\mathrm{RH2}$: $1.04/0.81$; for $\mathrm{RB1}/\mathrm{RB2}$: $0.85/1.13$); these are study-specific readability estimates rather than universal grade equivalents or validated short-text scores.
-- Avoid applying Hindi coefficients unchanged to Gujarati, Marathi, Sanskrit, or Urdu; calibrate independent language-specific norms. Script-independent phonological features can complement but not replace script-specific readability.
+- Avoid applying Hindi coefficients unchanged to Gujarati, Marathi, Sanskrit, or Urdu; independent language-specific calibration is required when applicable, while Gujarati calibration is outside the present scope. Script-independent phonological features can complement but not replace script-specific readability.
 
 #### Mātrā Complexity Index (`MCI`)
 
@@ -545,7 +563,7 @@ $$
 s_t=-\log_2 P(x_t\mid x_{\lt t}), \qquad \mathrm{PPL}=\exp\left[-\frac{1}{N}\sum_{t=1}^{N}\ln P(x_t\mid\text{context})\right]
 $$
 
-Use the same model, tokenizer, and context and report the scoring unit; masked-model pseudo-perplexity differs from autoregressive `PPL`.
+Use the same model, tokenizer, and context and report the scoring unit; masked-model pseudo-perplexity differs from autoregressive `PPL`. Non-neural n-gram models are in scope; neural language models are excluded.
 
 #### Jensen–Shannon Divergence
 
@@ -611,9 +629,9 @@ $$
 n\text{-gram novelty}=\frac{\text{generated }n\text{-grams absent from the declared reference}}{\text{total generated }n\text{-grams}}
 $$
 
-**Translation & Transliteration Sequence Metrics:** **`chrF`** (character n-gram precision/recall with $F_\beta$—especially suitable for Indic transliteration and morphologically rich scripts), **`BLEU`** (clipped n-gram precision geometric mean multiplied by brevity penalty; sentence-level BLEU is unstable), **`ROUGE-N`** (overlap recall or $F_1$ variant), **`Self-BLEU`** (mean BLEU of each output against the others), **`BERTScore`** (contextual token similarity precision, recall, and $F_1$), **`MoverScore`** (embedding transport), **`BARTScore`** (conditional log-likelihood), and **`COMET`** (learned multilingual translation quality). Always specify reference, language, and settings.
+**Translation & Transliteration Sequence Metrics:** **`chrF`** (character n-gram precision/recall with $F_\beta$—especially suitable for Indic transliteration and morphologically rich scripts), **`BLEU`** (clipped n-gram precision geometric mean multiplied by brevity penalty; sentence-level BLEU is unstable), **`ROUGE-N`** (overlap recall or $F_1$ variant), **`Self-BLEU`** (mean BLEU of each output against the others), **`BERTScore`** (contextual token similarity precision, recall, and $F_1$), **`MoverScore`** (embedding transport), **`BARTScore`** (conditional log-likelihood), and **`COMET`** (learned multilingual translation quality). Always specify reference, language, and settings. `chrF`, `BLEU`, `ROUGE-N`, and `Self-BLEU` are in scope; `BERTScore`, `MoverScore`, `BARTScore`, and `COMET` are neural reference examples outside the present implementation scope.
 
-**Cosine Similarity, Comparator Distance & Adjacent Cohesion:** For nonzero feature or embedding vectors $\mathbf{a}$ and $\mathbf{b}$ (undefined for zero vectors):
+**Cosine Similarity, Comparator Distance & Adjacent Cohesion:** For nonzero feature or embedding vectors $\mathbf{a}$ and $\mathbf{b}$ (undefined for zero vectors): neural embeddings are excluded; use declared non-neural feature vectors within the present scope.
 
 $$
 \cos(\mathbf{a},\mathbf{b})=\frac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{a}\rVert\,\lVert\mathbf{b}\rVert}
@@ -636,6 +654,8 @@ $$
 When structural analysis extends to sentence-, corpus-, and constraint-level linguistics:
 
 #### Syntactic Complexity Measures
+
+The definitions below are retained for reference. Full dependency and constituency parsing are outside the present scope. Any available shallow heuristic must be identified and evaluated as such; otherwise report the measure unavailable or uncertain.
 
 - Mean and maximum dependency/constituency parse-tree depth.
 
@@ -779,8 +799,10 @@ alongside exact pattern match, per-position precision/recall, and **segmentation
 
 ## Part VI — Conceptual Expansion Stages & Linguistic Guarantees
 
+Stages 1–2 apply to the supported scripts. The pan-Indic registry and separate Perso-Arabic companion in Stage 3 are excluded; validation of the supported scripts remains in scope.
+
 | Stage       | Conceptual Capability                                                             | Linguistic & Compatibility Guarantees                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ----------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Stage 1** | **Text-Unit Inspection, IPA/Weight Analysis & Reversible Span Alignment**         | - Operates strictly on original/normalized Brahmic input, never on lossy plain-Latin outputs.<br>- Preserves existing conversion outputs unchanged; span alignment is opt-in and satisfies the monotonic partition invariant.<br>- Enforces four-way value semantics (`observed`, `N/A`, `unavailable`, `uncertain`) without zero-division or fabricated defaults.                                                                                                                                                                            |
 | **Stage 2** | **Intra-Devanagari & Gujarati Language / Period / Mixed-Script Profiles**         | - Separates Hindi, Sanskrit, Awadhi/Braj, Prakrit/Apabhramsha, Marathi/Konkani, Sindhi, and Gujarati/Kutchi morphological, etymological, and schwa rules.<br>- Supports independent language vs. script span tagging and separate code-switch vs. script-transition tracking.<br>- Keeps existing default Hindi, Gujarati, and Sanskrit conversions stable and restricts calibrated readability norms (`RH1`/`RH2`) strictly to their scope.                                                                                                  |
-| **Stage 3** | **Pan-Indic Script Registry, Validation Suite & Separate Perso-Arabic Companion** | - Separates Unicode script block from language/period profile and declared transliteration convention (IAST, ISO 15919, ALA-LC, Harvard-Kyoto/ITRANS, Hunterian).<br>- Treats Bengali/Assamese, Odia, Gurmukhi, and Dravidian scripts (including Tamil's `eḻuttu → acai → cīr` hierarchy) via script-specific orthographic and phonological rules.<br>- Isolates unvocalized Perso-Arabic scripts behind a lexicon/G2P boundary and validates all profiles via held-out corpora, inter-annotator agreement, and cluster-bootstrapped metrics. |
+| **Stage 3 — excluded** | **Pan-Indic Script Registry, Validation Suite & Separate Perso-Arabic Companion** | - Separates Unicode script block from language/period profile and declared transliteration convention (IAST, ISO 15919, ALA-LC, Harvard-Kyoto/ITRANS, Hunterian).<br>- Treats Bengali/Assamese, Odia, Gurmukhi, and Dravidian scripts (including Tamil's `eḻuttu → acai → cīr` hierarchy) via script-specific orthographic and phonological rules.<br>- Isolates unvocalized Perso-Arabic scripts behind a lexicon/G2P boundary and validates all profiles via held-out corpora, inter-annotator agreement, and cluster-bootstrapped metrics. |
