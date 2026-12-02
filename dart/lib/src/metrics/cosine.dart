@@ -1,0 +1,42 @@
+import 'dart:math' as math;
+
+/// Cosine similarity for caller-supplied finite feature vectors.
+Map<String, Object?> cosineSimilarity(List<num> left, List<num> right) {
+  if (left.length != right.length) {
+    throw ArgumentError('Vector dimensions must match');
+  }
+  if ([...left, ...right].any((x) => !x.isFinite)) {
+    throw ArgumentError('Vector elements must be finite binary64 numbers');
+  }
+  var a = 0.0;
+  var b = 0.0;
+  for (var i = 0; i < left.length; i++) {
+    a = math.max(a, left[i].abs().toDouble());
+    b = math.max(b, right[i].abs().toDouble());
+  }
+  final valid = a != 0 && b != 0;
+  var dot = 0.0;
+  var na = 0.0;
+  var nb = 0.0;
+  if (valid) {
+    for (var i = 0; i < left.length; i++) {
+      final x = left[i] / a;
+      final y = right[i] / b;
+      dot += x * y;
+      na += x * x;
+      nb += y * y;
+    }
+  }
+  return {
+    'kind': valid ? 'observed' : 'unavailable',
+    'value': valid ? dot / math.sqrt(na * nb) : null,
+    'reason': valid ? null : 'A vector has zero norm',
+    'dimension': left.length,
+    'scaledDot': valid ? dot : null,
+    'scaledNormSquaredLeft': valid ? na : null,
+    'scaledNormSquaredRight': valid ? nb : null,
+    'scaleLeft': a,
+    'scaleRight': b,
+    'unit': 'caller-supplied feature vector',
+  };
+}
