@@ -109,3 +109,42 @@ export function boundaryMetrics(reference, predicted) {
     };
 }
 export const boundary_metrics = boundaryMetrics;
+
+/** Mean squared probability error for evaluable binary outcomes. */
+export function brierScore(expected, probabilities) {
+    if (!Array.isArray(expected) || !Array.isArray(probabilities)) {
+        throw new TypeError('Expected two arrays of labels and probabilities');
+    }
+    if (Array.from(expected).some((x) => x !== null && typeof x !== 'boolean')) {
+        throw new TypeError('Labels must be booleans or null');
+    }
+    if (
+        Array.from(probabilities).some(
+            (x) => x !== null && (typeof x !== 'number' || !Number.isFinite(x) || x < 0 || x > 1),
+        )
+    ) {
+        throw new RangeError('Probabilities must be finite numbers in [0, 1] or null');
+    }
+    if (expected.length !== probabilities.length) {
+        throw new RangeError('Arrays must have equal length');
+    }
+    let squaredError = 0;
+    let evaluated = 0;
+    for (let i = 0; i < expected.length; i += 1) {
+        if (expected[i] === null || probabilities[i] === null) continue;
+        const difference = probabilities[i] - (expected[i] ? 1 : 0);
+        squaredError += difference * difference;
+        evaluated += 1;
+    }
+    return {
+        kind: evaluated ? 'observed' : 'unavailable',
+        value: evaluated ? squaredError / evaluated : null,
+        reason: evaluated ? null : 'No evaluable items',
+        numerator: squaredError,
+        denominator: evaluated,
+        totalItems: expected.length,
+        excludedItems: expected.length - evaluated,
+        unit: 'item',
+    };
+}
+export const brier_score = brierScore;

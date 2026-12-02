@@ -1,5 +1,7 @@
 """Binary classification accuracy from caller-supplied item labels."""
 
+import math
+
 
 def _ratio(numerator: int, denominator: int, reason: str) -> dict:
     return {
@@ -105,4 +107,38 @@ def boundary_metrics(reference: list[int], predicted: list[int]) -> dict:
         'precision': _ratio(tp, len(pred), 'No predicted boundaries'),
         'recall': _ratio(tp, len(ref), 'No reference boundaries'),
         'f1': f1,
+    }
+
+
+def brier_score(expected: list[bool | None], probabilities: list[float | None]) -> dict:
+    """Mean squared probability error for evaluable binary outcomes."""
+    if not isinstance(expected, list) or not isinstance(probabilities, list):
+        raise TypeError('Expected two lists of labels and probabilities')
+    if any(item is not None and type(item) is not bool for item in expected):
+        raise TypeError('Labels must be booleans or null')
+    if any(
+        value is not None
+        and (type(value) not in (int, float) or value < 0 or value > 1 or not math.isfinite(value))
+        for value in probabilities
+    ):
+        raise ValueError('Probabilities must be finite numbers in [0, 1] or null')
+    if len(expected) != len(probabilities):
+        raise ValueError('Lists must have equal length')
+    squared_error = 0.0
+    evaluated = 0
+    for actual, probability in zip(expected, probabilities, strict=True):
+        if actual is None or probability is None:
+            continue
+        difference = float(probability) - (1.0 if actual else 0.0)
+        squared_error += difference * difference
+        evaluated += 1
+    return {
+        'kind': 'observed' if evaluated else 'unavailable',
+        'value': squared_error / evaluated if evaluated else None,
+        'reason': None if evaluated else 'No evaluable items',
+        'numerator': squared_error,
+        'denominator': evaluated,
+        'totalItems': len(expected),
+        'excludedItems': len(expected) - evaluated,
+        'unit': 'item',
     }

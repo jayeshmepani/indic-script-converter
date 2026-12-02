@@ -96,3 +96,26 @@ Map<String, Object?> boundaryMetrics(List<int> reference, List<int> predicted) {
     'f1': f1
   };
 }
+
+/// Mean squared probability error for evaluable binary outcomes.
+Map<String, Object?> brierScore(List<bool?> expected, List<num?> probabilities) {
+  for (final value in probabilities) {
+    if (value != null && (!value.isFinite || value < 0 || value > 1)) {
+      throw RangeError('Probabilities must be finite numbers in [0, 1] or null');
+    }
+  }
+  if (expected.length != probabilities.length) {
+    throw ArgumentError('Lists must have equal length');
+  }
+  var squaredError = 0.0;
+  var evaluated = 0;
+  for (var i = 0; i < expected.length; i++) {
+    final actual = expected[i];
+    final probability = probabilities[i];
+    if (actual == null || probability == null) continue;
+    final difference = probability.toDouble() - (actual ? 1.0 : 0.0);
+    squaredError += difference * difference;
+    evaluated++;
+  }
+  return {'kind': evaluated == 0 ? 'unavailable' : 'observed', 'value': evaluated == 0 ? null : squaredError / evaluated, 'reason': evaluated == 0 ? 'No evaluable items' : null, 'numerator': squaredError, 'denominator': evaluated, 'totalItems': expected.length, 'excludedItems': expected.length - evaluated, 'unit': 'item'};
+}
