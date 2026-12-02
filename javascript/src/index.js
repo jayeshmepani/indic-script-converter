@@ -23,3 +23,5 @@ export * from './metrics/dispersion.js';
 export { herdanC, herdan_c } from './metrics/herdan.js';
 
 export { maasASquared, maas_a_squared } from './metrics/maas.js';
+
+export { honoreR, honore_r } from './metrics/honore.js';

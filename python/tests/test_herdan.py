@@ -14,6 +14,6 @@ def test_herdan_fixtures():
         if case['expected'] is None:
             assert result['value'] is None
         else:
-            assert result['value'] == pytest.approx(case['expected'], abs=1e-14)
+            assert result['value'] == pytest.approx(case['expected'], rel=0, abs=1e-14)
     with pytest.raises(TypeError):
         herdan_c(['a', 2])

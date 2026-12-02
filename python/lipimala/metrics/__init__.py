@@ -3,6 +3,7 @@
 from .constraints import constraint_satisfaction
 from .dispersion import length_dispersion
 from .herdan import herdan_c
+from .honore import honore_r
 from .jaccard import jaccard_similarity
 from .maas import maas_a_squared
 from .ngrams import (
@@ -19,6 +20,7 @@ from .ranking import precision_at_k
 __all__ = [
     'constraint_satisfaction',
     'herdan_c',
+    'honore_r',
     'jaccard_similarity',
     'length_dispersion',
     'maas_a_squared',

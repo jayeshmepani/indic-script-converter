@@ -21,3 +21,4 @@ export 'src/validation/decision.dart';
 export 'src/metrics/dispersion.dart';
 export 'src/metrics/herdan.dart';
 export 'src/metrics/maas.dart';
+export 'src/metrics/honore.dart';
