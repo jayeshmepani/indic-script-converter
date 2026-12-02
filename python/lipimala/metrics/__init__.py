@@ -7,6 +7,7 @@ from .herdan import herdan_c
 from .honore import honore_r
 from .jaccard import jaccard_similarity
 from .maas import maas_a_squared
+from .mtld import mtld
 from .ngrams import (
     ngram_novelty,
     ngram_statistics,
@@ -26,6 +27,7 @@ __all__ = [
     'jaccard_similarity',
     'length_dispersion',
     'maas_a_squared',
+    'mtld',
     'ngram_novelty',
     'ngram_statistics',
     'precision_at_k',
