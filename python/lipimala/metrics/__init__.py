@@ -2,6 +2,7 @@
 
 from .constraints import constraint_satisfaction
 from .dispersion import length_dispersion
+from .herdan import herdan_c
 from .jaccard import jaccard_similarity
 from .ngrams import (
     ngram_novelty,
@@ -16,6 +17,7 @@ from .ranking import precision_at_k
 
 __all__ = [
     'constraint_satisfaction',
+    'herdan_c',
     'jaccard_similarity',
     'length_dispersion',
     'ngram_novelty',
