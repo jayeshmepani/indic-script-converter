@@ -202,3 +202,44 @@ export function rougeNPooledRecall(candidate, references, n) {
     };
 }
 export const rouge_n_pooled_recall = rougeNPooledRecall;
+
+/** Mean of leave-one-reference-out best pairwise ROUGE-N recalls. */
+export function rougeNJackknifeRecall(candidate, references, n) {
+    const base = rougeNBestReference(candidate, references, n);
+    const scores = base.pairwise;
+    const reason = base.reason ?? (scores.length < 2 ? 'At least two references required' : null);
+    let leaveOneOut = null,
+        value = null;
+    if (reason === null) {
+        let first = -1,
+            second = -1,
+            bestIndex = -1;
+        for (let i = 0; i < scores.length; i += 1) {
+            const x = scores[i].value;
+            if (x >= first) {
+                second = first;
+                first = x;
+                bestIndex = i;
+            } else if (x > second) {
+                second = x;
+            }
+        }
+        leaveOneOut = scores.map((_, i) => (i === bestIndex ? second : first));
+        let total = 0;
+        for (const x of leaveOneOut) total += x;
+        value = total / scores.length;
+    }
+    return {
+        kind: reason === null ? 'observed' : 'unavailable',
+        value,
+        reason,
+        n,
+        unit: 'caller-supplied string',
+        policy: 'jackknife-mean-best-pairwise-recall',
+        referenceCount: base.referenceCount,
+        evaluatedReferenceCount: base.evaluatedReferenceCount,
+        leaveOneOutScores: leaveOneOut,
+        pairwise: scores,
+    };
+}
+export const rouge_n_jackknife_recall = rougeNJackknifeRecall;

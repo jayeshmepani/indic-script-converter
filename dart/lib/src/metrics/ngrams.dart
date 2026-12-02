@@ -198,3 +198,21 @@ Map<String, Object?> rougeNPooledRecall(
     'pairwise': scores
   };
 }
+
+/// Mean of leave-one-reference-out best pairwise ROUGE-N recalls.
+Map<String, Object?> rougeNJackknifeRecall(List<String> candidate, List<List<String>> references, int n) {
+  final base = rougeNBestReference(candidate, references, n);
+  final scores = base['pairwise']! as List<Map<String, Object?>>;
+  final reason = base['reason'] ?? (scores.length < 2 ? 'At least two references required' : null);
+  List<double>? leaveOneOut;
+  double? value;
+  if (reason == null) {
+    var first = -1.0; var second = -1.0; var bestIndex = -1;
+    for (var i = 0; i < scores.length; i++) { final x = (scores[i]['value']! as num).toDouble(); if (x >= first) { second = first; first = x; bestIndex = i; } else if (x > second) { second = x; } }
+    leaveOneOut = List<double>.generate(scores.length, (i) => i == bestIndex ? second : first);
+    var total = 0.0;
+    for (final x in leaveOneOut) { total += x; }
+    value = total / scores.length;
+  }
+  return {'kind': reason == null ? 'observed' : 'unavailable', 'value': value, 'reason': reason, 'n': n, 'unit': 'caller-supplied string', 'policy': 'jackknife-mean-best-pairwise-recall', 'referenceCount': base['referenceCount'], 'evaluatedReferenceCount': base['evaluatedReferenceCount'], 'leaveOneOutScores': leaveOneOut, 'pairwise': scores};
+}

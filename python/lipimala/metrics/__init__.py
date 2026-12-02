@@ -8,6 +8,7 @@ from .ngrams import (
     ngram_statistics,
     rouge_n,
     rouge_n_best_reference,
+    rouge_n_jackknife_recall,
     rouge_n_pooled_recall,
     rouge_n_scores,
 )
@@ -22,6 +23,7 @@ __all__ = [
     'precision_at_k',
     'rouge_n',
     'rouge_n_best_reference',
+    'rouge_n_jackknife_recall',
     'rouge_n_pooled_recall',
     'rouge_n_scores',
 ]

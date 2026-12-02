@@ -170,3 +170,40 @@ def rouge_n_pooled_recall(candidate: list[str], references: list[list[str]], n: 
         'evaluatedReferenceCount': base['evaluatedReferenceCount'],
         'pairwise': scores,
     }
+
+
+def rouge_n_jackknife_recall(candidate: list[str], references: list[list[str]], n: int) -> dict:
+    """Mean of leave-one-reference-out best pairwise ROUGE-N recalls."""
+    base = rouge_n_best_reference(candidate, references, n)
+    scores = base['pairwise']
+    reason = base['reason']
+    if reason is None and len(scores) < 2:
+        reason = 'At least two references required'
+    leave_one_out = None
+    value = None
+    if reason is None:
+        first = second = -1.0
+        best_index = -1
+        for i, score in enumerate(scores):
+            x = score['value']
+            if x >= first:
+                second, first, best_index = first, x, i
+            elif x > second:
+                second = x
+        leave_one_out = [second if i == best_index else first for i in range(len(scores))]
+        total = 0.0
+        for x in leave_one_out:
+            total += x
+        value = total / len(scores)
+    return {
+        'kind': 'observed' if reason is None else 'unavailable',
+        'value': value,
+        'reason': reason,
+        'n': n,
+        'unit': 'caller-supplied string',
+        'policy': 'jackknife-mean-best-pairwise-recall',
+        'referenceCount': base['referenceCount'],
+        'evaluatedReferenceCount': base['evaluatedReferenceCount'],
+        'leaveOneOutScores': leave_one_out,
+        'pairwise': scores,
+    }
