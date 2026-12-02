@@ -1,9 +1,8 @@
 import json
 from pathlib import Path
 
-import pytest
-
 from lipimala.metrics import herdan_c
+import pytest
 
 
 def test_herdan_fixtures():
