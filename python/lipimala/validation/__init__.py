@@ -6,6 +6,7 @@ from .accuracy import (
     brier_score,
     exact_pattern_match,
 )
+from .decision import candidate_decision
 from .multiple_testing import adjust_p_values
 from .semantics import not_applicable, observed, unavailable, uncertain
 
@@ -14,6 +15,7 @@ __all__ = [
     'binary_classification_metrics',
     'boundary_metrics',
     'brier_score',
+    'candidate_decision',
     'exact_pattern_match',
     'not_applicable',
     'observed',

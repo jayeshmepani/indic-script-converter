@@ -102,6 +102,8 @@ Use these as starting points, not as proof that a particular rule or catalog ent
 
 The published PHP functions use the `Lipimala\Validation` and `Lipimala\Metrics` namespaces. Python exposes snake_case and, for some existing inspection functions, camelCase aliases; JavaScript also exposes relevant aliases. Consult the source exports rather than assuming every spelling exists in every port.
 
+**In progress:** The three-valued candidate decision rule has been added for caller-supplied minimum costs across the four ports. Python/JavaScript and fixture consistency checks pass locally; the complete CI matrix is pending. Candidate generation and weighted edit distance remain unimplemented.
+
 ### Partial groups with explicitly counted components
 
 | Group | Completion | Implemented | Remaining |
