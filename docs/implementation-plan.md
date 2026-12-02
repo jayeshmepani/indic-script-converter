@@ -1,6 +1,6 @@
 # Post-1.2.1 implementation plan
 
-**Snapshot:** 1 December 2026. This is a status report for the draft work, not a release announcement. The implementation snapshot is monorepo commit `69bb117f6716cdf594fa5af9c5a983862bba64cf`, whose `php` submodule points to PHP commit `623eeacd6ef883e700e2f92cc272fb90eba8816d`. Later commits can change this status; update this document whenever the implementation changes.
+**Snapshot:** 2 December 2026. This is a status report for the draft work, not a release announcement. The implementation snapshot is monorepo commit `37cf131d0af5b248412beef81bc16c03aef00f7e`, whose `php` submodule points to PHP commit `d12e3b16f2f1f6a72598ecc4dbf54fc1a920e6ab`. Later commits can change this status; update this document whenever the implementation changes.
 
 **Work location:** [monorepo PR #5](https://github.com/jayeshmepani/indic-script-converter/pull/5) and [PHP PR #1](https://github.com/jayeshmepani/indic-script-converter-php/pull/1), both on `feature/unicode-scalar-inspection`. Continue this work in these existing branches and PRs. The monorepo's `php` directory is a submodule: update and publish the PHP branch first, then update the monorepo gitlink to that PHP commit. Do not create a branch or PR per feature.
 
@@ -88,6 +88,7 @@ Use these as starting points, not as proof that a particular rule or catalog ent
 | Token unigram entropy | **100% (1/1)** | Shannon entropy in bits for the supplied token frequencies, with a fixed-order binary64 logarithm approximation. Empty input is unavailable. | Inspection tests include 144 common binary64 parity vectors. Results are numerical approximations; tested parity is not a mathematical proof for all inputs or platforms. Conditional entropy, mutual information, JSD, Markov entropy and PPL remain separate unfinished work. |
 | Other implemented token statistics | **100% (3/3)** | Hapax/dislegomena counts and reported ratios; Yule's K; Simpson concentration and diversity. Empty input and the single-token Simpson denominator are handled explicitly. | `inspect_token_statistics` / `inspectTokenStatistics` and corresponding tests. These are only three components of the much wider lexical list below. |
 | Jaccard on supplied string units | **100% (1/1)** | Set intersection/union, score, and numerator/denominator; an empty union is unavailable. Inputs are compared as supplied without implicit Unicode normalization. | `python/lipimala/metrics/jaccard.py`, `javascript/src/metrics/jaccard.js`, `dart/lib/src/metrics/jaccard.dart`, `php/src/Metrics/Jaccard.php`; fixture `shared/tests/fixtures/metrics/jaccard.json` and port-local copies/tests. Callers supply units and normalization. |
+| Distinct-n and repeat rate on supplied units | **100% (2/2)** | Overlapping n-grams are compared as sequences of caller-supplied strings without implicit normalization; total and unique counts are reported. Both rates are unavailable when no n-gram can be formed. | `metrics/ngrams` in each port and the shared `ngrams.json` fixture plus port-local copies. Input tokenization and profile selection remain the caller’s responsibility. N-gram novelty is not included. |
 | Four result-state constructors | **100% (1/1)** | Constructors for `observed`, `N/A`, `unavailable`, `uncertain`, with nullable reason; valid observed falsy values are retained. | `validation/semantics` in all four ports and semantics tests. These constructors alone do **not** complete the roadmap's cross-cutting evidence and result contract; see below. |
 
 The published PHP functions use the `Lipimala\Validation` and `Lipimala\Metrics` namespaces. Python exposes snake_case and, for some existing inspection functions, camelCase aliases; JavaScript also exposes relevant aliases. Consult the source exports rather than assuming every spelling exists in every port.
@@ -140,7 +141,7 @@ Each entry below is **0% (0/1) for the named deliverable**, unless its row expli
 - **Dispersion:** mean, median, population variance, CV and histogram entropy with edge cases. 0% for the new module.
 - **Sequence metrics:** chrF, BLEU, ROUGE and Self-BLEU. 0% for each; learned metrics are excluded.
 - **Vector and comparison measures:** cosine, comparator distance, bounded novelty, adjacent cohesion, and feature vectors. 0% for each.
-- **Distinct-n, repeat rate and n-gram novelty:** 0% for each. Jaccard is already implemented separately.
+- **Distinct-n, repeat rate and n-gram novelty:** **66.67% (2/3)** for these three named measures. Distinct-n and repeat rate are implemented for caller-supplied units; n-gram novelty against a declared reference is **0% (0/1)**. Jaccard is a separate implemented measure.
 - **Compression ratio and long-range estimators:** 0%. Define encoding, compression algorithm and cross-platform byte behavior before claiming parity.
 - **Corpus and structure measures:** PMI, G² keyness, co-occurrence graphs, Louvain/other declared community analysis, Burrows' Delta, CSS, constraint information, precision@k and NDCG@k. 0% for each.
 - **Reference statistics and corpora:** sourced frequency lists, matched normalization baselines, and provenance/license manifests. 0% for the requested new shared assets; do not claim they can be created without obtaining and validating data.
@@ -177,11 +178,11 @@ These nine requirements follow a review of Sanscript, Vidyut, Skrutable, hindi-r
 
 The requested shared profiles, `shared/phonology`, trap catalogs, reference normalization statistics, frequency lists and annotated gold corpus have **not** been delivered. A pronunciation lexicon was also suggested in the scope; any such evidence must be sourced and used as explicitly declared linguistic data, not as a hidden input-to-transliteration-output shortcut, and unresolved readings must remain uncertain. Build them only with verifiable citations and redistribution rights. Record at least source, edition/version, language, script, period/dialect, rule or measurement, license, method, verification status, and examples. Avoid treating Unicode character names alone as pronunciation or duration evidence.
 
-A shared Jaccard fixture exists under `shared/tests/fixtures/metrics/` and copies are used in the standalone packages, including the standalone PHP repository. The Unicode grapheme test and entropy vectors are also copied into each port's tests. Maintain their semantic identity across copies; the present CI runs port tests but does **not** independently prove all fixture copies remain identical or exhaustively enforce 1:1 behavior. Add an explicit drift/parity check when extending the fixture contract.
+Shared Jaccard and n-gram fixtures exist under `shared/tests/fixtures/metrics/` and copies are used in the standalone packages, including the standalone PHP repository. The Unicode grapheme test and entropy vectors are also copied into each port's tests. Maintain their semantic identity across copies; the present CI runs port tests but does **not** independently prove all fixture copies remain identical or exhaustively enforce 1:1 behavior. Add an explicit drift/parity check when extending the fixture contract.
 
 ## Verification and continuation
 
-At monorepo code commit `69bb117f6716cdf594fa5af9c5a983862bba64cf`, GitHub Actions run `46701081681` passed Dart, JavaScript, Python 3.12/3.13/3.14, and PHP 8.3/8.4/8.5. This is a historical snapshot; inspect the latest CI run after any change. The PHP CI jobs check out the submodule. Their environment enables `mbstring`, `json`, and `xml`; that run alone does not establish behavior with every optional PHP extension absent.
+At monorepo code commit `37cf131d0af5b248412beef81bc16c03aef00f7e`, GitHub Actions run `46789036750` passed Dart, JavaScript, Python 3.12/3.13/3.14, and PHP 8.3/8.4/8.5. This is a historical snapshot; inspect the latest CI run after any change. The PHP CI jobs check out the submodule. Their environment enables `mbstring`, `json`, and `xml`; that run alone does not establish behavior with every optional PHP extension absent.
 
 Typical checks, run from each package directory after installing its development dependencies:
 
@@ -198,5 +199,7 @@ make quality
 # php/
 composer quality
 ```
+
+The 2 December scope check reviewed the added feature modules and exports in the two draft branches against the stated exclusions; no excluded feature implementation was found in those additions. The Unicode-wide grapheme property data is retained because it implements UAX #29 segmentation; it does not add conversion support for other scripts. Repeat this check for future changes.
 
 Before implementing the next item: read its complete roadmap section and the related existing code and tests; identify any output compatibility risk; define explicit inputs, units, null/uncertain semantics and expected examples; implement and test the same contract in all four ports; synchronize PHP and the monorepo; inspect CI; then update this document. The dependency-driven order is foundation metrics and validation, text units, verified language profiles and phonology, trap analysis, metrics dependent on those units, alignment, and empirical validation. Do not mark a data-dependent phase complete using invented data or a shallow placeholder.
