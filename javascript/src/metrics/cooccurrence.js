@@ -1,3 +1,4 @@
+import { pointwiseMutualInformation } from './pmi.js';
 import { inspectUnicodeScalars } from '../text-inspection.js';
 
 /** Count unordered position pairs with 0 < j-i <= window. */
@@ -114,3 +115,33 @@ export function cooccurrenceClustering(units, window) {
     return { kind: 'observed', graph, nodes, weighting: 'unweighted', selfLoops: 'excluded' };
 }
 export const cooccurrence_clustering = cooccurrenceClustering;
+
+/** PMI on both orientations of each position pair, including doubled self-loops. */
+export function cooccurrencePmi(units, window) {
+    const report = cooccurrenceDegrees(units, window),
+        graph = report.graph,
+        pairs = graph.totalPairs;
+    if (pairs > Math.floor(Number.MAX_SAFE_INTEGER / 2)) {
+        throw new RangeError('Oriented pair count exceeds the safe integer limit');
+    }
+    const total = 2 * pairs;
+    const edges = graph.edges.map((edge) => {
+        const joint = edge.count * (edge.source === edge.target ? 2 : 1);
+        const pmi = pointwiseMutualInformation(
+            joint,
+            report.nodes[edge.source].weightedDegree,
+            report.nodes[edge.target].weightedDegree,
+            total,
+        );
+        return { source: edge.source, target: edge.target, pairCount: edge.count, pmi };
+    });
+    return {
+        kind: total ? 'observed' : 'unavailable',
+        reason: total ? null : 'No co-occurrence pairs',
+        graph,
+        sampleCount: total,
+        orientation: 'both directions',
+        edges,
+    };
+}
+export const cooccurrence_pmi = cooccurrencePmi;

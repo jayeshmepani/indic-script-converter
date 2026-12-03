@@ -102,3 +102,35 @@ def cooccurrence_clustering(units: list[str], window: int) -> dict:
         'weighting': 'unweighted',
         'selfLoops': 'excluded',
     }
+
+
+def cooccurrence_pmi(units: list[str], window: int) -> dict:
+    """PMI for existing edges using both orientations of each position pair.
+
+    A self-loop contributes two identical oriented events. Missing edges are
+    omitted; no smoothing, normalization or corpus boundary inference is done.
+    """
+    from .pmi import pointwise_mutual_information
+
+    report = cooccurrence_degrees(units, window)
+    graph = report['graph']
+    pairs = graph['totalPairs']
+    if pairs > 9007199254740991 // 2:
+        raise ValueError('Oriented pair count exceeds the safe integer limit')
+    total = 2 * pairs
+    edges = []
+    for edge in graph['edges']:
+        a, b, count = edge['source'], edge['target'], edge['count']
+        joint = count * (2 if a == b else 1)
+        pmi = pointwise_mutual_information(
+            joint, report['nodes'][a]['weightedDegree'], report['nodes'][b]['weightedDegree'], total
+        )
+        edges.append({'source': a, 'target': b, 'pairCount': count, 'pmi': pmi})
+    return {
+        'kind': 'observed' if total else 'unavailable',
+        'reason': None if total else 'No co-occurrence pairs',
+        'graph': graph,
+        'sampleCount': total,
+        'orientation': 'both directions',
+        'edges': edges,
+    }

@@ -1,3 +1,4 @@
+import 'pmi.dart';
 import 'dart:math' as math;
 
 import '../../text_inspection.dart';
@@ -133,5 +134,36 @@ Map<String, Object?> cooccurrenceClustering(List<String> units, int window) {
     'nodes': nodes,
     'weighting': 'unweighted',
     'selfLoops': 'excluded'
+  };
+}
+
+/// PMI over both orientations of each position pair; self-loops are doubled.
+Map<String, Object?> cooccurrencePmi(List<String> units, int window) {
+  final report = cooccurrenceDegrees(units, window);
+  final graph = report['graph']! as Map<String, Object?>;
+  final pairs = graph['totalPairs']! as int;
+  if (pairs > 9007199254740991 ~/ 2) {
+    throw RangeError('Oriented pair count exceeds the safe integer limit');
+  }
+  final total = 2 * pairs;
+  final nodes = report['nodes']! as List<Map<String, int>>;
+  final graphEdges = graph['edges']! as List<Map<String, int>>;
+  final edges = <Map<String, Object?>>[];
+  for (final edge in graphEdges) {
+    final a = edge['source']!;
+    final b = edge['target']!;
+    final count = edge['count']!;
+    final joint = count * (a == b ? 2 : 1);
+    final pmi = pointwiseMutualInformation(
+        joint, nodes[a]['weightedDegree']!, nodes[b]['weightedDegree']!, total);
+    edges.add({'source': a, 'target': b, 'pairCount': count, 'pmi': pmi});
+  }
+  return {
+    'kind': total > 0 ? 'observed' : 'unavailable',
+    'reason': total > 0 ? null : 'No co-occurrence pairs',
+    'graph': graph,
+    'sampleCount': total,
+    'orientation': 'both directions',
+    'edges': edges
   };
 }
