@@ -467,3 +467,37 @@ Map<String, Object?> spearmanExactIntegers(List<String?> x, List<String?> y) =>
 /// Kendall tau-b for canonical decimal integer strings.
 Map<String, Object?> kendallExactIntegers(List<String?> x, List<String?> y) =>
     kendallTauB(_exactIntegerOrder(x), _exactIntegerOrder(y));
+
+List<String?> _decimalIntegerStrings(List<String?> values) {
+  final pattern = RegExp(r'^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$');
+  if (values.any((v) => v != null && pattern.firstMatch(v)?.end != v.length)) {
+    throw ArgumentError('Expected plain decimal strings or null');
+  }
+  var scale = 0;
+  for (final v in values) {
+    if (v != null) {
+      final parts = v.split('.');
+      final length = parts.length == 2 ? parts[1].length : 0;
+      if (length > scale) scale = length;
+    }
+  }
+  return values.map((v) {
+    if (v == null) return null;
+    final negative = v.startsWith('-');
+    final parts = (negative ? v.substring(1) : v).split('.');
+    final fraction = parts.length == 2 ? parts[1] : '';
+    final padded =
+        parts[0] + fraction + List.filled(scale - fraction.length, '0').join();
+    final trimmed = padded.replaceFirst(RegExp('^0+'), '');
+    final digits = trimmed.isEmpty ? '0' : trimmed;
+    return negative && digits != '0' ? '-$digits' : digits;
+  }).toList();
+}
+
+/// Compute Spearman rho for plain decimal strings with exact input ordering.
+Map<String, Object?> spearmanExactDecimals(List<String?> x, List<String?> y) =>
+    spearmanExactIntegers(_decimalIntegerStrings(x), _decimalIntegerStrings(y));
+
+/// Compute Kendall tau-b for plain decimal strings with exact input ordering.
+Map<String, Object?> kendallExactDecimals(List<String?> x, List<String?> y) =>
+    kendallExactIntegers(_decimalIntegerStrings(x), _decimalIntegerStrings(y));

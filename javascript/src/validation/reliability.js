@@ -428,3 +428,31 @@ export function spearmanExactIntegers(x, y) {
 export function kendallExactIntegers(x, y) {
     return kendallTauB(exactIntegerOrder(x), exactIntegerOrder(y));
 }
+
+function decimalIntegerStrings(values) {
+    if (!Array.isArray(values)) throw new TypeError('Expected an array of decimal strings or null');
+    const pattern = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$(?![\s\S])/;
+    if ([...values].some((v) => v !== null && (typeof v !== 'string' || !pattern.test(v)))) {
+        throw new RangeError('Expected plain decimal strings or null');
+    }
+    let scale = 0;
+    for (const v of values) if (v !== null) scale = Math.max(scale, (v.split('.')[1] ?? '').length);
+    return values.map((v) => {
+        if (v === null) return null;
+        const negative = v.startsWith('-');
+        const [whole, fraction = ''] = (negative ? v.slice(1) : v).split('.');
+        const digits =
+            (whole + fraction + '0'.repeat(scale - fraction.length)).replace(/^0+/, '') || '0';
+        return negative && digits !== '0' ? `-${digits}` : digits;
+    });
+}
+
+/** Compute Spearman rho for plain decimal strings with exact input ordering. */
+export function spearmanExactDecimals(x, y) {
+    return spearmanExactIntegers(decimalIntegerStrings(x), decimalIntegerStrings(y));
+}
+
+/** Compute Kendall tau-b for plain decimal strings with exact input ordering. */
+export function kendallExactDecimals(x, y) {
+    return kendallExactIntegers(decimalIntegerStrings(x), decimalIntegerStrings(y));
+}

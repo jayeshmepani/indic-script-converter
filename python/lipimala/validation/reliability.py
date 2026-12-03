@@ -412,3 +412,38 @@ def spearman_exact_integers(x, y):
 def kendall_exact_integers(x, y):
     """Compute Kendall tau-b for canonical decimal integer strings."""
     return kendall_tau_b(_exact_integer_order(x), _exact_integer_order(y))
+
+
+def _decimal_integer_strings(values):
+    """Scale decimal strings to a common power of ten without numeric conversion."""
+    import re
+
+    if not isinstance(values, list):
+        raise TypeError('Expected a list of decimal strings or null')
+    pattern = r'-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?'
+    if any(
+        v is not None and (not isinstance(v, str) or not re.fullmatch(pattern, v)) for v in values
+    ):
+        raise ValueError('Expected plain decimal strings or null')
+    scale = max((len(v.partition('.')[2]) for v in values if v is not None), default=0)
+    result = []
+    for value in values:
+        if value is None:
+            result.append(None)
+            continue
+        negative = value.startswith('-')
+        unsigned = value[1:] if negative else value
+        whole, _, fraction = unsigned.partition('.')
+        digits = (whole + fraction + '0' * (scale - len(fraction))).lstrip('0') or '0'
+        result.append('-' + digits if negative and digits != '0' else digits)
+    return result
+
+
+def spearman_exact_decimals(x, y):
+    """Compute Spearman rho from plain decimal strings with exact input ordering."""
+    return spearman_exact_integers(_decimal_integer_strings(x), _decimal_integer_strings(y))
+
+
+def kendall_exact_decimals(x, y):
+    """Compute Kendall tau-b from plain decimal strings with exact input ordering."""
+    return kendall_exact_integers(_decimal_integer_strings(x), _decimal_integer_strings(y))
