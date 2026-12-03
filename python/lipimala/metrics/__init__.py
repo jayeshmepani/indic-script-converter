@@ -19,6 +19,7 @@ from .ngrams import (
     rouge_n_pooled_recall,
     rouge_n_scores,
 )
+from .pmi import pointwise_mutual_information
 from .ranking import precision_at_k
 
 __all__ = [
@@ -36,6 +37,7 @@ __all__ = [
     'ndcg_at_k',
     'ngram_novelty',
     'ngram_statistics',
+    'pointwise_mutual_information',
     'precision_at_k',
     'rouge_n',
     'rouge_n_best_reference',
