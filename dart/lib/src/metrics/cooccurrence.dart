@@ -328,3 +328,57 @@ Map<String, Object?> cooccurrenceLocalMove(
     'phase': 'local move only'
   };
 }
+
+/// Contract a supplied partition; edge weights and loops are retained.
+Map<String, Object?> cooccurrenceAggregate(
+    List<String> units, int window, List<int> labels) {
+  final scored = cooccurrenceModularity(units, window, labels);
+  final graph = scored['graph']! as Map<String, Object?>;
+  final graphNodes = graph['nodes']! as List<Map<String, Object>>;
+  final graphEdges = graph['edges']! as List<Map<String, int>>;
+  final mapping = <int, int>{};
+  final nodes = <Map<String, Object>>[];
+  final nodeToAggregate = <int>[];
+  for (var original = 0; original < labels.length; original++) {
+    final label = labels[original];
+    if (!mapping.containsKey(label)) {
+      mapping[label] = nodes.length;
+      nodes.add({
+        'id': nodes.length,
+        'label': label,
+        'memberNodeIds': <int>[],
+        'tokenCount': 0
+      });
+    }
+    final index = mapping[label]!;
+    nodeToAggregate.add(index);
+    (nodes[index]['memberNodeIds']! as List<int>).add(original);
+    nodes[index]['tokenCount'] = (nodes[index]['tokenCount']! as int) +
+        (graphNodes[original]['count']! as int);
+  }
+  final edgeIds = <(int, int), int>{};
+  final edges = <Map<String, int>>[];
+  for (final edge in graphEdges) {
+    final a = nodeToAggregate[edge['source']!];
+    final b = nodeToAggregate[edge['target']!];
+    final low = math.min(a, b);
+    final high = math.max(a, b);
+    final key = (low, high);
+    if (!edgeIds.containsKey(key)) {
+      edgeIds[key] = edges.length;
+      edges.add({'source': low, 'target': high, 'count': 0});
+    }
+    final aggregate = edges[edgeIds[key]!];
+    aggregate['count'] = aggregate['count']! + edge['count']!;
+  }
+  return {
+    'kind': 'observed',
+    'graph': graph,
+    'nodes': nodes,
+    'edges': edges,
+    'nodeToAggregate': nodeToAggregate,
+    'totalPairs': graph['totalPairs'],
+    'partitionModularity': scored['value'],
+    'directed': false
+  };
+}

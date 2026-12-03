@@ -2,6 +2,7 @@
 
 from .constraints import constraint_satisfaction
 from .cooccurrence import (
+    cooccurrence_aggregate,
     cooccurrence_clustering,
     cooccurrence_degrees,
     cooccurrence_graph,
@@ -35,6 +36,7 @@ __all__ = [
     'adjacent_cohesion',
     'comparator_novelty',
     'constraint_satisfaction',
+    'cooccurrence_aggregate',
     'cooccurrence_clustering',
     'cooccurrence_degrees',
     'cooccurrence_graph',

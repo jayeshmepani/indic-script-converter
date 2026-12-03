@@ -287,3 +287,48 @@ export function cooccurrenceLocalMove(units, window, maxPasses) {
     };
 }
 export const cooccurrence_local_move = cooccurrenceLocalMove;
+
+/** Contract an explicit partition; edge weights and loops are retained. */
+export function cooccurrenceAggregate(units, window, labels) {
+    const scored = cooccurrenceModularity(units, window, labels),
+        graph = scored.graph;
+    const mapping = new Map(),
+        nodes = [],
+        nodeToAggregate = [];
+    for (let original = 0; original < labels.length; original++) {
+        const label = labels[original];
+        if (!mapping.has(label)) {
+            mapping.set(label, nodes.length);
+            nodes.push({ id: nodes.length, label, memberNodeIds: [], tokenCount: 0 });
+        }
+        const index = mapping.get(label);
+        nodeToAggregate.push(index);
+        nodes[index].memberNodeIds.push(original);
+        nodes[index].tokenCount += graph.nodes[original].count;
+    }
+    const edgeIds = new Map(),
+        edges = [];
+    for (const edge of graph.edges) {
+        const a = nodeToAggregate[edge.source],
+            b = nodeToAggregate[edge.target],
+            low = Math.min(a, b),
+            high = Math.max(a, b),
+            key = JSON.stringify([low, high]);
+        if (!edgeIds.has(key)) {
+            edgeIds.set(key, edges.length);
+            edges.push({ source: low, target: high, count: 0 });
+        }
+        edges[edgeIds.get(key)].count += edge.count;
+    }
+    return {
+        kind: 'observed',
+        graph,
+        nodes,
+        edges,
+        nodeToAggregate,
+        totalPairs: graph.totalPairs,
+        partitionModularity: scored.value,
+        directed: false,
+    };
+}
+export const cooccurrence_aggregate = cooccurrenceAggregate;

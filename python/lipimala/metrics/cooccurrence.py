@@ -265,3 +265,39 @@ def cooccurrence_local_move(units: list[str], window: int, max_passes: int) -> d
         'maxTotalEdgeWeight': 33554431,
         'phase': 'local move only',
     }
+
+
+def cooccurrence_aggregate(units: list[str], window: int, labels: list[int]) -> dict:
+    """Contract a caller-supplied partition, retaining loops and original mapping."""
+    scored = cooccurrence_modularity(units, window, labels)
+    graph = scored['graph']
+    mapping = {}
+    nodes = []
+    node_to_aggregate = []
+    for original, label in enumerate(labels):
+        if label not in mapping:
+            mapping[label] = len(nodes)
+            nodes.append({'id': len(nodes), 'label': label, 'memberNodeIds': [], 'tokenCount': 0})
+        index = mapping[label]
+        node_to_aggregate.append(index)
+        nodes[index]['memberNodeIds'].append(original)
+        nodes[index]['tokenCount'] += graph['nodes'][original]['count']
+    edge_ids = {}
+    edges = []
+    for edge in graph['edges']:
+        a, b = node_to_aggregate[edge['source']], node_to_aggregate[edge['target']]
+        key = (min(a, b), max(a, b))
+        if key not in edge_ids:
+            edge_ids[key] = len(edges)
+            edges.append({'source': key[0], 'target': key[1], 'count': 0})
+        edges[edge_ids[key]]['count'] += edge['count']
+    return {
+        'kind': 'observed',
+        'graph': graph,
+        'nodes': nodes,
+        'edges': edges,
+        'nodeToAggregate': node_to_aggregate,
+        'totalPairs': graph['totalPairs'],
+        'partitionModularity': scored['value'],
+        'directed': False,
+    }
