@@ -6,6 +6,7 @@ from .accuracy import (
     brier_score,
     exact_pattern_match,
 )
+from .aggregation import aggregate_feature_utilities
 from .decision import candidate_decision
 from .multiple_testing import adjust_p_values
 from .normalization import reference_z_score
@@ -13,6 +14,7 @@ from .semantics import not_applicable, observed, unavailable, uncertain
 
 __all__ = [
     'adjust_p_values',
+    'aggregate_feature_utilities',
     'binary_classification_metrics',
     'boundary_metrics',
     'brier_score',
