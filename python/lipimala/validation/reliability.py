@@ -341,16 +341,24 @@ def bland_altman(x: list[float | None], y: list[float | None]) -> dict:
     if reason is None and n < 2:
         reason = 'Fewer than two complete pairs'
     elif reason is None:
-        scale = max(abs(p['difference']) for p in points)
-        if all(p['difference'] == points[0]['difference'] for p in points):
-            bias, sd = points[0]['difference'], 0.0
-        elif scale:
-            average = sum(p['difference'] / scale / n for p in points)
-            squared = sum((p['difference'] / scale - average) ** 2 for p in points)
-            bias = average * scale
+        # Center before scaling to preserve small differences on a large offset.
+        origin = points[0]['difference']
+        offsets = [p['difference'] - origin for p in points]
+        if not all(math.isfinite(offset) for offset in offsets):
+            origin = 0.0
+            offsets = [p['difference'] for p in points]
+        scale = max(abs(offset) for offset in offsets)
+        if scale:
+            average = 0.0
+            for offset in offsets:
+                average += offset / scale / n
+            squared = 0.0
+            for offset in offsets:
+                squared += (offset / scale - average) ** 2
+            bias = origin + average * scale
             sd = math.sqrt(squared / (n - 1)) * scale
         else:
-            bias = sd = 0.0
+            bias, sd = origin, 0.0
         lower = bias - 1.96 * sd
         upper = bias + 1.96 * sd
         if not all(math.isfinite(v) for v in (bias, sd, lower, upper)):

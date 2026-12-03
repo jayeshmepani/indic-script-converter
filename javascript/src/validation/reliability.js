@@ -342,20 +342,23 @@ export function blandAltman(x, y) {
     if (reason === null && n < 2) {
         reason = 'Fewer than two complete pairs';
     } else if (reason === null) {
+        let origin = points[0].difference;
+        let offsets = points.map((point) => point.difference - origin);
+        if (!offsets.every(Number.isFinite)) {
+            origin = 0;
+            offsets = points.map((point) => point.difference);
+        }
         let scale = 0;
-        for (const point of points) scale = Math.max(scale, Math.abs(point.difference));
-        if (points.every((point) => point.difference === points[0].difference)) {
-            bias = points[0].difference;
-            sd = 0;
-        } else if (scale) {
+        for (const offset of offsets) scale = Math.max(scale, Math.abs(offset));
+        if (scale) {
             let average = 0;
-            for (const point of points) average += point.difference / scale / n;
+            for (const offset of offsets) average += offset / scale / n;
             let squared = 0;
-            for (const point of points) squared += (point.difference / scale - average) ** 2;
-            bias = average * scale;
+            for (const offset of offsets) squared += (offset / scale - average) ** 2;
+            bias = origin + average * scale;
             sd = Math.sqrt(squared / (n - 1)) * scale;
         } else {
-            bias = 0;
+            bias = origin;
             sd = 0;
         }
         lower = bias - 1.96 * sd;

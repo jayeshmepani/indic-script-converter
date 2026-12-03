@@ -161,12 +161,14 @@ Map<String, Object?> fleissKappa(List<List<int>> counts) {
       total += count;
       if (total > 9007199254740991) {
         throw ArgumentError(
-            'Each item must have the same safe rating count of at least two');
+          'Each item must have the same safe rating count of at least two',
+        );
       }
     }
     if (total < 2 || (ratings != null && total != ratings)) {
       throw ArgumentError(
-          'Each item must have the same safe rating count of at least two');
+        'Each item must have the same safe rating count of at least two',
+      );
     }
     ratings = total;
   }
@@ -330,14 +332,16 @@ Map<String, Object?> kendallTauB(List<num?> x, List<num?> y) {
     }
   }
   final numerator = concordant - discordant;
-  final denominator = sqrt(concordant + discordant + tiesX) *
+  final denominator =
+      sqrt(concordant + discordant + tiesX) *
       sqrt(concordant + discordant + tiesY);
   final value = denominator != 0 ? numerator / denominator : null;
   return {
     'kind': value == null ? 'unavailable' : 'observed',
     'value': value,
-    'reason':
-        value == null ? 'Insufficient variation in paired observations' : null,
+    'reason': value == null
+        ? 'Insufficient variation in paired observations'
+        : null,
     'unit': 'item pair',
     'totalItems': x.length,
     'evaluatedItems': n,
@@ -379,28 +383,30 @@ Map<String, Object?> blandAltman(List<num?> x, List<num?> y) {
   if (reason == null && n < 2) {
     reason = 'Fewer than two complete pairs';
   } else if (reason == null) {
-    var scale = 0.0;
-    for (final point in points) {
-      scale = max(scale, point['difference']!.abs());
+    var origin = points[0]['difference']!;
+    var offsets = points.map((point) => point['difference']! - origin).toList();
+    if (!offsets.every((offset) => offset.isFinite)) {
+      origin = 0;
+      offsets = points.map((point) => point['difference']!).toList();
     }
-    if (points
-        .every((point) => point['difference'] == points[0]['difference'])) {
-      bias = points[0]['difference']!;
-      sd = 0;
-    } else if (scale > 0) {
+    var scale = 0.0;
+    for (final offset in offsets) {
+      scale = max(scale, offset.abs());
+    }
+    if (scale > 0) {
       var average = 0.0;
-      for (final point in points) {
-        average += point['difference']! / scale / n;
+      for (final offset in offsets) {
+        average += offset / scale / n;
       }
       var squared = 0.0;
-      for (final point in points) {
-        final delta = point['difference']! / scale - average;
+      for (final offset in offsets) {
+        final delta = offset / scale - average;
         squared += delta * delta;
       }
-      bias = average * scale;
+      bias = origin + average * scale;
       sd = sqrt(squared / (n - 1)) * scale;
     } else {
-      bias = 0;
+      bias = origin;
       sd = 0;
     }
     lower = bias - 1.96 * sd;
@@ -417,7 +423,7 @@ Map<String, Object?> blandAltman(List<num?> x, List<num?> y) {
             'bias': bias,
             'sampleSD': sd,
             'lowerLimit': lower,
-            'upperLimit': upper
+            'upperLimit': upper,
           }
         : null,
     'reason': reason,
