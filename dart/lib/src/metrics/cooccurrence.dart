@@ -86,3 +86,52 @@ Map<String, Object?> cooccurrenceDegrees(List<String> units, int window) {
     'selfLoopContribution': 2
   };
 }
+
+/// Unweighted local clustering over distinct neighbors, excluding self-loops.
+Map<String, Object?> cooccurrenceClustering(List<String> units, int window) {
+  final graph = cooccurrenceGraph(units, window);
+  final graphNodes = graph['nodes']! as List<Map<String, Object>>;
+  final edges = graph['edges']! as List<Map<String, int>>;
+  final neighbors = List.generate(graphNodes.length, (_) => <int>{});
+  for (final edge in edges) {
+    final a = edge['source']!;
+    final b = edge['target']!;
+    if (a != b) {
+      neighbors[a].add(b);
+      neighbors[b].add(a);
+    }
+  }
+  final nodes = <Map<String, Object?>>[];
+  for (var id = 0; id < neighbors.length; id++) {
+    final list = neighbors[id].toList();
+    final degree = list.length;
+    final left = degree.isEven ? degree ~/ 2 : degree;
+    final right = degree.isEven ? degree - 1 : (degree - 1) ~/ 2;
+    if (degree >= 2 && left > 9007199254740991 ~/ right) {
+      throw RangeError('Neighbor-pair count exceeds the safe integer limit');
+    }
+    final possible = degree >= 2 ? left * right : 0;
+    var closed = 0;
+    for (var i = 0; i < degree; i++) {
+      for (var j = i + 1; j < degree; j++) {
+        if (neighbors[list[i]].contains(list[j])) closed++;
+      }
+    }
+    nodes.add({
+      'id': id,
+      'kind': possible > 0 ? 'observed' : 'unavailable',
+      'value': possible > 0 ? closed / possible : null,
+      'reason': possible > 0 ? null : 'Fewer than two distinct neighbors',
+      'neighborCount': degree,
+      'closedPairs': closed,
+      'possiblePairs': possible
+    });
+  }
+  return {
+    'kind': 'observed',
+    'graph': graph,
+    'nodes': nodes,
+    'weighting': 'unweighted',
+    'selfLoops': 'excluded'
+  };
+}

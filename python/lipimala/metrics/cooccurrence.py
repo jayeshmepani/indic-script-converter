@@ -64,3 +64,41 @@ def cooccurrence_degrees(units: list[str], window: int) -> dict:
             stat['degree'] += 1
             stat['weightedDegree'] += edge['count']
     return {'kind': 'observed', 'graph': graph, 'nodes': stats, 'selfLoopContribution': 2}
+
+
+def cooccurrence_clustering(units: list[str], window: int) -> dict:
+    """Unweighted local clustering; self-loops are excluded from neighbors."""
+    from itertools import combinations
+
+    graph = cooccurrence_graph(units, window)
+    neighbors = [set() for _ in graph['nodes']]
+    for edge in graph['edges']:
+        a, b = edge['source'], edge['target']
+        if a != b:
+            neighbors[a].add(b)
+            neighbors[b].add(a)
+    nodes = []
+    for index, ns in enumerate(neighbors):
+        degree = len(ns)
+        possible = degree * (degree - 1) // 2
+        if possible > 9007199254740991:
+            raise ValueError('Neighbor-pair count exceeds the safe integer limit')
+        closed = sum(b in neighbors[a] for a, b in combinations(ns, 2))
+        nodes.append(
+            {
+                'id': index,
+                'kind': 'observed' if possible else 'unavailable',
+                'value': closed / possible if possible else None,
+                'reason': None if possible else 'Fewer than two distinct neighbors',
+                'neighborCount': degree,
+                'closedPairs': closed,
+                'possiblePairs': possible,
+            }
+        )
+    return {
+        'kind': 'observed',
+        'graph': graph,
+        'nodes': nodes,
+        'weighting': 'unweighted',
+        'selfLoops': 'excluded',
+    }

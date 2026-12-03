@@ -75,3 +75,42 @@ export function cooccurrenceDegrees(units, window) {
     return { kind: 'observed', graph, nodes, selfLoopContribution: 2 };
 }
 export const cooccurrence_degrees = cooccurrenceDegrees;
+
+/** Unweighted local clustering over distinct neighbors, excluding self-loops. */
+export function cooccurrenceClustering(units, window) {
+    const graph = cooccurrenceGraph(units, window);
+    const neighbors = graph.nodes.map(() => new Set());
+    for (const edge of graph.edges) {
+        const a = edge.source,
+            b = edge.target;
+        if (a !== b) {
+            neighbors[a].add(b);
+            neighbors[b].add(a);
+        }
+    }
+    const nodes = neighbors.map((ns, id) => {
+        const list = [...ns],
+            degree = list.length;
+        const left = degree % 2 === 0 ? degree / 2 : degree;
+        const right = degree % 2 === 0 ? degree - 1 : (degree - 1) / 2;
+        if (degree >= 2 && left > Math.floor(Number.MAX_SAFE_INTEGER / right)) {
+            throw new RangeError('Neighbor-pair count exceeds the safe integer limit');
+        }
+        const possible = degree >= 2 ? left * right : 0;
+        let closed = 0;
+        for (let i = 0; i < degree; i++) {
+            for (let j = i + 1; j < degree; j++) if (neighbors[list[i]].has(list[j])) closed++;
+        }
+        return {
+            id,
+            kind: possible ? 'observed' : 'unavailable',
+            value: possible ? closed / possible : null,
+            reason: possible ? null : 'Fewer than two distinct neighbors',
+            neighborCount: degree,
+            closedPairs: closed,
+            possiblePairs: possible,
+        };
+    });
+    return { kind: 'observed', graph, nodes, weighting: 'unweighted', selfLoops: 'excluded' };
+}
+export const cooccurrence_clustering = cooccurrenceClustering;
