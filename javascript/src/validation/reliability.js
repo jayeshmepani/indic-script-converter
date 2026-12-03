@@ -247,7 +247,7 @@ export function spearmanRho(x, y) {
         varianceY += dy * dy;
     }
     const denominator = Math.sqrt(varianceX) * Math.sqrt(varianceY);
-    const value = n >= 2 && denominator ? cross / denominator : null;
+    const value = n >= 2 && denominator ? Math.max(-1, Math.min(1, cross / denominator)) : null;
     let reason = null;
     if (n < 2) reason = 'Fewer than two complete pairs';
     else if (!denominator) reason = 'At least one rank sequence is constant';

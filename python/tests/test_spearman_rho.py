@@ -12,6 +12,7 @@ def test_spearman_shared_vectors():
         assert result['ranksX'] == case['ranksX']
         assert result['ranksY'] == case['ranksY']
         assert result['excludedItems'] == case['excluded']
+        assert result['value'] is None or -1 <= result['value'] <= 1
         assert (
             result['value'] == pytest.approx(case['value'], abs=1e-14)
             if case['value'] is not None

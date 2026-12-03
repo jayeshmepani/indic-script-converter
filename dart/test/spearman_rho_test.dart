@@ -16,6 +16,8 @@ void main() {
       expect(result['ranksX'], entry['ranksX']);
       expect(result['ranksY'], entry['ranksY']);
       expect(result['excludedItems'], entry['excluded']);
+      final actual = result['value'];
+      expect(actual == null || ((actual as num) >= -1 && actual <= 1), isTrue);
       final value = entry['value'];
       expect(result['value'], value is num ? closeTo(value, 1e-14) : null,
           reason: entry['name'] as String);

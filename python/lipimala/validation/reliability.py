@@ -235,7 +235,7 @@ def spearman_rho(x: list[float | None], y: list[float | None]) -> dict:
         variance_x += dx * dx
         variance_y += dy * dy
     denominator = math.sqrt(variance_x) * math.sqrt(variance_y)
-    value = cross / denominator if n >= 2 and denominator else None
+    value = max(-1.0, min(1.0, cross / denominator)) if n >= 2 and denominator else None
     reason = None
     if n < 2:
         reason = 'Fewer than two complete pairs'

@@ -275,7 +275,9 @@ Map<String, Object?> spearmanRho(List<num?> x, List<num?> y) {
     varianceY += dy * dy;
   }
   final denominator = sqrt(varianceX) * sqrt(varianceY);
-  final value = n >= 2 && denominator != 0 ? cross / denominator : null;
+  final value = n >= 2 && denominator != 0
+      ? (cross / denominator).clamp(-1.0, 1.0)
+      : null;
   String? reason;
   if (n < 2) {
     reason = 'Fewer than two complete pairs';
