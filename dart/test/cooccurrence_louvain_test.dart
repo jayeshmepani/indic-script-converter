@@ -20,9 +20,10 @@ void main() {
           r['finalModularity'],
           cooccurrenceModularity(
               units, c['window'] as int, partition)['value']);
-      if (r['initialModularity'] != null)
+      if (r['initialModularity'] != null) {
         expect((r['finalModularity']! as num) + 1e-12,
             greaterThanOrEqualTo(r['initialModularity']! as num));
+      }
     }
     expect(() => cooccurrenceLouvain(['a'], 1, 0, 1), throwsRangeError);
     expect(() => cooccurrenceLouvain(['a'], 1, 1, 0), throwsRangeError);
