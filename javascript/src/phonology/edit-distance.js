@@ -1,3 +1,5 @@
+import { candidateDecision } from '../validation/decision.js';
+
 /** Minimum weighted phone edit cost and deterministic traceback.
  * Missing substitutions are forbidden; matching phones cost zero.
  * Zero cost does not by itself certify a linguistic license.
@@ -112,3 +114,63 @@ export function weightedPhoneEditDistance(
     return result;
 }
 export const weighted_phone_edit_distance = weightedPhoneEditDistance;
+
+/** Caller asserts template licensing, candidate completeness and cost validity. */
+export function comparePhoneCandidates(
+    candidates,
+    templates,
+    insertionCost,
+    deletionCost,
+    substitutions,
+    threshold,
+) {
+    if (!Array.isArray(candidates) || !Array.isArray(templates)) {
+        throw new TypeError('Candidates and templates must be lists');
+    }
+    weightedPhoneEditDistance([], [], insertionCost, deletionCost, substitutions, threshold);
+    for (const seq of [...candidates, ...templates]) {
+        if (!Array.isArray(seq) || seq.some((p) => typeof p !== 'string' || !p)) {
+            throw new RangeError('Phone sequences must be lists of nonempty strings');
+        }
+    }
+    if (!candidates.length || !templates.length) {
+        return {
+            kind: 'unavailable',
+            reason: 'Candidates and licensed templates are required',
+            candidates: [],
+            decision: null,
+        };
+    }
+    const results = [];
+    for (const candidate of candidates) {
+        let best = null;
+        for (let index = 0; index < templates.length; index++) {
+            const result = weightedPhoneEditDistance(
+                candidate,
+                templates[index],
+                insertionCost,
+                deletionCost,
+                substitutions,
+                threshold,
+            );
+            if (result.kind === 'observed' && (best === null || result.cost < best.result.cost)) {
+                best = { templateIndex: index, result };
+            }
+        }
+        if (best === null) {
+            return {
+                kind: 'unavailable',
+                reason: 'No finite edit cost for a candidate',
+                candidates: results,
+                decision: null,
+            };
+        }
+        results.push(best);
+    }
+    return {
+        kind: 'observed',
+        reason: null,
+        candidates: results,
+        decision: candidateDecision(results.map((r) => r.result.cost)),
+    };
+}

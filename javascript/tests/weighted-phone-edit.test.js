@@ -31,3 +31,21 @@ test('weighted phone edit uses shared vectors', () => {
         assert.throws(() => f(...args));
     }
 });
+
+test('candidate-template minima use shared cases', async () => {
+    const { comparePhoneCandidates } = await import('../src/index.js');
+    const cases = JSON.parse(readFileSync(new URL('./phone-candidates.json', import.meta.url)));
+    for (const c of cases) {
+        const r = comparePhoneCandidates(c.candidates, c.templates, 1, 1, c.subs, 0);
+        assert.equal(r.kind, c.kind, c.name);
+        assert.equal(r.decision?.value ?? null, c.decision, c.name);
+        assert.deepEqual(
+            r.candidates.map((x) => x.templateIndex),
+            c.indices,
+        );
+        assert.deepEqual(
+            r.candidates.map((x) => x.result.cost),
+            c.costs,
+        );
+    }
+});

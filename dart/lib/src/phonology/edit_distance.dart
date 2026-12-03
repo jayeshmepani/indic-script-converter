@@ -1,3 +1,5 @@
+import '../validation/decision.dart';
+
 import 'dart:math';
 
 /// Weighted phone edit cost and deterministic traceback. Missing substitutions
@@ -40,10 +42,14 @@ Map<String, Object?> weightedPhoneEditDistance(
   }
   final n = source.length;
   final m = target.length;
-  final dp =
-      List.generate(n + 1, (_) => List<double>.filled(m + 1, double.infinity));
+  final dp = List.generate(
+    n + 1,
+    (_) => List<double>.filled(m + 1, double.infinity),
+  );
   final back = List.generate(
-      n + 1, (_) => List<(String, int, int, double)?>.filled(m + 1, null));
+    n + 1,
+    (_) => List<(String, int, int, double)?>.filled(m + 1, null),
+  );
   dp[0][0] = 0;
   for (var i = 0; i <= n; i++) {
     for (var j = 0; j <= m; j++) {
@@ -59,7 +65,7 @@ Map<String, Object?> weightedPhoneEditDistance(
             a == b ? 'match' : 'substitute',
             i - 1,
             j - 1,
-            cost
+            cost,
           ));
         }
       }
@@ -69,7 +75,7 @@ Map<String, Object?> weightedPhoneEditDistance(
           'delete',
           i - 1,
           j,
-          deletionCost.toDouble()
+          deletionCost.toDouble(),
         ));
       }
       if (j > 0) {
@@ -78,7 +84,7 @@ Map<String, Object?> weightedPhoneEditDistance(
           'insert',
           i,
           j - 1,
-          insertionCost.toDouble()
+          insertionCost.toDouble(),
         ));
       }
       var selected = choices.first;
@@ -99,7 +105,7 @@ Map<String, Object?> weightedPhoneEditDistance(
     'zeroCost': null,
     'trace': null,
     'normalizationLength': max(n, m),
-    'reason': null
+    'reason': null,
   };
   if (!total.isFinite) {
     result['reason'] = 'Edit cost exceeds the finite numeric range';
@@ -114,7 +120,7 @@ Map<String, Object?> weightedPhoneEditDistance(
       'operation': operation,
       'sourceIndex': operation == 'insert' ? null : pi,
       'targetIndex': operation == 'delete' ? null : pj,
-      'cost': cost
+      'cost': cost,
     });
     i = pi;
     j = pj;
@@ -124,7 +130,74 @@ Map<String, Object?> weightedPhoneEditDistance(
     'normalizedCost': n > 0 || m > 0 ? total / max(n, m) : null,
     'withinThreshold': total <= threshold,
     'zeroCost': total == 0,
-    'trace': trace.reversed.toList()
+    'trace': trace.reversed.toList(),
   });
   return result;
+}
+
+/// Templates and costs are caller-licensed; candidate completeness is asserted.
+Map<String, Object?> comparePhoneCandidates(
+  List<List<String>> candidates,
+  List<List<String>> templates,
+  num insertionCost,
+  num deletionCost,
+  List<List<Object?>> substitutions,
+  num threshold,
+) {
+  weightedPhoneEditDistance(
+    [],
+    [],
+    insertionCost,
+    deletionCost,
+    substitutions,
+    threshold,
+  );
+  for (final seq in [...candidates, ...templates]) {
+    if (seq.any((p) => p.isEmpty))
+      throw ArgumentError('Phones must be nonempty strings');
+  }
+  if (candidates.isEmpty || templates.isEmpty) {
+    return {
+      'kind': 'unavailable',
+      'reason': 'Candidates and licensed templates are required',
+      'candidates': [],
+      'decision': null,
+    };
+  }
+  final results = <Map<String, Object?>>[];
+  for (final candidate in candidates) {
+    Map<String, Object?>? best;
+    for (var index = 0; index < templates.length; index++) {
+      final result = weightedPhoneEditDistance(
+        candidate,
+        templates[index],
+        insertionCost,
+        deletionCost,
+        substitutions,
+        threshold,
+      );
+      if (result['kind'] == 'observed' &&
+          (best == null ||
+              (result['cost'] as num) <
+                  ((best['result'] as Map)['cost'] as num))) {
+        best = {'templateIndex': index, 'result': result};
+      }
+    }
+    if (best == null)
+      return {
+        'kind': 'unavailable',
+        'reason': 'No finite edit cost for a candidate',
+        'candidates': results,
+        'decision': null,
+      };
+    results.add(best);
+  }
+  return {
+    'kind': 'observed',
+    'reason': null,
+    'candidates': results,
+    'decision': candidateDecision(
+      results.map((r) => (r['result'] as Map)['cost'] as num).toList(),
+    ),
+  };
 }

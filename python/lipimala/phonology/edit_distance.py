@@ -105,3 +105,50 @@ def weighted_phone_edit_distance(
         trace=trace,
     )
     return result
+
+
+def compare_phone_candidates(
+    candidates, templates, insertion_cost, deletion_cost, substitutions, threshold
+):
+    """Compare candidates to caller-licensed templates; retain each minimum traceback.
+
+    Template legality, costs, and candidate completeness are caller assertions.
+    Equal minima select the first template. Missing evidence is unavailable.
+    """
+    from ..validation.decision import candidate_decision
+
+    if not isinstance(candidates, list) or not isinstance(templates, list):
+        raise TypeError('Candidates and templates must be lists')
+    # Validate configuration even for empty inputs.
+    weighted_phone_edit_distance([], [], insertion_cost, deletion_cost, substitutions, threshold)
+    for seq in candidates + templates:
+        if not isinstance(seq, list) or any(not isinstance(p, str) or not p for p in seq):
+            raise ValueError('Phone sequences must be lists of nonempty strings')
+    if not candidates or not templates:
+        return {
+            'kind': 'unavailable',
+            'reason': 'Candidates and licensed templates are required',
+            'candidates': [],
+            'decision': None,
+        }
+    results = []
+    for candidate in candidates:
+        best = None
+        for index, template in enumerate(templates):
+            result = weighted_phone_edit_distance(
+                candidate, template, insertion_cost, deletion_cost, substitutions, threshold
+            )
+            if result['kind'] == 'observed' and (
+                best is None or result['cost'] < best['result']['cost']
+            ):
+                best = {'templateIndex': index, 'result': result}
+        if best is None:
+            return {
+                'kind': 'unavailable',
+                'reason': 'No finite edit cost for a candidate',
+                'candidates': results,
+                'decision': None,
+            }
+        results.append(best)
+    decision = candidate_decision([r['result']['cost'] for r in results])
+    return {'kind': 'observed', 'reason': None, 'candidates': results, 'decision': decision}

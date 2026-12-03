@@ -27,3 +27,15 @@ def test_weighted_phone_edit_invalid():
     ):
         with pytest.raises(ValueError):
             weighted_phone_edit_distance(*args)
+
+
+def test_candidate_template_minima():
+    from lipimala import compare_phone_candidates
+
+    cases = json.loads(Path(__file__).with_name('phone-candidates.json').read_text())
+    for c in cases:
+        r = compare_phone_candidates(c['candidates'], c['templates'], 1, 1, c['subs'], 0)
+        assert r['kind'] == c['kind'], c['name']
+        assert (r['decision']['value'] if r['decision'] else None) == c['decision']
+        assert [x['templateIndex'] for x in r['candidates']] == c['indices']
+        assert [x['result']['cost'] for x in r['candidates']] == c['costs']
