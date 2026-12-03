@@ -188,3 +188,72 @@ def fleiss_kappa(counts: list[list[int]]) -> dict:
         'numerator': numerator,
         'denominator': denominator,
     }
+
+
+def spearman_rho(x: list[float | None], y: list[float | None]) -> dict:
+    """Pearson correlation of average ranks for complete paired observations."""
+    import math
+
+    if not isinstance(x, list) or not isinstance(y, list):
+        raise TypeError('Expected two lists of numbers or null')
+    if len(x) != len(y):
+        raise ValueError('Observation lists must have equal length')
+    for item in x + y:
+        if item is not None and (
+            type(item) not in (int, float)
+            or item < -1.7976931348623157e308
+            or item > 1.7976931348623157e308
+            or not math.isfinite(item)
+        ):
+            raise ValueError('Observations must be finite numbers or null')
+    pairs = [
+        (float(a), float(b)) for a, b in zip(x, y, strict=True) if a is not None and b is not None
+    ]
+
+    def ranks(values):
+        order = sorted(range(len(values)), key=values.__getitem__)
+        result = [0.0] * len(order)
+        start = 0
+        while start < len(order):
+            end = start + 1
+            while end < len(order) and values[order[end]] == values[order[start]]:
+                end += 1
+            rank = (start + 1 + end) / 2
+            for position in range(start, end):
+                result[order[position]] = rank
+            start = end
+        return result
+
+    ranks_x = ranks([a for a, _ in pairs])
+    ranks_y = ranks([b for _, b in pairs])
+    n = len(pairs)
+    mean = (n + 1) / 2
+    cross = variance_x = variance_y = 0.0
+    for a, b in zip(ranks_x, ranks_y, strict=True):
+        dx, dy = a - mean, b - mean
+        cross += dx * dy
+        variance_x += dx * dx
+        variance_y += dy * dy
+    denominator = math.sqrt(variance_x) * math.sqrt(variance_y)
+    value = cross / denominator if n >= 2 and denominator else None
+    reason = None
+    if n < 2:
+        reason = 'Fewer than two complete pairs'
+    elif denominator == 0:
+        reason = 'At least one rank sequence is constant'
+    return {
+        'kind': 'observed' if value is not None else 'unavailable',
+        'value': value,
+        'reason': reason,
+        'unit': 'item',
+        'totalItems': len(x),
+        'evaluatedItems': n,
+        'excludedItems': len(x) - n,
+        'coverage': n / len(x) if x else None,
+        'ranksX': ranks_x,
+        'ranksY': ranks_y,
+        'numerator': cross,
+        'denominator': denominator,
+        'rankSquaredDeviationX': variance_x,
+        'rankSquaredDeviationY': variance_y,
+    }

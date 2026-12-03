@@ -1,3 +1,5 @@
+import 'dart:math';
+
 /// Nominal Cohen's kappa over aligned, complete rating pairs.
 Map<String, Object?> cohenKappa(List<String?> raterA, List<String?> raterB) {
   if (raterA.length != raterB.length) {
@@ -220,5 +222,78 @@ Map<String, Object?> fleissKappa(List<List<int>> counts) {
     'expectedAgreement': expected,
     'numerator': numerator,
     'denominator': denominator,
+  };
+}
+
+/// Pearson correlation of average ranks for complete paired observations.
+Map<String, Object?> spearmanRho(List<num?> x, List<num?> y) {
+  if (x.length != y.length) {
+    throw ArgumentError('Observation lists must have equal length');
+  }
+  if ([...x, ...y].any((v) => v != null && !v.isFinite)) {
+    throw ArgumentError('Observations must be finite numbers or null');
+  }
+  final pairs = <(double, double)>[];
+  for (var i = 0; i < x.length; i++) {
+    if (x[i] != null && y[i] != null) {
+      pairs.add((x[i]!.toDouble(), y[i]!.toDouble()));
+    }
+  }
+  List<double> ranks(List<double> values) {
+    final order = List<int>.generate(values.length, (i) => i);
+    order.sort((a, b) => values[a].compareTo(values[b]));
+    final result = List<double>.filled(order.length, 0);
+    var start = 0;
+    while (start < order.length) {
+      var end = start + 1;
+      while (end < order.length && values[order[end]] == values[order[start]]) {
+        end++;
+      }
+      final rank = (start + 1 + end) / 2;
+      for (var position = start; position < end; position++) {
+        result[order[position]] = rank;
+      }
+      start = end;
+    }
+    return result;
+  }
+
+  final ranksX = ranks(pairs.map((pair) => pair.$1).toList());
+  final ranksY = ranks(pairs.map((pair) => pair.$2).toList());
+  final n = pairs.length;
+  final mean = (n + 1) / 2;
+  var cross = 0.0;
+  var varianceX = 0.0;
+  var varianceY = 0.0;
+  for (var i = 0; i < n; i++) {
+    final dx = ranksX[i] - mean;
+    final dy = ranksY[i] - mean;
+    cross += dx * dy;
+    varianceX += dx * dx;
+    varianceY += dy * dy;
+  }
+  final denominator = sqrt(varianceX) * sqrt(varianceY);
+  final value = n >= 2 && denominator != 0 ? cross / denominator : null;
+  String? reason;
+  if (n < 2) {
+    reason = 'Fewer than two complete pairs';
+  } else if (denominator == 0) {
+    reason = 'At least one rank sequence is constant';
+  }
+  return {
+    'kind': value == null ? 'unavailable' : 'observed',
+    'value': value,
+    'reason': reason,
+    'unit': 'item',
+    'totalItems': x.length,
+    'evaluatedItems': n,
+    'excludedItems': x.length - n,
+    'coverage': x.isEmpty ? null : n / x.length,
+    'ranksX': ranksX,
+    'ranksY': ranksY,
+    'numerator': cross,
+    'denominator': denominator,
+    'rankSquaredDeviationX': varianceX,
+    'rankSquaredDeviationY': varianceY,
   };
 }

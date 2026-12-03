@@ -205,3 +205,67 @@ export function fleissKappa(counts) {
     };
 }
 export const fleiss_kappa = fleissKappa;
+
+/** Pearson correlation of average ranks for complete paired observations. */
+export function spearmanRho(x, y) {
+    if (!Array.isArray(x) || !Array.isArray(y)) {
+        throw new TypeError('Expected two arrays of numbers or null');
+    }
+    if (x.length !== y.length) throw new RangeError('Observation lists must have equal length');
+    if ([...x, ...y].some((v) => v !== null && (typeof v !== 'number' || !Number.isFinite(v)))) {
+        throw new RangeError('Observations must be finite numbers or null');
+    }
+    const pairs = [];
+    for (let i = 0; i < x.length; i++) {
+        if (x[i] !== null && y[i] !== null) pairs.push([x[i], y[i]]);
+    }
+    function ranks(values) {
+        const order = values.map((_, i) => i).sort((a, b) => values[a] - values[b]);
+        const result = Array(order.length).fill(0);
+        let start = 0;
+        while (start < order.length) {
+            let end = start + 1;
+            while (end < order.length && values[order[end]] === values[order[start]]) end++;
+            const rank = (start + 1 + end) / 2;
+            for (let position = start; position < end; position++) result[order[position]] = rank;
+            start = end;
+        }
+        return result;
+    }
+    const ranksX = ranks(pairs.map((pair) => pair[0]));
+    const ranksY = ranks(pairs.map((pair) => pair[1]));
+    const n = pairs.length,
+        mean = (n + 1) / 2;
+    let cross = 0,
+        varianceX = 0,
+        varianceY = 0;
+    for (let i = 0; i < n; i++) {
+        const dx = ranksX[i] - mean,
+            dy = ranksY[i] - mean;
+        cross += dx * dy;
+        varianceX += dx * dx;
+        varianceY += dy * dy;
+    }
+    const denominator = Math.sqrt(varianceX) * Math.sqrt(varianceY);
+    const value = n >= 2 && denominator ? cross / denominator : null;
+    let reason = null;
+    if (n < 2) reason = 'Fewer than two complete pairs';
+    else if (!denominator) reason = 'At least one rank sequence is constant';
+    return {
+        kind: value === null ? 'unavailable' : 'observed',
+        value,
+        reason,
+        unit: 'item',
+        totalItems: x.length,
+        evaluatedItems: n,
+        excludedItems: x.length - n,
+        coverage: x.length ? n / x.length : null,
+        ranksX,
+        ranksY,
+        numerator: cross,
+        denominator,
+        rankSquaredDeviationX: varianceX,
+        rankSquaredDeviationY: varianceY,
+    };
+}
+export const spearman_rho = spearmanRho;
