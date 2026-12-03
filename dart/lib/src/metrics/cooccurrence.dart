@@ -167,3 +167,73 @@ Map<String, Object?> cooccurrencePmi(List<String> units, int window) {
     'edges': edges
   };
 }
+
+/// Count-weighted undirected modularity for an explicit node partition.
+Map<String, Object?> cooccurrenceModularity(
+    List<String> units, int window, List<int> labels) {
+  final report = cooccurrenceDegrees(units, window);
+  final graph = report['graph']! as Map<String, Object?>;
+  final graphNodes = graph['nodes']! as List<Map<String, Object>>;
+  if (labels.length != graphNodes.length) {
+    throw ArgumentError('One community label is required for each node');
+  }
+  if (labels.any((x) => x < 0 || x > 9007199254740991)) {
+    throw RangeError('Community labels must be nonnegative safe integers');
+  }
+  final m = graph['totalPairs']! as int;
+  if (m > 9007199254740991 ~/ 2) {
+    throw RangeError('Twice the graph weight exceeds the safe integer limit');
+  }
+  final stats = report['nodes']! as List<Map<String, int>>;
+  final groups = <Map<String, Object?>>[];
+  final indices = <int, int>{};
+  for (var i = 0; i < labels.length; i++) {
+    final label = labels[i];
+    if (!indices.containsKey(label)) {
+      indices[label] = groups.length;
+      groups.add({
+        'label': label,
+        'nodeCount': 0,
+        'internalWeight': 0,
+        'weightedDegree': 0,
+        'contribution': null
+      });
+    }
+    final group = groups[indices[label]!];
+    group['nodeCount'] = (group['nodeCount']! as int) + 1;
+    group['weightedDegree'] =
+        (group['weightedDegree']! as int) + stats[i]['weightedDegree']!;
+  }
+  final edges = graph['edges']! as List<Map<String, int>>;
+  for (final edge in edges) {
+    final a = edge['source']!;
+    final b = edge['target']!;
+    if (labels[a] == labels[b]) {
+      final group = groups[indices[labels[a]]!];
+      group['internalWeight'] =
+          (group['internalWeight']! as int) + edge['count']!;
+    }
+  }
+  double? value;
+  if (m > 0) {
+    var sum = 0.0;
+    for (final group in groups) {
+      final degree = group['weightedDegree']! as int;
+      final internal = group['internalWeight']! as int;
+      final fraction = degree / (2 * m);
+      final term = internal / m - fraction * fraction;
+      group['contribution'] = term;
+      sum += term;
+    }
+    value = sum;
+  }
+  return {
+    'kind': m > 0 ? 'observed' : 'unavailable',
+    'value': value,
+    'reason': m > 0 ? null : 'Graph has no edge weight',
+    'graph': graph,
+    'totalEdgeWeight': m,
+    'communities': groups,
+    'selfLoopDegreeContribution': 2
+  };
+}

@@ -5,6 +5,7 @@ from .cooccurrence import (
     cooccurrence_clustering,
     cooccurrence_degrees,
     cooccurrence_graph,
+    cooccurrence_modularity,
     cooccurrence_pmi,
 )
 from .cosine import adjacent_cohesion, comparator_novelty, cosine_similarity
@@ -36,6 +37,7 @@ __all__ = [
     'cooccurrence_clustering',
     'cooccurrence_degrees',
     'cooccurrence_graph',
+    'cooccurrence_modularity',
     'cooccurrence_pmi',
     'cosine_similarity',
     'hd_d',

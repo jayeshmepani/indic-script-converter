@@ -134,3 +134,57 @@ def cooccurrence_pmi(units: list[str], window: int) -> dict:
         'orientation': 'both directions',
         'edges': edges,
     }
+
+
+def cooccurrence_modularity(units: list[str], window: int, labels: list[int]) -> dict:
+    """Score a caller-supplied partition of the count-weighted graph.
+
+    Labels are nonnegative safe integers in first-appearance node order. A loop
+    contributes once to internal weight and twice to weighted degree. No
+    communities are detected and no significance claim is made.
+    """
+    report = cooccurrence_degrees(units, window)
+    graph = report['graph']
+    if not isinstance(labels, list) or len(labels) != len(graph['nodes']):
+        raise ValueError('One community label is required for each node')
+    if any(type(x) is not int or x < 0 or x > 9007199254740991 for x in labels):
+        raise ValueError('Community labels must be nonnegative safe integers')
+    m = graph['totalPairs']
+    if m > 9007199254740991 // 2:
+        raise ValueError('Twice the graph weight exceeds the safe integer limit')
+    groups = []
+    indices = {}
+    for node, label in enumerate(labels):
+        if label not in indices:
+            indices[label] = len(groups)
+            groups.append(
+                {
+                    'label': label,
+                    'nodeCount': 0,
+                    'internalWeight': 0,
+                    'weightedDegree': 0,
+                    'contribution': None,
+                }
+            )
+        group = groups[indices[label]]
+        group['nodeCount'] += 1
+        group['weightedDegree'] += report['nodes'][node]['weightedDegree']
+    for edge in graph['edges']:
+        if labels[edge['source']] == labels[edge['target']]:
+            groups[indices[labels[edge['source']]]]['internalWeight'] += edge['count']
+    value = None
+    if m:
+        value = 0.0
+        for group in groups:
+            term = group['internalWeight'] / m - (group['weightedDegree'] / (2 * m)) ** 2
+            group['contribution'] = term
+            value += term
+    return {
+        'kind': 'observed' if m else 'unavailable',
+        'value': value,
+        'reason': None if m else 'Graph has no edge weight',
+        'graph': graph,
+        'totalEdgeWeight': m,
+        'communities': groups,
+        'selfLoopDegreeContribution': 2,
+    }

@@ -145,3 +145,60 @@ export function cooccurrencePmi(units, window) {
     };
 }
 export const cooccurrence_pmi = cooccurrencePmi;
+
+/** Count-weighted undirected modularity for an explicit node partition. */
+export function cooccurrenceModularity(units, window, labels) {
+    const report = cooccurrenceDegrees(units, window),
+        graph = report.graph;
+    if (!Array.isArray(labels) || labels.length !== graph.nodes.length) {
+        throw new RangeError('One community label is required for each node');
+    }
+    if (Array.from(labels).some((x) => !Number.isSafeInteger(x) || x < 0)) {
+        throw new RangeError('Community labels must be nonnegative safe integers');
+    }
+    const m = graph.totalPairs;
+    if (m > Math.floor(Number.MAX_SAFE_INTEGER / 2)) {
+        throw new RangeError('Twice the graph weight exceeds the safe integer limit');
+    }
+    const groups = [],
+        indices = new Map();
+    for (let i = 0; i < labels.length; i++) {
+        const label = labels[i];
+        if (!indices.has(label)) {
+            indices.set(label, groups.length);
+            groups.push({
+                label,
+                nodeCount: 0,
+                internalWeight: 0,
+                weightedDegree: 0,
+                contribution: null,
+            });
+        }
+        const group = groups[indices.get(label)];
+        group.nodeCount++;
+        group.weightedDegree += report.nodes[i].weightedDegree;
+    }
+    for (const edge of graph.edges) {
+        if (labels[edge.source] === labels[edge.target]) {
+            groups[indices.get(labels[edge.source])].internalWeight += edge.count;
+        }
+    }
+    let value = null;
+    if (m) {
+        value = 0;
+        for (const g of groups) {
+            g.contribution = g.internalWeight / m - (g.weightedDegree / (2 * m)) ** 2;
+            value += g.contribution;
+        }
+    }
+    return {
+        kind: m ? 'observed' : 'unavailable',
+        value,
+        reason: m ? null : 'Graph has no edge weight',
+        graph,
+        totalEdgeWeight: m,
+        communities: groups,
+        selfLoopDegreeContribution: 2,
+    };
+}
+export const cooccurrence_modularity = cooccurrenceModularity;
