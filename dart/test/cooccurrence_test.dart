@@ -18,6 +18,12 @@ void main() {
           c['edges']);
       expect(r['totalPairs'], c['total']);
       expect(r['directed'], false);
+      final d = cooccurrenceDegrees(units, c['window'] as int);
+      final ns = d['nodes']! as List<Map<String, int>>;
+      expect(ns.map((n) => [n['degree'], n['weightedDegree']]).toList(),
+          c['degrees']);
+      expect(d['graph'], r);
+      expect(d['selfLoopContribution'], 2);
     }
     expect(() => cooccurrenceGraph([String.fromCharCode(0xd800)], 1),
         throwsArgumentError);

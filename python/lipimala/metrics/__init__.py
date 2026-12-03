@@ -1,7 +1,7 @@
 """Metrics operating on explicitly supplied units."""
 
 from .constraints import constraint_satisfaction
-from .cooccurrence import cooccurrence_graph
+from .cooccurrence import cooccurrence_degrees, cooccurrence_graph
 from .cosine import adjacent_cohesion, comparator_novelty, cosine_similarity
 from .dispersion import length_dispersion
 from .g2 import likelihood_ratio_g2
@@ -28,6 +28,7 @@ __all__ = [
     'adjacent_cohesion',
     'comparator_novelty',
     'constraint_satisfaction',
+    'cooccurrence_degrees',
     'cooccurrence_graph',
     'cosine_similarity',
     'hd_d',

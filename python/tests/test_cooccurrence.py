@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from lipimala import cooccurrence_graph
+from lipimala import cooccurrence_degrees, cooccurrence_graph
 import pytest
 
 
@@ -12,6 +12,10 @@ def test_graph_shared():
         assert [[e['source'], e['target'], e['count']] for e in r['edges']] == c['edges']
         assert r['totalPairs'] == c['total']
         assert r['directed'] is False
+        degrees = cooccurrence_degrees(c['units'], c['window'])
+        assert [[n['degree'], n['weightedDegree']] for n in degrees['nodes']] == c['degrees']
+        assert degrees['graph'] == r
+        assert degrees['selfLoopContribution'] == 2
 
 
 def test_graph_invalid():
@@ -43,3 +47,6 @@ def test_all_small_graphs_against_position_combinations():
                 }
                 assert actual == pairs
                 assert result['totalPairs'] == sum(pairs.values())
+                nodes = cooccurrence_degrees(list(units), width)['nodes']
+                assert sum(x['degree'] for x in nodes) == 2 * len(pairs)
+                assert sum(x['weightedDegree'] for x in nodes) == 2 * sum(pairs.values())

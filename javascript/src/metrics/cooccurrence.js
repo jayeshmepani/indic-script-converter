@@ -54,3 +54,24 @@ export function cooccurrenceGraph(units, window) {
     };
 }
 export const cooccurrence_graph = cooccurrenceGraph;
+
+/** Undirected degree and count-weighted degree; a self-loop contributes twice. */
+export function cooccurrenceDegrees(units, window) {
+    const graph = cooccurrenceGraph(units, window);
+    const nodes = graph.nodes.map((node) => ({ id: node.id, degree: 0, weightedDegree: 0 }));
+    for (const edge of graph.edges) {
+        for (const index of [edge.source, edge.target]) {
+            const stat = nodes[index];
+            if (
+                stat.degree === Number.MAX_SAFE_INTEGER ||
+                stat.weightedDegree > Number.MAX_SAFE_INTEGER - edge.count
+            ) {
+                throw new RangeError('Degree exceeds the safe integer limit');
+            }
+            stat.degree++;
+            stat.weightedDegree += edge.count;
+        }
+    }
+    return { kind: 'observed', graph, nodes, selfLoopContribution: 2 };
+}
+export const cooccurrence_degrees = cooccurrenceDegrees;

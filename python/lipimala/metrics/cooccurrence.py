@@ -49,3 +49,18 @@ def cooccurrence_graph(units: list[str], window: int) -> dict:
         'nodes': nodes,
         'edges': edges,
     }
+
+
+def cooccurrence_degrees(units: list[str], window: int) -> dict:
+    """Report undirected degree and count-weighted degree, counting loops twice."""
+    graph = cooccurrence_graph(units, window)
+    stats = [{'id': node['id'], 'degree': 0, 'weightedDegree': 0} for node in graph['nodes']]
+    limit = 9007199254740991
+    for edge in graph['edges']:
+        for index in (edge['source'], edge['target']):
+            stat = stats[index]
+            if stat['degree'] == limit or stat['weightedDegree'] > limit - edge['count']:
+                raise ValueError('Degree exceeds the safe integer limit')
+            stat['degree'] += 1
+            stat['weightedDegree'] += edge['count']
+    return {'kind': 'observed', 'graph': graph, 'nodes': stats, 'selfLoopContribution': 2}

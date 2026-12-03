@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cooccurrenceGraph } from '../src/index.js';
+import { cooccurrenceDegrees, cooccurrenceGraph } from '../src/index.js';
 
 test('shared undirected window cases', () => {
     const cases = JSON.parse(readFileSync(new URL('./cooccurrence.json', import.meta.url)));
@@ -19,6 +19,13 @@ test('shared undirected window cases', () => {
         );
         assert.equal(r.totalPairs, c.total, c.name);
         assert.equal(r.directed, false);
+        const d = cooccurrenceDegrees(c.units, c.window);
+        assert.deepEqual(
+            d.nodes.map((n) => [n.degree, n.weightedDegree]),
+            c.degrees,
+        );
+        assert.deepEqual(d.graph, r);
+        assert.equal(d.selfLoopContribution, 2);
     }
     for (const w of [0, -1, 1.5, true, 9007199254740992]) {
         assert.throws(() => cooccurrenceGraph([], w));

@@ -54,3 +54,35 @@ Map<String, Object?> cooccurrenceGraph(List<String> units, int window) {
     'edges': edges
   };
 }
+
+/// Undirected degree and count-weighted degree; self-loops contribute twice.
+Map<String, Object?> cooccurrenceDegrees(List<String> units, int window) {
+  final graph = cooccurrenceGraph(units, window);
+  final graphNodes = graph['nodes']! as List<Map<String, Object>>;
+  final edges = graph['edges']! as List<Map<String, int>>;
+  final nodes = graphNodes
+      .map((n) => <String, int>{
+            'id': n['id']! as int,
+            'degree': 0,
+            'weightedDegree': 0
+          })
+      .toList();
+  const limit = 9007199254740991;
+  for (final edge in edges) {
+    for (final index in [edge['source']!, edge['target']!]) {
+      final stat = nodes[index];
+      if (stat['degree'] == limit ||
+          stat['weightedDegree']! > limit - edge['count']!) {
+        throw RangeError('Degree exceeds the safe integer limit');
+      }
+      stat['degree'] = stat['degree']! + 1;
+      stat['weightedDegree'] = stat['weightedDegree']! + edge['count']!;
+    }
+  }
+  return {
+    'kind': 'observed',
+    'graph': graph,
+    'nodes': nodes,
+    'selfLoopContribution': 2
+  };
+}
