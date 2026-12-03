@@ -5,6 +5,7 @@ from .cooccurrence import (
     cooccurrence_clustering,
     cooccurrence_degrees,
     cooccurrence_graph,
+    cooccurrence_local_move,
     cooccurrence_modularity,
     cooccurrence_pmi,
 )
@@ -37,6 +38,7 @@ __all__ = [
     'cooccurrence_clustering',
     'cooccurrence_degrees',
     'cooccurrence_graph',
+    'cooccurrence_local_move',
     'cooccurrence_modularity',
     'cooccurrence_pmi',
     'cosine_similarity',

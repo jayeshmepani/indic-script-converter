@@ -188,3 +188,80 @@ def cooccurrence_modularity(units: list[str], window: int, labels: list[int]) ->
         'communities': groups,
         'selfLoopDegreeContribution': 2,
     }
+
+
+def cooccurrence_local_move(units: list[str], window: int, max_passes: int) -> dict:
+    """Deterministic one-level modularity moves; this is not full Louvain.
+
+    Visit nodes by first-appearance ID. Consider neighboring communities in
+    ascending ID order; take the greatest strictly positive exact integer gain.
+    Ties retain the earliest community ID. Self-loops affect weighted degree,
+    but not weights from a node to its own or another community. Aggregation is
+    intentionally absent, and a caller-provided pass limit may stop early.
+    """
+    if type(max_passes) is not int or max_passes <= 0 or max_passes > 9007199254740991:
+        raise ValueError('max_passes must be a positive safe integer')
+    report = cooccurrence_degrees(units, window)
+    graph = report['graph']
+    m = graph['totalPairs']
+    if m > 33554431:
+        raise ValueError('Graph edge weight exceeds the exact-gain limit')
+    n = len(graph['nodes'])
+    labels = list(range(n))
+    degrees = [s['weightedDegree'] for s in report['nodes']]
+    volumes = degrees.copy()
+    adjacency = [[] for _ in range(n)]
+    for edge in graph['edges']:
+        a, b, w = edge['source'], edge['target'], edge['count']
+        if a != b:
+            adjacency[a].append((b, w))
+            adjacency[b].append((a, w))
+    initial = cooccurrence_modularity(units, window, labels)['value'] if m else None
+    passes = 0
+    moves = 0
+    converged = m == 0
+    while m and passes < max_passes:
+        moved = False
+        for node in range(n):
+            source = labels[node]
+            weights = {}
+            for neighbor, weight in adjacency[node]:
+                target = labels[neighbor]
+                weights[target] = weights.get(target, 0) + weight
+            own_weight = weights.get(source, 0)
+            best, best_gain = source, 0
+            for target in sorted(weights):
+                if target == source:
+                    continue
+                gain = 2 * m * (weights[target] - own_weight) - degrees[node] * (
+                    volumes[target] - volumes[source] + degrees[node]
+                )
+                if gain > best_gain:
+                    best, best_gain = target, gain
+            if best != source:
+                if moves == 9007199254740991:
+                    raise ValueError('Move count exceeds the safe integer limit')
+                labels[node] = best
+                volumes[source] -= degrees[node]
+                volumes[best] += degrees[node]
+                moves += 1
+                moved = True
+        passes += 1
+        if not moved:
+            converged = True
+            break
+    final = cooccurrence_modularity(units, window, labels)['value'] if m else None
+    return {
+        'kind': 'observed' if m else 'unavailable',
+        'reason': None if m else 'Graph has no edge weight',
+        'graph': graph,
+        'partition': labels,
+        'passes': passes,
+        'moveCount': moves,
+        'converged': converged,
+        'maxPasses': max_passes,
+        'initialModularity': initial,
+        'finalModularity': final,
+        'maxTotalEdgeWeight': 33554431,
+        'phase': 'local move only',
+    }

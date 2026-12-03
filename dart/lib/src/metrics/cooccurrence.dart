@@ -237,3 +237,94 @@ Map<String, Object?> cooccurrenceModularity(
     'selfLoopDegreeContribution': 2
   };
 }
+
+/// Deterministic one-level positive modularity moves; aggregation is excluded.
+Map<String, Object?> cooccurrenceLocalMove(
+    List<String> units, int window, int maxPasses) {
+  if (maxPasses <= 0 || maxPasses > 9007199254740991) {
+    throw RangeError('max_passes must be a positive safe integer');
+  }
+  final report = cooccurrenceDegrees(units, window);
+  final graph = report['graph']! as Map<String, Object?>;
+  final m = graph['totalPairs']! as int;
+  if (m > 33554431) {
+    throw RangeError('Graph edge weight exceeds the exact-gain limit');
+  }
+  final n = (graph['nodes']! as List<Map<String, Object>>).length;
+  final labels = List<int>.generate(n, (i) => i);
+  final degrees = (report['nodes']! as List<Map<String, int>>)
+      .map((x) => x['weightedDegree']!)
+      .toList();
+  final volumes = List<int>.of(degrees);
+  final adjacency = List.generate(n, (_) => <(int, int)>[]);
+  final edges = graph['edges']! as List<Map<String, int>>;
+  for (final edge in edges) {
+    final a = edge['source']!;
+    final b = edge['target']!;
+    final w = edge['count']!;
+    if (a != b) {
+      adjacency[a].add((b, w));
+      adjacency[b].add((a, w));
+    }
+  }
+  final initial =
+      m > 0 ? cooccurrenceModularity(units, window, labels)['value'] : null;
+  var passes = 0;
+  var moves = 0;
+  var converged = m == 0;
+  while (m > 0 && passes < maxPasses) {
+    var moved = false;
+    for (var node = 0; node < n; node++) {
+      final source = labels[node];
+      final weights = <int, int>{};
+      for (final (neighbor, weight) in adjacency[node]) {
+        final target = labels[neighbor];
+        weights[target] = (weights[target] ?? 0) + weight;
+      }
+      final own = weights[source] ?? 0;
+      var best = source;
+      var bestGain = 0;
+      final candidates = weights.keys.toList()..sort();
+      for (final target in candidates) {
+        if (target == source) continue;
+        final gain = 2 * m * (weights[target]! - own) -
+            degrees[node] * (volumes[target] - volumes[source] + degrees[node]);
+        if (gain > bestGain) {
+          best = target;
+          bestGain = gain;
+        }
+      }
+      if (best != source) {
+        if (moves == 9007199254740991) {
+          throw RangeError('Move count exceeds the safe integer limit');
+        }
+        labels[node] = best;
+        volumes[source] -= degrees[node];
+        volumes[best] += degrees[node];
+        moves++;
+        moved = true;
+      }
+    }
+    passes++;
+    if (!moved) {
+      converged = true;
+      break;
+    }
+  }
+  final finalScore =
+      m > 0 ? cooccurrenceModularity(units, window, labels)['value'] : null;
+  return {
+    'kind': m > 0 ? 'observed' : 'unavailable',
+    'reason': m > 0 ? null : 'Graph has no edge weight',
+    'graph': graph,
+    'partition': labels,
+    'passes': passes,
+    'moveCount': moves,
+    'converged': converged,
+    'maxPasses': maxPasses,
+    'initialModularity': initial,
+    'finalModularity': finalScore,
+    'maxTotalEdgeWeight': 33554431,
+    'phase': 'local move only'
+  };
+}
