@@ -344,7 +344,7 @@ export function blandAltman(x, y) {
     } else if (reason === null) {
         let scale = 0;
         for (const point of points) scale = Math.max(scale, Math.abs(point.difference));
-        if (points.every(point => point.difference === points[0].difference)) {
+        if (points.every((point) => point.difference === points[0].difference)) {
             bias = points[0].difference;
             sd = 0;
         } else if (scale) {
