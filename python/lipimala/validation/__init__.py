@@ -11,6 +11,7 @@ from .decision import candidate_decision
 from .multiple_testing import adjust_p_values
 from .normalization import reference_min_max, reference_z_score
 from .reliability import (
+    bland_altman,
     cohen_kappa,
     fleiss_kappa,
     kendall_tau_b,
@@ -23,6 +24,7 @@ __all__ = [
     'adjust_p_values',
     'aggregate_feature_utilities',
     'binary_classification_metrics',
+    'bland_altman',
     'boundary_metrics',
     'brier_score',
     'candidate_decision',

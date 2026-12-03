@@ -352,3 +352,78 @@ Map<String, Object?> kendallTauB(List<num?> x, List<num?> y) {
     'denominator': denominator,
   };
 }
+
+/// Paired x-y differences with 1.96-sample-SD limits of agreement.
+Map<String, Object?> blandAltman(List<num?> x, List<num?> y) {
+  final validated = spearmanRho(x, y);
+  final n = validated['evaluatedItems']! as int;
+  final points = <Map<String, double>>[];
+  String? reason;
+  for (var i = 0; i < x.length; i++) {
+    if (x[i] == null || y[i] == null) continue;
+    final a = x[i]!.toDouble();
+    final b = y[i]!.toDouble();
+    final difference = a - b;
+    final total = a + b;
+    final mean = total.isFinite ? total / 2 : a / 2 + b / 2;
+    if (!difference.isFinite || !mean.isFinite) {
+      reason = 'Paired differences exceed the finite numeric range';
+      break;
+    }
+    points.add({'mean': mean, 'difference': difference});
+  }
+  double? bias;
+  double? sd;
+  double? lower;
+  double? upper;
+  if (reason == null && n < 2) {
+    reason = 'Fewer than two complete pairs';
+  } else if (reason == null) {
+    var scale = 0.0;
+    for (final point in points) {
+      scale = max(scale, point['difference']!.abs());
+    }
+    if (scale > 0) {
+      var average = 0.0;
+      for (final point in points) {
+        average += point['difference']! / scale / n;
+      }
+      var squared = 0.0;
+      for (final point in points) {
+        final delta = point['difference']! / scale - average;
+        squared += delta * delta;
+      }
+      bias = average * scale;
+      sd = sqrt(squared / (n - 1)) * scale;
+    } else {
+      bias = 0;
+      sd = 0;
+    }
+    lower = bias - 1.96 * sd;
+    upper = bias + 1.96 * sd;
+    if (![bias, sd, lower, upper].every((v) => v.isFinite)) {
+      reason = 'Agreement limits exceed the finite numeric range';
+      bias = sd = lower = upper = null;
+    }
+  }
+  return {
+    'kind': reason == null ? 'observed' : 'unavailable',
+    'value': reason == null
+        ? {
+            'bias': bias,
+            'sampleSD': sd,
+            'lowerLimit': lower,
+            'upperLimit': upper
+          }
+        : null,
+    'reason': reason,
+    'unit': 'paired measurement',
+    'totalItems': x.length,
+    'evaluatedItems': n,
+    'excludedItems': x.length - n,
+    'coverage': x.isEmpty ? null : n / x.length,
+    'differenceConvention': 'x-y',
+    'limitMultiplier': 1.96,
+    'points': points.length == n ? points : null,
+  };
+}

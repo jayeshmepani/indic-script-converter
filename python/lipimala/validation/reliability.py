@@ -311,3 +311,61 @@ def kendall_tau_b(x: list[float | None], y: list[float | None]) -> dict:
         'numerator': numerator,
         'denominator': denominator,
     }
+
+
+def bland_altman(x: list[float | None], y: list[float | None]) -> dict:
+    """Describe paired differences x-y with 1.96-sample-SD limits.
+
+    Missing pairs are excluded. Repeated-measures corrections, uncertainty
+    intervals, and judgments of acceptable agreement are not provided.
+    """
+    import math
+
+    # Reuse the existing paired numeric validation and complete-pair policy.
+    validated = spearman_rho(x, y)
+    n = validated['evaluatedItems']
+    points = []
+    reason = None
+    for a, b in zip(x, y, strict=True):
+        if a is None or b is None:
+            continue
+        a, b = float(a), float(b)
+        difference = a - b
+        total = a + b
+        mean = total / 2 if math.isfinite(total) else a / 2 + b / 2
+        if not math.isfinite(difference) or not math.isfinite(mean):
+            reason = 'Paired differences exceed the finite numeric range'
+            break
+        points.append({'mean': mean, 'difference': difference})
+    bias = sd = lower = upper = None
+    if reason is None and n < 2:
+        reason = 'Fewer than two complete pairs'
+    elif reason is None:
+        scale = max(abs(p['difference']) for p in points)
+        if scale:
+            average = sum(p['difference'] / scale / n for p in points)
+            squared = sum((p['difference'] / scale - average) ** 2 for p in points)
+            bias = average * scale
+            sd = math.sqrt(squared / (n - 1)) * scale
+        else:
+            bias = sd = 0.0
+        lower = bias - 1.96 * sd
+        upper = bias + 1.96 * sd
+        if not all(math.isfinite(v) for v in (bias, sd, lower, upper)):
+            reason = 'Agreement limits exceed the finite numeric range'
+            bias = sd = lower = upper = None
+    return {
+        'kind': 'unavailable' if reason else 'observed',
+        'value': None
+        if reason
+        else {'bias': bias, 'sampleSD': sd, 'lowerLimit': lower, 'upperLimit': upper},
+        'reason': reason,
+        'unit': 'paired measurement',
+        'totalItems': len(x),
+        'evaluatedItems': n,
+        'excludedItems': len(x) - n,
+        'coverage': n / len(x) if x else None,
+        'differenceConvention': 'x-y',
+        'limitMultiplier': 1.96,
+        'points': points if len(points) == n else None,
+    }

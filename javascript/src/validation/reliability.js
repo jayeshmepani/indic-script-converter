@@ -317,3 +317,63 @@ export function kendallTauB(x, y) {
     };
 }
 export const kendall_tau_b = kendallTauB;
+
+/** Paired x-y differences with 1.96-sample-SD limits of agreement. */
+export function blandAltman(x, y) {
+    const validated = spearmanRho(x, y);
+    const n = validated.evaluatedItems;
+    const points = [];
+    let reason = null;
+    for (let i = 0; i < x.length; i++) {
+        if (x[i] === null || y[i] === null) continue;
+        const difference = x[i] - y[i];
+        const total = x[i] + y[i];
+        const mean = Number.isFinite(total) ? total / 2 : x[i] / 2 + y[i] / 2;
+        if (!Number.isFinite(difference) || !Number.isFinite(mean)) {
+            reason = 'Paired differences exceed the finite numeric range';
+            break;
+        }
+        points.push({ mean, difference });
+    }
+    let bias = null,
+        sd = null,
+        lower = null,
+        upper = null;
+    if (reason === null && n < 2) {
+        reason = 'Fewer than two complete pairs';
+    } else if (reason === null) {
+        let scale = 0;
+        for (const point of points) scale = Math.max(scale, Math.abs(point.difference));
+        if (scale) {
+            let average = 0;
+            for (const point of points) average += point.difference / scale / n;
+            let squared = 0;
+            for (const point of points) squared += (point.difference / scale - average) ** 2;
+            bias = average * scale;
+            sd = Math.sqrt(squared / (n - 1)) * scale;
+        } else {
+            bias = 0;
+            sd = 0;
+        }
+        lower = bias - 1.96 * sd;
+        upper = bias + 1.96 * sd;
+        if (![bias, sd, lower, upper].every(Number.isFinite)) {
+            reason = 'Agreement limits exceed the finite numeric range';
+            bias = sd = lower = upper = null;
+        }
+    }
+    return {
+        kind: reason ? 'unavailable' : 'observed',
+        value: reason ? null : { bias, sampleSD: sd, lowerLimit: lower, upperLimit: upper },
+        reason,
+        unit: 'paired measurement',
+        totalItems: x.length,
+        evaluatedItems: n,
+        excludedItems: x.length - n,
+        coverage: x.length ? n / x.length : null,
+        differenceConvention: 'x-y',
+        limitMultiplier: 1.96,
+        points: points.length === n ? points : null,
+    };
+}
+export const bland_altman = blandAltman;
