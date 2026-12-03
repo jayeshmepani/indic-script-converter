@@ -3,6 +3,7 @@
 from .constraints import constraint_satisfaction
 from .cosine import adjacent_cohesion, comparator_novelty, cosine_similarity
 from .dispersion import length_dispersion
+from .g2 import likelihood_ratio_g2
 from .hdd import hd_d
 from .herdan import herdan_c
 from .honore import honore_r
@@ -32,6 +33,7 @@ __all__ = [
     'honore_r',
     'jaccard_similarity',
     'length_dispersion',
+    'likelihood_ratio_g2',
     'maas_a_squared',
     'mtld',
     'ndcg_at_k',

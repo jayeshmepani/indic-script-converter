@@ -33,3 +33,5 @@ export 'src/metrics/cosine.dart';
 export 'src/phonology/edit_distance.dart';
 
 export 'src/metrics/pmi.dart';
+
+export 'src/metrics/g2.dart';

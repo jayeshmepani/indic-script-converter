@@ -44,3 +44,5 @@ export { adjacentCohesion, adjacent_cohesion } from './metrics/cosine.js';
 export * from './phonology/edit-distance.js';
 
 export * from './metrics/pmi.js';
+
+export * from './metrics/g2.js';
