@@ -128,3 +128,63 @@ def weighted_cohen_kappa(
         'expectedDisagreement': expected,
         'nominal': nominal,
     }
+
+
+def fleiss_kappa(counts: list[list[int]]) -> dict:
+    """Compute Fleiss' kappa from item-by-category rating counts.
+
+    Every item must have the same number of ratings (at least two). Rater
+    identities and category definitions are supplied by the caller.
+    """
+    if not isinstance(counts, list):
+        raise TypeError('Expected a list of count rows')
+    width = len(counts[0]) if counts and isinstance(counts[0], list) else 0
+    ratings = None
+    for row in counts:
+        if not isinstance(row, list) or not width or len(row) != width:
+            raise ValueError('Count rows must have the same positive width')
+        if any(type(x) is not int or x < 0 or x > 9007199254740991 for x in row):
+            raise ValueError('Counts must be nonnegative safe integers')
+        total = sum(row)
+        if total < 2 or total > 9007199254740991 or (ratings is not None and total != ratings):
+            raise ValueError('Each item must have the same safe rating count of at least two')
+        ratings = total
+    item_agreements = []
+    proportions = [0.0] * width
+    observed = expected = numerator = denominator = value = None
+    if counts:
+        for row in counts:
+            agreement = 0.0
+            for j, count in enumerate(row):
+                proportion = count / ratings
+                proportions[j] += proportion / len(counts)
+                agreement += proportion * ((count - 1) / (ratings - 1))
+            item_agreements.append(agreement)
+        observed = sum(item_agreements) / len(counts)
+        if any(all(row[j] == ratings for row in counts) for j in range(width)):
+            proportions = [float(count == ratings) for count in counts[0]]
+        expected = sum(p * p for p in proportions)
+        numerator = observed - expected
+        denominator = 1 - expected
+        if denominator > 0:
+            value = numerator / denominator
+    reason = None
+    if not counts:
+        reason = 'No rated items'
+    elif value is None:
+        reason = 'Expected agreement is one'
+    return {
+        'kind': 'observed' if value is not None else 'unavailable',
+        'value': value,
+        'reason': reason,
+        'unit': 'item',
+        'itemCount': len(counts),
+        'categoryCount': width,
+        'ratingsPerItem': ratings,
+        'itemAgreements': item_agreements,
+        'categoryProportions': proportions,
+        'observedAgreement': observed,
+        'expectedAgreement': expected,
+        'numerator': numerator,
+        'denominator': denominator,
+    }

@@ -134,3 +134,74 @@ export function weightedCohenKappa(raterA, raterB, order, weighting) {
 }
 
 export const weighted_cohen_kappa = weightedCohenKappa;
+
+/** Fleiss' kappa from equally rated item-by-category count rows. */
+export function fleissKappa(counts) {
+    if (!Array.isArray(counts)) throw new TypeError('Expected an array of count rows');
+    const width = counts.length && Array.isArray(counts[0]) ? counts[0].length : 0;
+    let ratings = null;
+    for (const row of counts) {
+        if (!Array.isArray(row) || !width || row.length !== width) {
+            throw new RangeError('Count rows must have the same positive width');
+        }
+        if (Array.from(row).some((x) => !Number.isSafeInteger(x) || x < 0)) {
+            throw new RangeError('Counts must be nonnegative safe integers');
+        }
+        const total = row.reduce((a, b) => a + b, 0);
+        if (!Number.isSafeInteger(total) || total < 2 || (ratings !== null && total !== ratings)) {
+            throw new RangeError('Each item must have the same safe rating count of at least two');
+        }
+        ratings = total;
+    }
+    const itemAgreements = [];
+    const categoryProportions = Array(width).fill(0);
+    let observedAgreement = null,
+        expectedAgreement = null,
+        numerator = null,
+        denominator = null,
+        value = null;
+    if (counts.length) {
+        for (const row of counts) {
+            let agreement = 0;
+            row.forEach((count, j) => {
+                const proportion = count / ratings;
+                categoryProportions[j] += proportion / counts.length;
+                agreement += proportion * ((count - 1) / (ratings - 1));
+            });
+            itemAgreements.push(agreement);
+        }
+        observedAgreement = itemAgreements.reduce((a, b) => a + b, 0) / counts.length;
+        if (
+            counts[0].some(
+                (count, j) => count === ratings && counts.every((row) => row[j] === ratings),
+            )
+        ) {
+            counts[0].forEach((count, j) => {
+                categoryProportions[j] = count === ratings ? 1 : 0;
+            });
+        }
+        expectedAgreement = categoryProportions.reduce((sum, p) => sum + p * p, 0);
+        numerator = observedAgreement - expectedAgreement;
+        denominator = 1 - expectedAgreement;
+        if (denominator > 0) value = numerator / denominator;
+    }
+    let reason = null;
+    if (!counts.length) reason = 'No rated items';
+    else if (value === null) reason = 'Expected agreement is one';
+    return {
+        kind: value === null ? 'unavailable' : 'observed',
+        value,
+        reason,
+        unit: 'item',
+        itemCount: counts.length,
+        categoryCount: width,
+        ratingsPerItem: ratings,
+        itemAgreements,
+        categoryProportions,
+        observedAgreement,
+        expectedAgreement,
+        numerator,
+        denominator,
+    };
+}
+export const fleiss_kappa = fleissKappa;
