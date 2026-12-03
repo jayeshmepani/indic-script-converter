@@ -81,6 +81,10 @@ export function referencePercentileClip(value, reference, lowerQuantile, upperQu
             hi = Math.ceil(h),
             fraction = h - lo;
         if (ordered[lo] === ordered[hi]) return ordered[lo];
+        if (Math.max(Math.abs(ordered[lo]), Math.abs(ordered[hi])) < 2.2250738585072014e-308) {
+            const scale = 4503599627370496;
+            return (ordered[lo] * scale * (1 - fraction) + ordered[hi] * scale * fraction) / scale;
+        }
         return ordered[lo] * (1 - fraction) + ordered[hi] * fraction;
     }
     return {

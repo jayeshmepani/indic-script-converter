@@ -106,6 +106,10 @@ def reference_percentile_clip(value, reference, lower_quantile, upper_quantile):
         a, b = reference[lo], reference[hi]
         if a == b:
             return a
+        # Scale subnormals so weighted products do not underflow prematurely.
+        if max(abs(a), abs(b)) < 2.2250738585072014e-308:
+            scale = 4503599627370496.0
+            return ((a * scale) * (1 - fraction) + (b * scale) * fraction) / scale
         # Weighted interpolation avoids overflowing b-a for opposite extremes.
         return a * (1 - fraction) + b * fraction
 

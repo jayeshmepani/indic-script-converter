@@ -88,6 +88,13 @@ Map<String, Object?> referencePercentileClip(
     final hi = h.ceil();
     final fraction = h - lo;
     if (ordered[lo] == ordered[hi]) return ordered[lo];
+    if (ordered[lo].abs() < 2.2250738585072014e-308 &&
+        ordered[hi].abs() < 2.2250738585072014e-308) {
+      const scale = 4503599627370496.0;
+      return ((ordered[lo] * scale) * (1 - fraction) +
+              (ordered[hi] * scale) * fraction) /
+          scale;
+    }
     return ordered[lo] * (1 - fraction) + ordered[hi] * fraction;
   }
 
