@@ -383,7 +383,11 @@ Map<String, Object?> blandAltman(List<num?> x, List<num?> y) {
     for (final point in points) {
       scale = max(scale, point['difference']!.abs());
     }
-    if (scale > 0) {
+    if (points
+        .every((point) => point['difference'] == points[0]['difference'])) {
+      bias = points[0]['difference']!;
+      sd = 0;
+    } else if (scale > 0) {
       var average = 0.0;
       for (final point in points) {
         average += point['difference']! / scale / n;

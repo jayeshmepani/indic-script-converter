@@ -342,7 +342,9 @@ def bland_altman(x: list[float | None], y: list[float | None]) -> dict:
         reason = 'Fewer than two complete pairs'
     elif reason is None:
         scale = max(abs(p['difference']) for p in points)
-        if scale:
+        if all(p['difference'] == points[0]['difference'] for p in points):
+            bias, sd = points[0]['difference'], 0.0
+        elif scale:
             average = sum(p['difference'] / scale / n for p in points)
             squared = sum((p['difference'] / scale - average) ** 2 for p in points)
             bias = average * scale
