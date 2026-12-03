@@ -8,6 +8,7 @@ from .accuracy import (
 )
 from .decision import candidate_decision
 from .multiple_testing import adjust_p_values
+from .normalization import reference_z_score
 from .semantics import not_applicable, observed, unavailable, uncertain
 
 __all__ = [
@@ -19,6 +20,7 @@ __all__ = [
     'exact_pattern_match',
     'not_applicable',
     'observed',
+    'reference_z_score',
     'unavailable',
     'uncertain',
 ]

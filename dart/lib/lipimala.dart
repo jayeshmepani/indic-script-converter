@@ -18,6 +18,7 @@ export 'src/metrics/ranking.dart';
 export 'src/validation/accuracy.dart';
 export 'src/validation/multiple_testing.dart';
 export 'src/validation/decision.dart';
+export 'src/validation/normalization.dart';
 export 'src/metrics/dispersion.dart';
 export 'src/metrics/herdan.dart';
 export 'src/metrics/maas.dart';

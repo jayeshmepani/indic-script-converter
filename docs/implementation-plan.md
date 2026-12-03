@@ -1,6 +1,6 @@
 # Post-1.2.1 implementation plan
 
-**Snapshot:** 2 December 2026. This is a status report for the draft work, not a release announcement. The implementation snapshot is monorepo commit `39bf1a0cd715611b625a570c15aae599101e44a5`, whose `php` submodule points to PHP commit `8072aef581030c51e4cb06b267eb17511629e3a4`. Later commits can change this status; update this document whenever the implementation changes.
+**Snapshot:** 2 December 2026. This is a status report for the draft work, not a release announcement. The previous verified implementation snapshot is monorepo commit `39bf1a0cd715611b625a570c15aae599101e44a5`; this update adds reference z-score standardization and points the `php` submodule to commit `c56bb44b4c88f61870665e6d2ba4388e46d96877`. Later commits can change this status; update this document whenever the implementation changes.
 
 **Work location:** [monorepo PR #5](https://github.com/jayeshmepani/indic-script-converter/pull/5) and [PHP PR #1](https://github.com/jayeshmepani/indic-script-converter-php/pull/1), both on `feature/unicode-scalar-inspection`. Continue this work in these existing branches and PRs. The monorepo's `php` directory is a submodule: update and publish the PHP branch first, then update the monorepo gitlink to that PHP commit. Do not create a branch or PR per feature.
 
@@ -173,7 +173,7 @@ Each entry below is **0% (0/1) for the named deliverable**, unless its row expli
 
 #### Validation and empirical evidence — roadmap §§5.1–5.4
 
-- **Missing-data-safe aggregation and normalization:** observed applicable weights, the 70% threshold, mandatory constraints, fixed matched reference statistics, zero variance and transformations. 0%.
+- **Missing-data-safe aggregation and normalization:** Reference z-score arithmetic for caller-supplied mean and standard deviation is under implementation in all four ports; zero deviation and numeric overflow return unavailable. Corpus matching, provenance, fixed reference assets, declared transformations, observed applicable weights, the 70% threshold and mandatory constraints remain unimplemented. Shared fixtures cover positive, negative, zero, zero-deviation and binary64 overflow cases. Python, JavaScript and Dart quality suites and PHP 8.4 tests, Pint and Rector passed locally; CI is pending. This increment is not yet complete.
 - **Gold corpus and split hygiene:** sourced/annotated datasets for schwa, syllables, mātrā and akṣara boundaries; license, authorship, period, source-level splits and leakage audit. 0% for the requested new gold corpus.
 - **Inter-annotator reliability:** Cohen/weighted/Fleiss κ, Krippendorff α, Spearman ρ, Kendall τ, specified ICC and Bland–Altman; real independent annotation and documented run. 0% for the new requested modules/run.
 - **Task accuracy:** **75% (6/8)** for eight explicitly counted components: binary item accuracy; binary positive-class precision/recall/F1; binary confusion counts; exact pattern match; boundary F1; multiclass macro/micro F1; binary Brier score; probability calibration. The first four, boundary F1 and binary Brier score are implemented for caller-supplied inputs as described above; multiclass macro/micro F1 and probability calibration remain 0%. Brier score and calibration are counted separately because computing the score does not establish calibration.
