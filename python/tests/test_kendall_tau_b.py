@@ -13,6 +13,7 @@ def test_kendall_shared_vectors():
             for key in ('concordant', 'discordant', 'tiesXOnly', 'tiesYOnly', 'tiesBoth')
         ] == case['counts']
         assert result['excludedItems'] == case['excluded']
+        assert result['value'] is None or -1 <= result['value'] <= 1
         assert (
             result['value'] == pytest.approx(case['value'], abs=1e-14)
             if case['value'] is not None

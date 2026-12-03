@@ -336,7 +336,8 @@ Map<String, Object?> kendallTauB(List<num?> x, List<num?> y) {
   final numerator = concordant - discordant;
   final denominator = sqrt(concordant + discordant + tiesX) *
       sqrt(concordant + discordant + tiesY);
-  final value = denominator != 0 ? numerator / denominator : null;
+  final value =
+      denominator != 0 ? (numerator / denominator).clamp(-1.0, 1.0) : null;
   return {
     'kind': value == null ? 'unavailable' : 'observed',
     'value': value,

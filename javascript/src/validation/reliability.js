@@ -297,7 +297,7 @@ export function kendallTauB(x, y) {
     const denominator =
         Math.sqrt(concordant + discordant + tiesXOnly) *
         Math.sqrt(concordant + discordant + tiesYOnly);
-    const value = denominator ? numerator / denominator : null;
+    const value = denominator ? Math.max(-1, Math.min(1, numerator / denominator)) : null;
     return {
         kind: value === null ? 'unavailable' : 'observed',
         value,

@@ -293,7 +293,7 @@ def kendall_tau_b(x: list[float | None], y: list[float | None]) -> dict:
     denominator = math.sqrt(concordant + discordant + ties_x) * math.sqrt(
         concordant + discordant + ties_y
     )
-    value = numerator / denominator if denominator else None
+    value = max(-1.0, min(1.0, numerator / denominator)) if denominator else None
     return {
         'kind': 'observed' if value is not None else 'unavailable',
         'value': value,

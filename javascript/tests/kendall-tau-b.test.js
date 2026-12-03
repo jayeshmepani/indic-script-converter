@@ -14,6 +14,7 @@ test('Kendall tau-b uses shared vectors', () => {
             item.counts,
         );
         assert.equal(result.excludedItems, item.excluded);
+        assert.ok(result.value === null || (result.value >= -1 && result.value <= 1));
         if (item.value === null) assert.equal(result.value, null);
         else assert.ok(Math.abs(result.value - item.value) < 1e-14, item.name);
     }
