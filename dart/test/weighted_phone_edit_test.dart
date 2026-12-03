@@ -37,9 +37,15 @@ void main() {
       throwsArgumentError,
     );
     expect(
-      () => weightedPhoneEditDistance([], [], 1, 1, [
-        ['a', 'a', 0],
-      ], 0),
+      () => weightedPhoneEditDistance(
+          [],
+          [],
+          1,
+          1,
+          [
+            ['a', 'a', 0],
+          ],
+          0),
       throwsArgumentError,
     );
   });
@@ -50,9 +56,8 @@ void main() {
     for (final c in cases) {
       List<List<String>> seqs(List xs) =>
           xs.map((x) => (x as List).cast<String>()).toList();
-      final subs = (c['subs'] as List)
-          .map((x) => (x as List).cast<Object?>())
-          .toList();
+      final subs =
+          (c['subs'] as List).map((x) => (x as List).cast<Object?>()).toList();
       final r = comparePhoneCandidates(
         seqs(c['candidates']),
         seqs(c['templates']),
