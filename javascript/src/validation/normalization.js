@@ -58,3 +58,37 @@ export function referenceMinMax(value, minimum, maximum) {
 }
 
 export const reference_min_max = referenceMinMax;
+
+/** Scale against type-7 quantiles of a fixed training reference. */
+export function referencePercentileClip(value, reference, lowerQuantile, upperQuantile) {
+    if (!Array.isArray(reference) || reference.length === 0) {
+        throw new RangeError('Reference must be a nonempty list of finite numbers');
+    }
+    if (
+        [value, lowerQuantile, upperQuantile, ...reference].some(
+            (v) => typeof v !== 'number' || !Number.isFinite(v),
+        )
+    ) {
+        throw new RangeError('Inputs must be finite numbers');
+    }
+    if (!(lowerQuantile >= 0 && lowerQuantile < upperQuantile && upperQuantile <= 1)) {
+        throw new RangeError('Quantiles must satisfy 0 <= lower < upper <= 1');
+    }
+    const ordered = [...reference].sort((a, b) => a - b);
+    function quantile(p) {
+        const h = (ordered.length - 1) * p;
+        const lo = Math.floor(h),
+            hi = Math.ceil(h),
+            fraction = h - lo;
+        if (ordered[lo] === ordered[hi]) return ordered[lo];
+        return ordered[lo] * (1 - fraction) + ordered[hi] * fraction;
+    }
+    return {
+        ...referenceMinMax(value, quantile(lowerQuantile), quantile(upperQuantile)),
+        referenceCount: ordered.length,
+        lowerQuantile,
+        upperQuantile,
+        quantileMethod: 'type-7-linear',
+    };
+}
+export const reference_percentile_clip = referencePercentileClip;

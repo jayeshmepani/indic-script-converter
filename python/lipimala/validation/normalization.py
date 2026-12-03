@@ -74,3 +74,48 @@ def reference_min_max(value, minimum, maximum):
         'denominator': denominator,
         'differenceScale': scale,
     }
+
+
+def reference_percentile_clip(value, reference, lower_quantile, upper_quantile):
+    """Clip and scale against type-7 quantiles of a fixed training reference.
+
+    Quantiles use h=(n-1)*p and linear interpolation between neighboring
+    order statistics. The same reference and probabilities must be retained for
+    held-out observations; corpus provenance remains the caller's responsibility.
+    """
+    if not isinstance(reference, list) or not reference:
+        raise ValueError('Reference must be a nonempty list of finite numbers')
+    try:
+        if any(
+            type(v) not in (int, float) or not math.isfinite(v)
+            for v in [value, lower_quantile, upper_quantile, *reference]
+        ):
+            raise ValueError('Inputs must be finite numbers')
+        value, lower_quantile, upper_quantile = map(float, (value, lower_quantile, upper_quantile))
+        reference = sorted(map(float, reference))
+    except OverflowError as exc:
+        raise ValueError('Inputs must be finite numbers') from exc
+    if not 0 <= lower_quantile < upper_quantile <= 1:
+        raise ValueError('Quantiles must satisfy 0 <= lower < upper <= 1')
+
+    def quantile(p):
+        h = (len(reference) - 1) * p
+        lo = math.floor(h)
+        hi = math.ceil(h)
+        fraction = h - lo
+        a, b = reference[lo], reference[hi]
+        if a == b:
+            return a
+        # Weighted interpolation avoids overflowing b-a for opposite extremes.
+        return a * (1 - fraction) + b * fraction
+
+    lower = quantile(lower_quantile)
+    upper = quantile(upper_quantile)
+    result = reference_min_max(value, lower, upper)
+    result.update(
+        referenceCount=len(reference),
+        lowerQuantile=lower_quantile,
+        upperQuantile=upper_quantile,
+        quantileMethod='type-7-linear',
+    )
+    return result

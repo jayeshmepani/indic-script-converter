@@ -9,7 +9,7 @@ from .accuracy import (
 from .aggregation import aggregate_feature_utilities
 from .decision import candidate_decision
 from .multiple_testing import adjust_p_values
-from .normalization import reference_min_max, reference_z_score
+from .normalization import reference_min_max, reference_percentile_clip, reference_z_score
 from .reliability import (
     bland_altman,
     cohen_kappa,
@@ -38,6 +38,7 @@ __all__ = [
     'not_applicable',
     'observed',
     'reference_min_max',
+    'reference_percentile_clip',
     'reference_z_score',
     'spearman_exact_integers',
     'spearman_rho',

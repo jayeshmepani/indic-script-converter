@@ -65,3 +65,37 @@ Map<String, Object?> referenceMinMax(num value, num minimum, num maximum) {
     'differenceScale': scale,
   };
 }
+
+/// Scale against type-7 quantiles of a fixed training reference.
+Map<String, Object?> referencePercentileClip(
+    num value, List<num> reference, num lowerQuantile, num upperQuantile) {
+  if (reference.isEmpty) {
+    throw ArgumentError('Reference must be a nonempty list of finite numbers');
+  }
+  if (![value, lowerQuantile, upperQuantile, ...reference]
+      .every((v) => v.isFinite)) {
+    throw ArgumentError('Inputs must be finite numbers');
+  }
+  if (!(0 <= lowerQuantile &&
+      lowerQuantile < upperQuantile &&
+      upperQuantile <= 1)) {
+    throw ArgumentError('Quantiles must satisfy 0 <= lower < upper <= 1');
+  }
+  final ordered = reference.map((v) => v.toDouble()).toList()..sort();
+  double quantile(num p) {
+    final h = (ordered.length - 1) * p;
+    final lo = h.floor();
+    final hi = h.ceil();
+    final fraction = h - lo;
+    if (ordered[lo] == ordered[hi]) return ordered[lo];
+    return ordered[lo] * (1 - fraction) + ordered[hi] * fraction;
+  }
+
+  return {
+    ...referenceMinMax(value, quantile(lowerQuantile), quantile(upperQuantile)),
+    'referenceCount': ordered.length,
+    'lowerQuantile': lowerQuantile.toDouble(),
+    'upperQuantile': upperQuantile.toDouble(),
+    'quantileMethod': 'type-7-linear',
+  };
+}
