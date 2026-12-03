@@ -297,3 +297,58 @@ Map<String, Object?> spearmanRho(List<num?> x, List<num?> y) {
     'rankSquaredDeviationY': varianceY,
   };
 }
+
+/// Kendall tau-b over complete pairs using quadratic-time pair enumeration.
+Map<String, Object?> kendallTauB(List<num?> x, List<num?> y) {
+  final ranked = spearmanRho(x, y);
+  final n = ranked['evaluatedItems']! as int;
+  if (n * (n - 1) / 2 > 9007199254740991) {
+    throw ArgumentError('Pair count exceeds the safe integer range');
+  }
+  final ranksX = ranked['ranksX']! as List<double>;
+  final ranksY = ranked['ranksY']! as List<double>;
+  var concordant = 0;
+  var discordant = 0;
+  var tiesX = 0;
+  var tiesY = 0;
+  var tiesBoth = 0;
+  for (var i = 0; i < n; i++) {
+    for (var j = i + 1; j < n; j++) {
+      final a = ranksX[i].compareTo(ranksX[j]);
+      final b = ranksY[i].compareTo(ranksY[j]);
+      if (a == 0 && b == 0) {
+        tiesBoth++;
+      } else if (a == 0) {
+        tiesX++;
+      } else if (b == 0) {
+        tiesY++;
+      } else if (a == b) {
+        concordant++;
+      } else {
+        discordant++;
+      }
+    }
+  }
+  final numerator = concordant - discordant;
+  final denominator = sqrt(concordant + discordant + tiesX) *
+      sqrt(concordant + discordant + tiesY);
+  final value = denominator != 0 ? numerator / denominator : null;
+  return {
+    'kind': value == null ? 'unavailable' : 'observed',
+    'value': value,
+    'reason':
+        value == null ? 'Insufficient variation in paired observations' : null,
+    'unit': 'item pair',
+    'totalItems': x.length,
+    'evaluatedItems': n,
+    'excludedItems': x.length - n,
+    'coverage': x.isEmpty ? null : n / x.length,
+    'concordant': concordant,
+    'discordant': discordant,
+    'tiesXOnly': tiesX,
+    'tiesYOnly': tiesY,
+    'tiesBoth': tiesBoth,
+    'numerator': numerator,
+    'denominator': denominator,
+  };
+}

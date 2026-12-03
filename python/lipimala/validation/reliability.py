@@ -257,3 +257,57 @@ def spearman_rho(x: list[float | None], y: list[float | None]) -> dict:
         'rankSquaredDeviationX': variance_x,
         'rankSquaredDeviationY': variance_y,
     }
+
+
+def kendall_tau_b(x: list[float | None], y: list[float | None]) -> dict:
+    """Kendall tau-b over complete paired observations with exact tie counts.
+
+    Uses pair enumeration, requiring quadratic time in the number of pairs.
+    """
+    import math
+
+    ranked = spearman_rho(x, y)
+    n = ranked['evaluatedItems']
+    if n * (n - 1) // 2 > 9007199254740991:
+        raise ValueError('Pair count exceeds the safe integer range')
+    concordant = discordant = ties_x = ties_y = ties_both = 0
+    for i in range(n):
+        for j in range(i + 1, n):
+            a = (ranked['ranksX'][i] > ranked['ranksX'][j]) - (
+                ranked['ranksX'][i] < ranked['ranksX'][j]
+            )
+            b = (ranked['ranksY'][i] > ranked['ranksY'][j]) - (
+                ranked['ranksY'][i] < ranked['ranksY'][j]
+            )
+            if a == 0 and b == 0:
+                ties_both += 1
+            elif a == 0:
+                ties_x += 1
+            elif b == 0:
+                ties_y += 1
+            elif a == b:
+                concordant += 1
+            else:
+                discordant += 1
+    numerator = concordant - discordant
+    denominator = math.sqrt(concordant + discordant + ties_x) * math.sqrt(
+        concordant + discordant + ties_y
+    )
+    value = numerator / denominator if denominator else None
+    return {
+        'kind': 'observed' if value is not None else 'unavailable',
+        'value': value,
+        'reason': None if value is not None else 'Insufficient variation in paired observations',
+        'unit': 'item pair',
+        'totalItems': len(x),
+        'evaluatedItems': n,
+        'excludedItems': len(x) - n,
+        'coverage': n / len(x) if x else None,
+        'concordant': concordant,
+        'discordant': discordant,
+        'tiesXOnly': ties_x,
+        'tiesYOnly': ties_y,
+        'tiesBoth': ties_both,
+        'numerator': numerator,
+        'denominator': denominator,
+    }

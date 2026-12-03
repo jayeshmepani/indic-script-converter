@@ -269,3 +269,51 @@ export function spearmanRho(x, y) {
     };
 }
 export const spearman_rho = spearmanRho;
+
+/** Kendall tau-b over complete pairs. Uses quadratic-time pair enumeration. */
+export function kendallTauB(x, y) {
+    const ranked = spearmanRho(x, y);
+    const n = ranked.evaluatedItems;
+    if ((n * (n - 1)) / 2 > Number.MAX_SAFE_INTEGER) {
+        throw new RangeError('Pair count exceeds the safe integer range');
+    }
+    let concordant = 0,
+        discordant = 0,
+        tiesXOnly = 0,
+        tiesYOnly = 0,
+        tiesBoth = 0;
+    for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+            const a = Math.sign(ranked.ranksX[i] - ranked.ranksX[j]);
+            const b = Math.sign(ranked.ranksY[i] - ranked.ranksY[j]);
+            if (a === 0 && b === 0) tiesBoth++;
+            else if (a === 0) tiesXOnly++;
+            else if (b === 0) tiesYOnly++;
+            else if (a === b) concordant++;
+            else discordant++;
+        }
+    }
+    const numerator = concordant - discordant;
+    const denominator =
+        Math.sqrt(concordant + discordant + tiesXOnly) *
+        Math.sqrt(concordant + discordant + tiesYOnly);
+    const value = denominator ? numerator / denominator : null;
+    return {
+        kind: value === null ? 'unavailable' : 'observed',
+        value,
+        reason: value === null ? 'Insufficient variation in paired observations' : null,
+        unit: 'item pair',
+        totalItems: x.length,
+        evaluatedItems: n,
+        excludedItems: x.length - n,
+        coverage: x.length ? n / x.length : null,
+        concordant,
+        discordant,
+        tiesXOnly,
+        tiesYOnly,
+        tiesBoth,
+        numerator,
+        denominator,
+    };
+}
+export const kendall_tau_b = kendallTauB;
