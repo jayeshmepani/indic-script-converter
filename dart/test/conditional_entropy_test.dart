@@ -17,7 +17,7 @@ void main() {
       if (c['value'] == null) {
         expect(result['value'], isNull);
       } else {
-        expect(result['value'] as num, closeTo(c['value'] as num, 1e-12));
+        expect(result['value']! as num, closeTo(c['value'] as num, 1e-12));
       }
     }
     expect(
