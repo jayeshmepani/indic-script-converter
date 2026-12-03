@@ -7,6 +7,7 @@ from .cooccurrence import (
     cooccurrence_degrees,
     cooccurrence_graph,
     cooccurrence_local_move,
+    cooccurrence_louvain,
     cooccurrence_modularity,
     cooccurrence_pmi,
 )
@@ -41,6 +42,7 @@ __all__ = [
     'cooccurrence_degrees',
     'cooccurrence_graph',
     'cooccurrence_local_move',
+    'cooccurrence_louvain',
     'cooccurrence_modularity',
     'cooccurrence_pmi',
     'cosine_similarity',

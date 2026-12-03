@@ -239,25 +239,16 @@ Map<String, Object?> cooccurrenceModularity(
 }
 
 /// Deterministic one-level positive modularity moves; aggregation is excluded.
-Map<String, Object?> cooccurrenceLocalMove(
-    List<String> units, int window, int maxPasses) {
-  if (maxPasses <= 0 || maxPasses > 9007199254740991) {
-    throw RangeError('max_passes must be a positive safe integer');
-  }
-  final report = cooccurrenceDegrees(units, window);
-  final graph = report['graph']! as Map<String, Object?>;
-  final m = graph['totalPairs']! as int;
-  if (m > 33554431) {
-    throw RangeError('Graph edge weight exceeds the exact-gain limit');
-  }
-  final n = (graph['nodes']! as List<Map<String, Object>>).length;
+(List<int>, int, int, bool) _weightedLocalMove(
+    int n, List<Map<String, int>> edges, int m, int maxPasses) {
   final labels = List<int>.generate(n, (i) => i);
-  final degrees = (report['nodes']! as List<Map<String, int>>)
-      .map((x) => x['weightedDegree']!)
-      .toList();
+  final degrees = List<int>.filled(n, 0);
+  for (final edge in edges) {
+    degrees[edge['source']!] += edge['count']!;
+    degrees[edge['target']!] += edge['count']!;
+  }
   final volumes = List<int>.of(degrees);
   final adjacency = List.generate(n, (_) => <(int, int)>[]);
-  final edges = graph['edges']! as List<Map<String, int>>;
   for (final edge in edges) {
     final a = edge['source']!;
     final b = edge['target']!;
@@ -267,8 +258,6 @@ Map<String, Object?> cooccurrenceLocalMove(
       adjacency[b].add((a, w));
     }
   }
-  final initial =
-      m > 0 ? cooccurrenceModularity(units, window, labels)['value'] : null;
   var passes = 0;
   var moves = 0;
   var converged = m == 0;
@@ -311,6 +300,27 @@ Map<String, Object?> cooccurrenceLocalMove(
       break;
     }
   }
+  return (labels, passes, moves, converged);
+}
+
+Map<String, Object?> cooccurrenceLocalMove(
+    List<String> units, int window, int maxPasses) {
+  if (maxPasses <= 0 || maxPasses > 9007199254740991) {
+    throw RangeError('max_passes must be a positive safe integer');
+  }
+  final report = cooccurrenceDegrees(units, window);
+  final graph = report['graph']! as Map<String, Object?>;
+  final m = graph['totalPairs']! as int;
+  if (m > 33554431) {
+    throw RangeError('Graph edge weight exceeds the exact-gain limit');
+  }
+  final n = (graph['nodes']! as List<Map<String, Object>>).length;
+  final initial = m > 0
+      ? cooccurrenceModularity(
+          units, window, List<int>.generate(n, (i) => i))['value']
+      : null;
+  final (labels, passes, moves, converged) = _weightedLocalMove(
+      n, graph['edges']! as List<Map<String, int>>, m, maxPasses);
   final finalScore =
       m > 0 ? cooccurrenceModularity(units, window, labels)['value'] : null;
   return {
@@ -380,5 +390,80 @@ Map<String, Object?> cooccurrenceAggregate(
     'totalPairs': graph['totalPairs'],
     'partitionModularity': scored['value'],
     'directed': false
+  };
+}
+
+Map<String, Object?> cooccurrenceLouvain(
+    List<String> units, int window, int maxPasses, int maxLevels) {
+  if (maxPasses <= 0 ||
+      maxPasses > 9007199254740991 ||
+      maxLevels <= 0 ||
+      maxLevels > 9007199254740991) {
+    throw RangeError('Limits must be positive safe integers');
+  }
+  final graph = cooccurrenceGraph(units, window);
+  final m = graph['totalPairs']! as int;
+  if (m > 33554431) {
+    throw RangeError('Graph edge weight exceeds the exact-gain limit');
+  }
+  var n = (graph['nodes']! as List<Map<String, Object>>).length;
+  var partition = List<int>.generate(n, (i) => i);
+  var edges = graph['edges']! as List<Map<String, int>>;
+  final initial =
+      m > 0 ? cooccurrenceModularity(units, window, partition)['value'] : null;
+  final levels = <Map<String, Object>>[];
+  var converged = m == 0;
+  for (var level = 0; m > 0 && level < maxLevels; level++) {
+    final (labels, passes, moves, done) =
+        _weightedLocalMove(n, edges, m, maxPasses);
+    final ids = <int, int>{};
+    final mapping = labels
+        .map((label) => ids.putIfAbsent(label, () => ids.length))
+        .toList();
+    final groups = ids.length;
+    levels.add({
+      'nodeCount': n,
+      'edgeCount': edges.length,
+      'passes': passes,
+      'moveCount': moves,
+      'converged': done,
+      'communityCount': groups,
+      'nodeToCommunity': mapping
+    });
+    partition = partition.map((i) => mapping[i]).toList();
+    if (!done) break;
+    if (groups == n) {
+      converged = true;
+      break;
+    }
+    final merged = <(int, int), Map<String, int>>{};
+    for (final edge in edges) {
+      final x = mapping[edge['source']!];
+      final y = mapping[edge['target']!];
+      final a = x < y ? x : y;
+      final b = x < y ? y : x;
+      final key = (a, b);
+      final item =
+          merged.putIfAbsent(key, () => {'source': a, 'target': b, 'count': 0});
+      item['count'] = item['count']! + edge['count']!;
+    }
+    edges = merged.values.toList();
+    n = groups;
+  }
+  final finalScore =
+      m > 0 ? cooccurrenceModularity(units, window, partition)['value'] : null;
+  return {
+    'kind': m > 0 ? 'observed' : 'unavailable',
+    'reason': m > 0 ? null : 'Graph has no edge weight',
+    'graph': graph,
+    'partition': partition,
+    'levels': levels,
+    'converged': converged,
+    'maxPasses': maxPasses,
+    'maxLevels': maxLevels,
+    'initialModularity': initial,
+    'finalModularity': finalScore,
+    'maxTotalEdgeWeight': 33554431,
+    'phase': 'multilevel'
   };
 }

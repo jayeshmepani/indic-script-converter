@@ -190,33 +190,19 @@ def cooccurrence_modularity(units: list[str], window: int, labels: list[int]) ->
     }
 
 
-def cooccurrence_local_move(units: list[str], window: int, max_passes: int) -> dict:
-    """Deterministic one-level modularity moves; this is not full Louvain.
-
-    Visit nodes by first-appearance ID. Consider neighboring communities in
-    ascending ID order; take the greatest strictly positive exact integer gain.
-    Ties retain the earliest community ID. Self-loops affect weighted degree,
-    but not weights from a node to its own or another community. Aggregation is
-    intentionally absent, and a caller-provided pass limit may stop early.
-    """
-    if type(max_passes) is not int or max_passes <= 0 or max_passes > 9007199254740991:
-        raise ValueError('max_passes must be a positive safe integer')
-    report = cooccurrence_degrees(units, window)
-    graph = report['graph']
-    m = graph['totalPairs']
-    if m > 33554431:
-        raise ValueError('Graph edge weight exceeds the exact-gain limit')
-    n = len(graph['nodes'])
+def _weighted_local_move(n, edges, m, max_passes):
     labels = list(range(n))
-    degrees = [s['weightedDegree'] for s in report['nodes']]
+    degrees = [0] * n
+    for edge in edges:
+        degrees[edge['source']] += edge['count']
+        degrees[edge['target']] += edge['count']
     volumes = degrees.copy()
     adjacency = [[] for _ in range(n)]
-    for edge in graph['edges']:
+    for edge in edges:
         a, b, w = edge['source'], edge['target'], edge['count']
         if a != b:
             adjacency[a].append((b, w))
             adjacency[b].append((a, w))
-    initial = cooccurrence_modularity(units, window, labels)['value'] if m else None
     passes = 0
     moves = 0
     converged = m == 0
@@ -250,6 +236,29 @@ def cooccurrence_local_move(units: list[str], window: int, max_passes: int) -> d
         if not moved:
             converged = True
             break
+    return labels, passes, moves, converged
+
+
+def cooccurrence_local_move(units: list[str], window: int, max_passes: int) -> dict:
+    """Deterministic one-level modularity moves; this is not full Louvain.
+
+    Visit nodes by first-appearance ID. Consider neighboring communities in
+    ascending ID order; take the greatest strictly positive exact integer gain.
+    Ties retain the earliest community ID. Self-loops affect weighted degree,
+    but not weights from a node to its own or another community. Aggregation is
+    intentionally absent, and a caller-provided pass limit may stop early.
+    """
+    if type(max_passes) is not int or max_passes <= 0 or max_passes > 9007199254740991:
+        raise ValueError('max_passes must be a positive safe integer')
+    report = cooccurrence_degrees(units, window)
+    graph = report['graph']
+    m = graph['totalPairs']
+    if m > 33554431:
+        raise ValueError('Graph edge weight exceeds the exact-gain limit')
+    n = len(graph['nodes'])
+    initial_labels = list(range(n))
+    initial = cooccurrence_modularity(units, window, initial_labels)['value'] if m else None
+    labels, passes, moves, converged = _weighted_local_move(n, graph['edges'], m, max_passes)
     final = cooccurrence_modularity(units, window, labels)['value'] if m else None
     return {
         'kind': 'observed' if m else 'unavailable',
@@ -300,4 +309,69 @@ def cooccurrence_aggregate(units: list[str], window: int, labels: list[int]) -> 
         'totalPairs': graph['totalPairs'],
         'partitionModularity': scored['value'],
         'directed': False,
+    }
+
+
+def cooccurrence_louvain(units: list[str], window: int, max_passes: int, max_levels: int) -> dict:
+    """Run deterministic multilevel modularity optimisation with explicit limits."""
+    for name, value in (('max_passes', max_passes), ('max_levels', max_levels)):
+        if type(value) is not int or value <= 0 or value > 9007199254740991:
+            raise ValueError(f'{name} must be a positive safe integer')
+    graph = cooccurrence_graph(units, window)
+    m = graph['totalPairs']
+    if m > 33554431:
+        raise ValueError('Graph edge weight exceeds the exact-gain limit')
+    n = len(graph['nodes'])
+    partition = list(range(n))
+    initial = cooccurrence_modularity(units, window, partition)['value'] if m else None
+    edges = graph['edges']
+    levels = []
+    converged = not m
+    for _ in range(max_levels if m else 0):
+        labels, passes, moves, done = _weighted_local_move(n, edges, m, max_passes)
+        ids = {}
+        mapping = []
+        for label in labels:
+            if label not in ids:
+                ids[label] = len(ids)
+            mapping.append(ids[label])
+        groups = len(ids)
+        levels.append(
+            {
+                'nodeCount': n,
+                'edgeCount': len(edges),
+                'passes': passes,
+                'moveCount': moves,
+                'converged': done,
+                'communityCount': groups,
+                'nodeToCommunity': mapping,
+            }
+        )
+        partition = [mapping[i] for i in partition]
+        if not done:
+            break
+        if groups == n:
+            converged = True
+            break
+        merged = {}
+        for edge in edges:
+            a, b = mapping[edge['source']], mapping[edge['target']]
+            pair = (min(a, b), max(a, b))
+            merged[pair] = merged.get(pair, 0) + edge['count']
+        edges = [{'source': a, 'target': b, 'count': count} for (a, b), count in merged.items()]
+        n = groups
+    final = cooccurrence_modularity(units, window, partition)['value'] if m else None
+    return {
+        'kind': 'observed' if m else 'unavailable',
+        'reason': None if m else 'Graph has no edge weight',
+        'graph': graph,
+        'partition': partition,
+        'levels': levels,
+        'converged': converged,
+        'maxPasses': max_passes,
+        'maxLevels': max_levels,
+        'initialModularity': initial,
+        'finalModularity': final,
+        'maxTotalEdgeWeight': 33554431,
+        'phase': 'multilevel',
     }
