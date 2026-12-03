@@ -52,22 +52,23 @@ void main() {
   test('candidate-template minima use shared cases', () {
     final cases = jsonDecode(
       File('test/phone-candidates.json').readAsStringSync(),
-    ) as List;
+    ) as List<dynamic>;
     for (final c in cases) {
-      List<List<String>> seqs(List xs) =>
-          xs.map((x) => (x as List).cast<String>()).toList();
-      final subs =
-          (c['subs'] as List).map((x) => (x as List).cast<Object?>()).toList();
+      List<List<String>> seqs(List<dynamic> xs) =>
+          xs.map((x) => (x as List<dynamic>).cast<String>()).toList();
+      final subs = (c['subs'] as List<dynamic>)
+          .map((x) => (x as List<dynamic>).cast<Object?>())
+          .toList();
       final r = comparePhoneCandidates(
-        seqs(c['candidates']),
-        seqs(c['templates']),
+        seqs(c['candidates'] as List<dynamic>),
+        seqs(c['templates'] as List<dynamic>),
         1,
         1,
         subs,
         0,
       );
-      final rows = r['candidates'] as List;
-      expect(r['kind'], c['kind'], reason: c['name']);
+      final rows = r['candidates']! as List<dynamic>;
+      expect(r['kind'], c['kind'], reason: c['name'] as String);
       expect((r['decision'] as Map?)?['value'], c['decision']);
       expect(rows.map((x) => x['templateIndex']).toList(), c['indices']);
       expect(rows.map((x) => x['result']['cost']).toList(), c['costs']);

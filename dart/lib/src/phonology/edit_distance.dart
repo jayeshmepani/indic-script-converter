@@ -153,8 +153,9 @@ Map<String, Object?> comparePhoneCandidates(
     threshold,
   );
   for (final seq in [...candidates, ...templates]) {
-    if (seq.any((p) => p.isEmpty))
+    if (seq.any((p) => p.isEmpty)) {
       throw ArgumentError('Phones must be nonempty strings');
+    }
   }
   if (candidates.isEmpty || templates.isEmpty) {
     return {
@@ -178,18 +179,20 @@ Map<String, Object?> comparePhoneCandidates(
       );
       if (result['kind'] == 'observed' &&
           (best == null ||
-              (result['cost'] as num) <
-                  ((best['result'] as Map)['cost'] as num))) {
+              (result['cost']! as num) <
+                  ((best['result']! as Map<String, Object?>)['cost']!
+                      as num))) {
         best = {'templateIndex': index, 'result': result};
       }
     }
-    if (best == null)
+    if (best == null) {
       return {
         'kind': 'unavailable',
         'reason': 'No finite edit cost for a candidate',
         'candidates': results,
         'decision': null,
       };
+    }
     results.add(best);
   }
   return {
@@ -197,7 +200,9 @@ Map<String, Object?> comparePhoneCandidates(
     'reason': null,
     'candidates': results,
     'decision': candidateDecision(
-      results.map((r) => (r['result'] as Map)['cost'] as num).toList(),
+      results
+          .map((r) => (r['result']! as Map<String, Object?>)['cost']! as num)
+          .toList(),
     ),
   };
 }
