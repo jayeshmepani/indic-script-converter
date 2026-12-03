@@ -379,3 +379,36 @@ def bland_altman(x: list[float | None], y: list[float | None]) -> dict:
         'limitMultiplier': 1.96,
         'points': points if len(points) == n else None,
     }
+
+
+def _exact_integer_order(values):
+    """Map canonical decimal integer strings to order-preserving finite ranks."""
+    import re
+
+    if not isinstance(values, list):
+        raise TypeError('Expected a list of canonical integer strings or null')
+    if any(
+        v is not None and (not isinstance(v, str) or not re.fullmatch(r'0|-?[1-9][0-9]*', v))
+        for v in values
+    ):
+        raise ValueError('Expected canonical decimal integer strings or null')
+
+    def key(v):
+        if v.startswith('-'):
+            digits = v[1:]
+            return (0, -len(digits), tuple(-ord(c) for c in digits))
+        return (1, len(v), tuple(ord(c) for c in v))
+
+    ordered = sorted({v for v in values if v is not None}, key=key)
+    positions = {v: i for i, v in enumerate(ordered)}
+    return [None if v is None else positions[v] for v in values]
+
+
+def spearman_exact_integers(x, y):
+    """Rank canonical decimal integer strings exactly, including beyond binary64."""
+    return spearman_rho(_exact_integer_order(x), _exact_integer_order(y))
+
+
+def kendall_exact_integers(x, y):
+    """Compute Kendall tau-b for canonical decimal integer strings."""
+    return kendall_tau_b(_exact_integer_order(x), _exact_integer_order(y))

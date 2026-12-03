@@ -332,14 +332,16 @@ Map<String, Object?> kendallTauB(List<num?> x, List<num?> y) {
     }
   }
   final numerator = concordant - discordant;
-  final denominator = sqrt(concordant + discordant + tiesX) *
+  final denominator =
+      sqrt(concordant + discordant + tiesX) *
       sqrt(concordant + discordant + tiesY);
   final value = denominator != 0 ? numerator / denominator : null;
   return {
     'kind': value == null ? 'unavailable' : 'observed',
     'value': value,
-    'reason':
-        value == null ? 'Insufficient variation in paired observations' : null,
+    'reason': value == null
+        ? 'Insufficient variation in paired observations'
+        : null,
     'unit': 'item pair',
     'totalItems': x.length,
     'evaluatedItems': n,
@@ -435,3 +437,35 @@ Map<String, Object?> blandAltman(List<num?> x, List<num?> y) {
     'points': points.length == n ? points : null,
   };
 }
+
+List<int?> _exactIntegerOrder(List<String?> values) {
+  final pattern = RegExp(r'^(?:0|-?[1-9][0-9]*)$');
+  if (values.any(
+    (v) => v != null && (pattern.firstMatch(v)?.end != v.length),
+  )) {
+    throw ArgumentError('Expected canonical decimal integer strings or null');
+  }
+  int compare(String a, String b) {
+    final an = a.startsWith('-');
+    final bn = b.startsWith('-');
+    if (an != bn) return an ? -1 : 1;
+    final aa = an ? a.substring(1) : a;
+    final bb = bn ? b.substring(1) : b;
+    final order = aa.length == bb.length
+        ? aa.compareTo(bb)
+        : aa.length.compareTo(bb.length);
+    return an ? -order : order;
+  }
+
+  final ordered = values.whereType<String>().toSet().toList()..sort(compare);
+  final positions = {for (var i = 0; i < ordered.length; i++) ordered[i]: i};
+  return values.map((v) => v == null ? null : positions[v]!).toList();
+}
+
+/// Rank canonical decimal integer strings without binary64 input rounding.
+Map<String, Object?> spearmanExactIntegers(List<String?> x, List<String?> y) =>
+    spearmanRho(_exactIntegerOrder(x), _exactIntegerOrder(y));
+
+/// Kendall tau-b for canonical decimal integer strings.
+Map<String, Object?> kendallExactIntegers(List<String?> x, List<String?> y) =>
+    kendallTauB(_exactIntegerOrder(x), _exactIntegerOrder(y));

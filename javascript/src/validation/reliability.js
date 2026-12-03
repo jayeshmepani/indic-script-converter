@@ -383,3 +383,48 @@ export function blandAltman(x, y) {
     };
 }
 export const bland_altman = blandAltman;
+
+function exactIntegerOrder(values) {
+    if (!Array.isArray(values)) {
+        throw new TypeError('Expected an array of canonical integer strings or null');
+    }
+    if (
+        values.some(
+            (v) =>
+                v !== null && (typeof v !== 'string' || !/^(?:0|-?[1-9][0-9]*)$(?![\s\S])/.test(v)),
+        )
+    ) {
+        throw new RangeError('Expected canonical decimal integer strings or null');
+    }
+    const compare = (a, b) => {
+        const an = a.startsWith('-'),
+            bn = b.startsWith('-');
+        if (an !== bn) return an ? -1 : 1;
+        const aa = an ? a.slice(1) : a,
+            bb = bn ? b.slice(1) : b;
+        const order =
+            aa.length === bb.length
+                ? aa < bb
+                    ? -1
+                    : aa > bb
+                      ? 1
+                      : 0
+                : aa.length < bb.length
+                  ? -1
+                  : 1;
+        return an ? -order : order;
+    };
+    const ordered = [...new Set(values.filter((v) => v !== null))].sort(compare);
+    const positions = new Map(ordered.map((value, i) => [value, i]));
+    return values.map((value) => (value === null ? null : positions.get(value)));
+}
+
+/** Rank canonical decimal integer strings without binary64 input rounding. */
+export function spearmanExactIntegers(x, y) {
+    return spearmanRho(exactIntegerOrder(x), exactIntegerOrder(y));
+}
+
+/** Kendall tau-b for canonical decimal integer strings. */
+export function kendallExactIntegers(x, y) {
+    return kendallTauB(exactIntegerOrder(x), exactIntegerOrder(y));
+}
