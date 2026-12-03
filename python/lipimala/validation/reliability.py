@@ -71,3 +71,60 @@ def cohen_kappa(rater_a: list[str | None], rater_b: list[str | None]) -> dict:
             {'row': row, 'column': col, 'count': count} for (row, col), count in cells.items()
         ],
     }
+
+
+def weighted_cohen_kappa(
+    rater_a: list[str | None],
+    rater_b: list[str | None],
+    order: list[str],
+    weighting: str,
+) -> dict:
+    """Compute weighted ordinal kappa with linear or quadratic disagreement."""
+    if (
+        not isinstance(order, list)
+        or len(order) < 2
+        or any(not isinstance(label, str) for label in order)
+        or len(set(order)) != len(order)
+    ):
+        raise ValueError('Expected at least two distinct ordered string labels')
+    if weighting not in ('linear', 'quadratic'):
+        raise ValueError('Weighting must be linear or quadratic')
+    nominal = cohen_kappa(rater_a, rater_b)
+    ranks = {label: i for i, label in enumerate(order)}
+    if any(label not in ranks for label in nominal['labels']):
+        raise ValueError('Complete rating pairs must use declared labels')
+
+    def penalty(row: int, column: int) -> float:
+        distance = abs(positions[row] - positions[column]) / (len(order) - 1)
+        return distance * distance if weighting == 'quadratic' else distance
+
+    n = nominal['evaluatedItems']
+    observed = expected = value = None
+    if n:
+        positions = [ranks[label] for label in nominal['labels']]
+        observed = 0.0
+        for cell in nominal['confusion']:
+            observed += (cell['count'] / n) * penalty(cell['row'], cell['column'])
+        expected = 0.0
+        for row, count_a in enumerate(nominal['raterACounts']):
+            for column, count_b in enumerate(nominal['raterBCounts']):
+                expected += ((count_a / n) * (count_b / n)) * penalty(row, column)
+        if expected > 0:
+            value = 1 - observed / expected
+
+    return {
+        'kind': 'observed' if value is not None else 'unavailable',
+        'value': value,
+        'reason': (
+            'No complete rating pairs'
+            if not n
+            else 'Expected weighted disagreement is zero'
+            if value is None
+            else None
+        ),
+        'weighting': weighting,
+        'categoryOrder': list(order),
+        'observedDisagreement': observed,
+        'expectedDisagreement': expected,
+        'nominal': nominal,
+    }

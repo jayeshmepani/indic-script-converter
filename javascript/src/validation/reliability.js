@@ -77,3 +77,60 @@ export function cohenKappa(raterA, raterB) {
 }
 
 export const cohen_kappa = cohenKappa;
+
+/** Weighted ordinal kappa with linear or quadratic disagreement. */
+export function weightedCohenKappa(raterA, raterB, order, weighting) {
+    if (
+        !Array.isArray(order) ||
+        order.length < 2 ||
+        Array.from(order).some((label) => typeof label !== 'string') ||
+        new Set(order).size !== order.length
+    ) {
+        throw new RangeError('Expected at least two distinct ordered string labels');
+    }
+    if (weighting !== 'linear' && weighting !== 'quadratic') {
+        throw new RangeError('Weighting must be linear or quadratic');
+    }
+    const nominal = cohenKappa(raterA, raterB);
+    const ranks = new Map(order.map((label, i) => [label, i]));
+    if (nominal.labels.some((label) => !ranks.has(label))) {
+        throw new RangeError('Complete rating pairs must use declared labels');
+    }
+    const n = nominal.evaluatedItems;
+    let observed = null;
+    let expected = null;
+    let value = null;
+    if (n) {
+        const positions = nominal.labels.map((label) => ranks.get(label));
+        const penalty = (row, column) => {
+            const distance = Math.abs(positions[row] - positions[column]) / (order.length - 1);
+            return weighting === 'quadratic' ? distance * distance : distance;
+        };
+        observed = 0;
+        for (const cell of nominal.confusion) {
+            observed += (cell.count / n) * penalty(cell.row, cell.column);
+        }
+        expected = 0;
+        for (const [row, countA] of nominal.raterACounts.entries()) {
+            for (const [column, countB] of nominal.raterBCounts.entries()) {
+                expected += (countA / n) * (countB / n) * penalty(row, column);
+            }
+        }
+        if (expected > 0) value = 1 - observed / expected;
+    }
+    let reason = null;
+    if (!n) reason = 'No complete rating pairs';
+    else if (value === null) reason = 'Expected weighted disagreement is zero';
+    return {
+        kind: value === null ? 'unavailable' : 'observed',
+        value,
+        reason,
+        weighting,
+        categoryOrder: [...order],
+        observedDisagreement: observed,
+        expectedDisagreement: expected,
+        nominal,
+    };
+}
+
+export const weighted_cohen_kappa = weightedCohenKappa;

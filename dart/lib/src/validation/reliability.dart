@@ -74,3 +74,71 @@ Map<String, Object?> cohenKappa(List<String?> raterA, List<String?> raterB) {
     ],
   };
 }
+
+/// Weighted ordinal kappa with linear or quadratic disagreement.
+Map<String, Object?> weightedCohenKappa(
+  List<String?> raterA,
+  List<String?> raterB,
+  List<String> order,
+  String weighting,
+) {
+  if (order.length < 2 || order.toSet().length != order.length) {
+    throw ArgumentError('Expected at least two distinct ordered string labels');
+  }
+  if (weighting != 'linear' && weighting != 'quadratic') {
+    throw ArgumentError('Weighting must be linear or quadratic');
+  }
+  final nominal = cohenKappa(raterA, raterB);
+  final ranks = {for (var i = 0; i < order.length; i++) order[i]: i};
+  final labels = nominal['labels']! as List<String>;
+  if (labels.any((label) => !ranks.containsKey(label))) {
+    throw ArgumentError('Complete rating pairs must use declared labels');
+  }
+  final n = nominal['evaluatedItems']! as int;
+  double? observed;
+  double? expected;
+  double? value;
+  if (n > 0) {
+    final positions = labels.map((label) => ranks[label]!).toList();
+    double penalty(int row, int column) {
+      final distance =
+          (positions[row] - positions[column]).abs() / (order.length - 1);
+      return weighting == 'quadratic' ? distance * distance : distance;
+    }
+
+    final cells = nominal['confusion']! as List<Map<String, int>>;
+    var observedSum = 0.0;
+    for (final cell in cells) {
+      observedSum +=
+          (cell['count']! / n) * penalty(cell['row']!, cell['column']!);
+    }
+    final countsA = nominal['raterACounts']! as List<int>;
+    final countsB = nominal['raterBCounts']! as List<int>;
+    var expectedSum = 0.0;
+    for (var row = 0; row < countsA.length; row++) {
+      for (var column = 0; column < countsB.length; column++) {
+        expectedSum +=
+            ((countsA[row] / n) * (countsB[column] / n)) * penalty(row, column);
+      }
+    }
+    observed = observedSum;
+    expected = expectedSum;
+    if (expectedSum > 0) value = 1 - observedSum / expectedSum;
+  }
+  String? reason;
+  if (n == 0) {
+    reason = 'No complete rating pairs';
+  } else if (value == null) {
+    reason = 'Expected weighted disagreement is zero';
+  }
+  return {
+    'kind': value == null ? 'unavailable' : 'observed',
+    'value': value,
+    'reason': reason,
+    'weighting': weighting,
+    'categoryOrder': List<String>.of(order),
+    'observedDisagreement': observed,
+    'expectedDisagreement': expected,
+    'nominal': nominal,
+  };
+}
