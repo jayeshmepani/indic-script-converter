@@ -2,14 +2,14 @@
 
 import math
 
-_MAX_TOTAL = 67108863  # Products of row and column totals remain exact in binary64.
+_MAX_TOTAL = 9007199254740991  # Largest integer exactly representable by every port.
 
 
 def likelihood_ratio_g2(a: int, b: int, c: int, d: int) -> dict:
     """Evaluate the unsmoothed independence statistic, not a p-value.
 
     The four cells share one population. A bounded total preserves exact integer
-    products across the supported runtimes; callers are responsible for sampling.
+    determinants across the supported runtimes; callers are responsible for sampling.
     """
     counts = (a, b, c, d)
     if any(type(x) is not int or x < 0 or x > _MAX_TOTAL for x in counts):
@@ -45,7 +45,10 @@ def likelihood_ratio_g2(a: int, b: int, c: int, d: int) -> dict:
             terms.append(e)
             continue
         z = (determinant if i in (0, 3) else -determinant) / (row * col)
-        if abs(z) < 0.01:
+        if z <= -1:
+            ratio = obs / e
+            term = ratio * math.log(ratio) - ratio + 1
+        elif abs(z) < 0.01:
             term, power = 0.0, z * z
             for k in range(2, 13):
                 term += (1 if k % 2 == 0 else -1) * power / (k * (k - 1))

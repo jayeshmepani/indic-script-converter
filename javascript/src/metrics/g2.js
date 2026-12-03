@@ -1,6 +1,6 @@
 /** Unsmoothed 2x2 likelihood-ratio statistic, without a p-value. */
 export function likelihoodRatioG2(a, b, c, d) {
-    const limit = 67108863,
+    const limit = 9007199254740991,
         cells = [a, b, c, d];
     if (!cells.every((x) => Number.isSafeInteger(x) && x >= 0 && x <= limit)) {
         throw new RangeError('Counts must be nonnegative integers within the supported limit');
@@ -26,7 +26,7 @@ export function likelihoodRatioG2(a, b, c, d) {
         maxTotal: limit,
     };
     if (!total) return result;
-    const determinant = a * d - b * c;
+    const determinant = Number(BigInt(a) * BigInt(d) - BigInt(b) * BigInt(c));
     let sum = 0;
     for (let i = 0; i < 4; i++) {
         const row = rows[Math.floor(i / 2)],
@@ -40,7 +40,10 @@ export function likelihoodRatioG2(a, b, c, d) {
         }
         const z = (i === 0 || i === 3 ? determinant : -determinant) / (row * col);
         let h;
-        if (Math.abs(z) < 0.01) {
+        if (z <= -1) {
+            const ratio = obs / e;
+            h = ratio * Math.log(ratio) - ratio + 1;
+        } else if (Math.abs(z) < 0.01) {
             h = 0;
             let power = z * z;
             for (let k = 2; k <= 12; k++) {

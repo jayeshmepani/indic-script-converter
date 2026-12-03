@@ -44,11 +44,49 @@ def generate():
     return cases
 
 
+def generate_large():
+    rng = random.Random(4957)
+    cases = []
+    for i in range(48):
+        a = rng.randrange(10**13, 10**15)
+        b = rng.randrange(10**13, 10**15)
+        c = a + rng.randrange(-20, 21)
+        d = b + rng.randrange(-20, 21)
+        counts = [a, b, c, d]
+        rows, cols = [a + b, c + d], [a + c, b + d]
+        with localcontext() as ctx:
+            ctx.prec = 100
+            total = Decimal(sum(counts))
+            value = float(
+                2
+                * sum(
+                    Decimal(o)
+                    * (
+                        Decimal(o)
+                        / (Decimal(rows[j // 2]) * Decimal(cols[j % 2]) / total)
+                    ).ln()
+                    for j, o in enumerate(counts)
+                    if o
+                )
+            )
+        cases.append(
+            {
+                "name": "large-near-reference-" + str(i),
+                "counts": counts,
+                "value": value,
+                "degenerate": False,
+            }
+        )
+    return cases
+
+
 if __name__ == "__main__":
     fixture = (
         Path(__file__).resolve().parents[1] / "shared/tests/fixtures/metrics/g2.json"
     )
     cases = json.loads(fixture.read_text())
-    if cases[8:] != generate():
+    if cases[8:56] != generate():
         raise SystemExit("Generated G² reference values differ from the fixture")
-    print("48 additional G² reference cases match")
+    if cases[63:] != generate_large():
+        raise SystemExit("Generated large-table references differ from the fixture")
+    print("96 additional G² reference cases match")

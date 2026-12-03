@@ -23,8 +23,8 @@ void main() {
     }
     for (final c in <List<int>>[
       [-1, 0, 0, 0],
-      [67108864, 0, 0, 0],
-      [67108863, 1, 0, 0]
+      [9007199254740992, 0, 0, 0],
+      [9007199254740991, 1, 0, 0]
     ]) {
       expect(() => likelihoodRatioG2(c[0], c[1], c[2], c[3]), throwsRangeError);
     }

@@ -42,8 +42,8 @@ def test_g2_exhaustive_against_high_precision():
 def test_g2_invalid():
     for cells in (
         (-1, 0, 0, 0),
-        (67108864, 0, 0, 0),
-        (67108863, 1, 0, 0),
+        (9007199254740992, 0, 0, 0),
+        (9007199254740991, 1, 0, 0),
         (1.5, 1, 1, 1),
         (True, 1, 1, 1),
     ):
