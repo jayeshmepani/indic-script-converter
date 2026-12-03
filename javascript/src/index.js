@@ -40,3 +40,5 @@ export { cosineSimilarity, cosine_similarity } from './metrics/cosine.js';
 export { comparatorNovelty, comparator_novelty } from './metrics/cosine.js';
 
 export { adjacentCohesion, adjacent_cohesion } from './metrics/cosine.js';
+
+export * from './phonology/edit-distance.js';

@@ -29,3 +29,5 @@ export 'src/metrics/hdd.dart';
 export 'src/metrics/mtld.dart';
 export 'src/metrics/ndcg.dart';
 export 'src/metrics/cosine.dart';
+
+export 'src/phonology/edit_distance.dart';
