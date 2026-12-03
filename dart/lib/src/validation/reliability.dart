@@ -332,16 +332,14 @@ Map<String, Object?> kendallTauB(List<num?> x, List<num?> y) {
     }
   }
   final numerator = concordant - discordant;
-  final denominator =
-      sqrt(concordant + discordant + tiesX) *
+  final denominator = sqrt(concordant + discordant + tiesX) *
       sqrt(concordant + discordant + tiesY);
   final value = denominator != 0 ? numerator / denominator : null;
   return {
     'kind': value == null ? 'unavailable' : 'observed',
     'value': value,
-    'reason': value == null
-        ? 'Insufficient variation in paired observations'
-        : null,
+    'reason':
+        value == null ? 'Insufficient variation in paired observations' : null,
     'unit': 'item pair',
     'totalItems': x.length,
     'evaluatedItems': n,
