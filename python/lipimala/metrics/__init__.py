@@ -30,12 +30,13 @@ from .ngrams import (
     rouge_n_pooled_recall,
     rouge_n_scores,
 )
-from .pmi import pointwise_mutual_information
+from .pmi import conditional_entropy, pointwise_mutual_information
 from .ranking import precision_at_k
 
 __all__ = [
     'adjacent_cohesion',
     'comparator_novelty',
+    'conditional_entropy',
     'constraint_satisfaction',
     'cooccurrence_aggregate',
     'cooccurrence_clustering',
