@@ -1,0 +1,51 @@
+"""Undirected window co-occurrence over caller-supplied string units."""
+
+from ..text_inspection import inspect_unicode_scalars
+
+
+def cooccurrence_graph(units: list[str], window: int) -> dict:
+    """Count each pair of positions i < j with j - i <= window once.
+
+    Vertex IDs follow first appearance; self-loops count position pairs, not
+    individual tokens. No tokenization or Unicode normalization is performed.
+    """
+    if not isinstance(units, list) or any(not isinstance(u, str) for u in units):
+        raise TypeError('Expected a list of strings')
+    if any(inspect_unicode_scalars(u)['scalarStatus'] != 'observed' for u in units):
+        raise ValueError('Tokens must contain valid Unicode scalars')
+    if type(window) is not int or window <= 0 or window > 9007199254740991:
+        raise ValueError('Window must be a positive safe integer')
+    node_ids = {}
+    nodes = []
+    ids = []
+    for token in units:
+        if token not in node_ids:
+            node_ids[token] = len(nodes)
+            nodes.append({'id': len(nodes), 'unit': token, 'count': 0})
+        index = node_ids[token]
+        nodes[index]['count'] += 1
+        ids.append(index)
+    edge_ids = {}
+    edges = []
+    total = 0
+    for i, source in enumerate(ids):
+        for j in range(i + 1, min(len(ids), i + window + 1)):
+            target = ids[j]
+            key = (min(source, target), max(source, target))
+            if total == 9007199254740991:
+                raise ValueError('Pair count exceeds the safe integer limit')
+            if key not in edge_ids:
+                edge_ids[key] = len(edges)
+                edges.append({'source': key[0], 'target': key[1], 'count': 0})
+            edges[edge_ids[key]]['count'] += 1
+            total += 1
+    return {
+        'kind': 'observed',
+        'unit': 'caller-supplied string',
+        'directed': False,
+        'window': window,
+        'tokenCount': len(units),
+        'totalPairs': total,
+        'nodes': nodes,
+        'edges': edges,
+    }

@@ -35,3 +35,5 @@ export 'src/phonology/edit_distance.dart';
 export 'src/metrics/pmi.dart';
 
 export 'src/metrics/g2.dart';
+
+export 'src/metrics/cooccurrence.dart';

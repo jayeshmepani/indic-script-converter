@@ -46,3 +46,5 @@ export * from './phonology/edit-distance.js';
 export * from './metrics/pmi.js';
 
 export * from './metrics/g2.js';
+
+export * from './metrics/cooccurrence.js';
