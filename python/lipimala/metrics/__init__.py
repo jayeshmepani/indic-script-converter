@@ -1,6 +1,6 @@
 """Metrics operating on explicitly supplied units."""
 
-from .constraints import constraint_satisfaction
+from .constraints import constraint_information, constraint_satisfaction
 from .cooccurrence import (
     cooccurrence_aggregate,
     cooccurrence_clustering,
@@ -42,6 +42,7 @@ __all__ = [
     'adjacent_cohesion',
     'comparator_novelty',
     'conditional_entropy',
+    'constraint_information',
     'constraint_satisfaction',
     'cooccurrence_aggregate',
     'cooccurrence_clustering',
