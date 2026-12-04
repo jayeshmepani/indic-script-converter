@@ -72,6 +72,23 @@ export function inspectUnicodeScalars(text) {
 
 export const inspect_unicode_scalars = inspectUnicodeScalars;
 
+/** Count original Unicode scalar values in first-appearance order. */
+export function inspectScalarFrequencies(text) {
+    const { scalars } = inspectUnicodeScalars(text);
+    if (scalars === null) {
+        return { original: text, status: 'unavailable', scalarCount: null, frequencies: null };
+    }
+    const counts = new Map();
+    for (const scalar of scalars) counts.set(scalar, (counts.get(scalar) ?? 0) + 1);
+    return {
+        original: text,
+        status: 'observed',
+        scalarCount: scalars.length,
+        frequencies: Array.from(counts, ([scalar, count]) => ({ scalar, count })),
+    };
+}
+export const inspect_scalar_frequencies = inspectScalarFrequencies;
+
 /** Inspect Unicode 18.0 extended grapheme clusters in the original text. */
 export function inspectGraphemes(text) {
     const { scalars } = inspectUnicodeScalars(text);

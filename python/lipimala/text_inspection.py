@@ -88,6 +88,25 @@ def inspect_unicode_scalars(text: str) -> dict:
 inspectUnicodeScalars = inspect_unicode_scalars
 
 
+def inspect_scalar_frequencies(text: str) -> dict:
+    """Count original Unicode scalar values in order of first appearance."""
+    scalars = inspect_unicode_scalars(text)['scalars']
+    if scalars is None:
+        return {'original': text, 'status': 'unavailable', 'scalarCount': None, 'frequencies': None}
+    counts = {}
+    for scalar in scalars:
+        counts[scalar] = counts.get(scalar, 0) + 1
+    return {
+        'original': text,
+        'status': 'observed',
+        'scalarCount': len(scalars),
+        'frequencies': [{'scalar': scalar, 'count': count} for scalar, count in counts.items()],
+    }
+
+
+inspectScalarFrequencies = inspect_scalar_frequencies
+
+
 def inspect_graphemes(text: str) -> dict:
     """Inspect Unicode 18.0 extended grapheme clusters of the original text."""
     scalar_result = inspect_unicode_scalars(text)
@@ -234,10 +253,12 @@ inspectMovingAverageTtr = inspect_moving_average_ttr
 __all__ = [
     'inspectGraphemes',
     'inspectMovingAverageTtr',
+    'inspectScalarFrequencies',
     'inspectTokenStatistics',
     'inspectUnicodeScalars',
     'inspect_graphemes',
     'inspect_moving_average_ttr',
+    'inspect_scalar_frequencies',
     'inspect_token_statistics',
     'inspect_unicode_scalars',
 ]

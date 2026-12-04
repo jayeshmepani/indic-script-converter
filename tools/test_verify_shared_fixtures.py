@@ -39,6 +39,16 @@ class FixtureConsistencyTest(unittest.TestCase):
         (self.root / 'shared/tests/fixtures/metrics/sample.json').unlink()
         self.assertTrue(any('No canonical metric fixtures' in error for error in verify(self.root)))
 
+    def test_unit_fixture_drift_is_reported(self):
+        units = self.root / 'shared/tests/fixtures/units'
+        units.mkdir(parents=True)
+        (units / 'units.json').write_text('[1, 2]', encoding='utf-8')
+        for port in PORT_DIRS:
+            (self.root / port / 'units.json').write_text('[1, 2]', encoding='utf-8')
+        self.assertEqual(verify(self.root), [])
+        (self.root / 'dart/test/units.json').write_text('[1, 3]', encoding='utf-8')
+        self.assertTrue(any('dart/test/units.json' in error for error in verify(self.root)))
+
 
 if __name__ == '__main__':
     unittest.main()

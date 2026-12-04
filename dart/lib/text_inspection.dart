@@ -114,6 +114,31 @@ Map<String, Object?> inspectUnicodeScalars(String text) {
   };
 }
 
+/// Counts original Unicode scalars in first-appearance order.
+Map<String, Object?> inspectScalarFrequencies(String text) {
+  final scalars = inspectUnicodeScalars(text)['scalars'] as List<int>?;
+  if (scalars == null) {
+    return {
+      'original': text,
+      'status': 'unavailable',
+      'scalarCount': null,
+      'frequencies': null
+    };
+  }
+  final counts = <int, int>{};
+  for (final scalar in scalars) {
+    counts[scalar] = (counts[scalar] ?? 0) + 1;
+  }
+  return {
+    'original': text,
+    'status': 'observed',
+    'scalarCount': scalars.length,
+    'frequencies': counts.entries
+        .map((entry) => {'scalar': entry.key, 'count': entry.value})
+        .toList()
+  };
+}
+
 /// Inspects Unicode 18.0 extended grapheme clusters in the original text.
 Map<String, Object?> inspectGraphemes(String text) {
   final scalars = inspectUnicodeScalars(text)['scalars'] as List<int>?;

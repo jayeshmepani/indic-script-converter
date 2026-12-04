@@ -44,6 +44,8 @@ def verify(root: Path) -> list[str]:
         errors.append(f'No canonical metric fixtures found in {canonical_dir}')
 
     groups = [(path, path.name) for path in canonical_files]
+    unit_dir = root / 'shared/tests/fixtures/units'
+    groups.extend((path, path.name) for path in sorted(unit_dir.glob('*.json')))
     groups.extend((root / PORT_DIRS[0] / name, name) for name in LEGACY_FIXTURES)
     for canonical, name in groups:
         try:
