@@ -89,6 +89,30 @@ export function inspectScalarFrequencies(text) {
 }
 export const inspect_scalar_frequencies = inspectScalarFrequencies;
 
+/** Count fields separated by U+000A; preserve the final empty field. */
+export function inspectLfLines(text) {
+    const { scalars } = inspectUnicodeScalars(text);
+    if (scalars === null) {
+        return {
+            original: text,
+            status: 'unavailable',
+            lineCount: null,
+            lfCount: null,
+            separator: 'U+000A',
+        };
+    }
+    let lfCount = 0;
+    for (const scalar of scalars) if (scalar === 10) lfCount += 1;
+    return {
+        original: text,
+        status: 'observed',
+        lineCount: lfCount + 1,
+        lfCount,
+        separator: 'U+000A',
+    };
+}
+export const inspect_lf_lines = inspectLfLines;
+
 /** Inspect Unicode 18.0 extended grapheme clusters in the original text. */
 export function inspectGraphemes(text) {
     const { scalars } = inspectUnicodeScalars(text);

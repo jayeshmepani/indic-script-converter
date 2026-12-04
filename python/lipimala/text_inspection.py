@@ -107,6 +107,30 @@ def inspect_scalar_frequencies(text: str) -> dict:
 inspectScalarFrequencies = inspect_scalar_frequencies
 
 
+def inspect_lf_lines(text: str) -> dict:
+    """Count fields separated by U+000A; preserve the final empty field."""
+    scalars = inspect_unicode_scalars(text)['scalars']
+    if scalars is None:
+        return {
+            'original': text,
+            'status': 'unavailable',
+            'lineCount': None,
+            'lfCount': None,
+            'separator': 'U+000A',
+        }
+    count = scalars.count(10)
+    return {
+        'original': text,
+        'status': 'observed',
+        'lineCount': count + 1,
+        'lfCount': count,
+        'separator': 'U+000A',
+    }
+
+
+inspectLfLines = inspect_lf_lines
+
+
 def inspect_graphemes(text: str) -> dict:
     """Inspect Unicode 18.0 extended grapheme clusters of the original text."""
     scalar_result = inspect_unicode_scalars(text)
@@ -277,12 +301,14 @@ inspectMovingAverageTtr = inspect_moving_average_ttr
 __all__ = [
     'inspectGraphemeFrequencies',
     'inspectGraphemes',
+    'inspectLfLines',
     'inspectMovingAverageTtr',
     'inspectScalarFrequencies',
     'inspectTokenStatistics',
     'inspectUnicodeScalars',
     'inspect_grapheme_frequencies',
     'inspect_graphemes',
+    'inspect_lf_lines',
     'inspect_moving_average_ttr',
     'inspect_scalar_frequencies',
     'inspect_token_statistics',

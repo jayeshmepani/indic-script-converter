@@ -139,6 +139,33 @@ Map<String, Object?> inspectScalarFrequencies(String text) {
   };
 }
 
+/// Counts U+000A-separated fields, preserving the final empty field.
+Map<String, Object?> inspectLfLines(String text) {
+  final scalars = inspectUnicodeScalars(text)['scalars'] as List<int>?;
+  if (scalars == null) {
+    return {
+      'original': text,
+      'status': 'unavailable',
+      'lineCount': null,
+      'lfCount': null,
+      'separator': 'U+000A'
+    };
+  }
+  var lfCount = 0;
+  for (final scalar in scalars) {
+    if (scalar == 10) {
+      lfCount++;
+    }
+  }
+  return {
+    'original': text,
+    'status': 'observed',
+    'lineCount': lfCount + 1,
+    'lfCount': lfCount,
+    'separator': 'U+000A'
+  };
+}
+
 /// Inspects Unicode 18.0 extended grapheme clusters in the original text.
 Map<String, Object?> inspectGraphemes(String text) {
   final scalars = inspectUnicodeScalars(text)['scalars'] as List<int>?;
