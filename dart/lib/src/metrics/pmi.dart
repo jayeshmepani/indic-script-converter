@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../text_inspection.dart';
+
 /// Unsmoothed PMI in bits for a caller-declared common event sample.
 Map<String, Object?> pointwiseMutualInformation(
     int joint, int xCount, int yCount, int total) {
@@ -126,6 +128,60 @@ Map<String, Object?> transitionEntropy(List<List<int>> counts) {
     'startProportions': rows.map((n) => total > 0 ? n / total : null).toList(),
     'transitionProbabilities': List.generate(counts.length,
         (i) => counts[i].map((n) => rows[i] > 0 ? n / rows[i] : null).toList()),
+    'unit': 'bits per transition',
+    'smoothing': 'none'
+  };
+}
+
+/// Count directed adjacent transitions in a caller-supplied state sequence.
+Map<String, Object?> transitionEntropyFromStates(List<String> units) {
+  if (units
+      .any((u) => inspectUnicodeScalars(u)['scalarStatus'] != 'observed')) {
+    throw ArgumentError('States must contain valid Unicode scalars');
+  }
+  final total = units.isEmpty ? 0 : units.length - 1;
+  if (total > 9007199254740991) {
+    throw RangeError('Transition count exceeds the safe integer limit');
+  }
+  final ids = <String, int>{};
+  final states = <Map<String, Object?>>[];
+  final edges = <(int, int), Map<String, int>>{};
+  int? previous;
+  for (final unit in units) {
+    final current = ids.putIfAbsent(unit, () {
+      states.add({'id': states.length, 'unit': unit, 'outgoingCount': 0});
+      return states.length - 1;
+    });
+    if (previous != null) {
+      states[previous]['outgoingCount'] =
+          (states[previous]['outgoingCount']! as int) + 1;
+      final edge = edges.putIfAbsent((previous, current),
+          () => {'source': previous!, 'target': current, 'count': 0});
+      edge['count'] = edge['count']! + 1;
+    }
+    previous = current;
+  }
+  var value = total > 0 ? 0.0 : null;
+  final outputEdges = <Map<String, Object>>[];
+  for (final edge in edges.values) {
+    final count = edge['count']!;
+    final probability =
+        count / (states[edge['source']!]['outgoingCount']! as int);
+    outputEdges.add({...edge, 'probability': probability});
+    value = value! - (count / total) * (math.log(probability) / math.ln2);
+  }
+  for (final state in states) {
+    state['startProportion'] =
+        total > 0 ? (state['outgoingCount']! as int) / total : null;
+  }
+  return {
+    'kind': total > 0 ? 'observed' : 'unavailable',
+    'value': value,
+    'reason': total > 0 ? null : 'No transitions supplied',
+    'unitCount': units.length,
+    'totalCount': total,
+    'states': states,
+    'edges': outputEdges,
     'unit': 'bits per transition',
     'smoothing': 'none'
   };

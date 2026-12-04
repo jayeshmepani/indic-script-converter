@@ -120,3 +120,51 @@ def transition_entropy(counts: list[list[int]]) -> dict:
         'unit': 'bits per transition',
         'smoothing': 'none',
     }
+
+
+def transition_entropy_from_states(units: list[str]) -> dict:
+    """Count directed adjacent transitions in a caller-supplied state sequence."""
+    from ..text_inspection import inspect_unicode_scalars
+
+    if not isinstance(units, list) or any(not isinstance(u, str) for u in units):
+        raise TypeError('Expected a list of strings')
+    if any(inspect_unicode_scalars(u)['scalarStatus'] != 'observed' for u in units):
+        raise ValueError('States must contain valid Unicode scalars')
+    total = max(0, len(units) - 1)
+    if total > 9007199254740991:
+        raise ValueError('Transition count exceeds the safe integer limit')
+    ids = {}
+    states = []
+    edges = {}
+    previous = None
+    for unit in units:
+        if unit not in ids:
+            ids[unit] = len(states)
+            states.append({'id': len(states), 'unit': unit, 'outgoingCount': 0})
+        current = ids[unit]
+        if previous is not None:
+            states[previous]['outgoingCount'] += 1
+            key = (previous, current)
+            edges[key] = edges.get(key, 0) + 1
+        previous = current
+    output_edges = []
+    value = 0.0 if total else None
+    for (source, target), count in edges.items():
+        probability = count / states[source]['outgoingCount']
+        output_edges.append(
+            {'source': source, 'target': target, 'count': count, 'probability': probability}
+        )
+        value -= (count / total) * math.log2(probability)
+    for state in states:
+        state['startProportion'] = state['outgoingCount'] / total if total else None
+    return {
+        'kind': 'observed' if total else 'unavailable',
+        'value': value,
+        'reason': None if total else 'No transitions supplied',
+        'unitCount': len(units),
+        'totalCount': total,
+        'states': states,
+        'edges': output_edges,
+        'unit': 'bits per transition',
+        'smoothing': 'none',
+    }

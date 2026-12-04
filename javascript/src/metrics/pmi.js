@@ -1,3 +1,5 @@
+import { inspectUnicodeScalars } from '../text-inspection.js';
+
 /** Unsmoothed PMI in bits for a caller-declared common event sample. */
 export function pointwiseMutualInformation(joint, xCount, yCount, total) {
     if (![joint, xCount, yCount, total].every((n) => Number.isSafeInteger(n) && n >= 0)) {
@@ -124,3 +126,55 @@ export function transitionEntropy(counts) {
     };
 }
 export const transition_entropy = transitionEntropy;
+
+/** Count directed adjacent transitions in a caller-supplied state sequence. */
+export function transitionEntropyFromStates(units) {
+    if (!Array.isArray(units) || Array.from(units).some((u) => typeof u !== 'string')) {
+        throw new TypeError('Expected an array of strings');
+    }
+    if (units.some((u) => inspectUnicodeScalars(u).scalarStatus !== 'observed')) {
+        throw new RangeError('States must contain valid Unicode scalars');
+    }
+    const total = Math.max(0, units.length - 1),
+        ids = new Map(),
+        states = [],
+        edges = new Map();
+    if (!Number.isSafeInteger(total)) {
+        throw new RangeError('Transition count exceeds the safe integer limit');
+    }
+    let previous = null;
+    for (const unit of units) {
+        if (!ids.has(unit)) {
+            ids.set(unit, states.length);
+            states.push({ id: states.length, unit, outgoingCount: 0 });
+        }
+        const current = ids.get(unit);
+        if (previous !== null) {
+            states[previous].outgoingCount++;
+            const key = `${previous}:${current}`;
+            if (!edges.has(key)) edges.set(key, { source: previous, target: current, count: 0 });
+            edges.get(key).count++;
+        }
+        previous = current;
+    }
+    let value = total ? 0 : null;
+    const outputEdges = [];
+    for (const edge of edges.values()) {
+        const probability = edge.count / states[edge.source].outgoingCount;
+        outputEdges.push({ ...edge, probability });
+        value -= (edge.count / total) * Math.log2(probability);
+    }
+    for (const state of states) state.startProportion = total ? state.outgoingCount / total : null;
+    return {
+        kind: total ? 'observed' : 'unavailable',
+        value,
+        reason: total ? null : 'No transitions supplied',
+        unitCount: units.length,
+        totalCount: total,
+        states,
+        edges: outputEdges,
+        unit: 'bits per transition',
+        smoothing: 'none',
+    };
+}
+export const transition_entropy_from_states = transitionEntropyFromStates;

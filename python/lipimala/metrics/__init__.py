@@ -35,6 +35,7 @@ from .pmi import (
     pointwise_mutual_information,
     surprisal_perplexity,
     transition_entropy,
+    transition_entropy_from_states,
 )
 from .ranking import precision_at_k
 
@@ -74,4 +75,5 @@ __all__ = [
     'rouge_n_scores',
     'surprisal_perplexity',
     'transition_entropy',
+    'transition_entropy_from_states',
 ]
