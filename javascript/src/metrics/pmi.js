@@ -197,7 +197,10 @@ export function smoothedDistribution(weights, alpha) {
     let denominator = null,
         reason = evidenceScale ? null : 'No cue evidence';
     if (evidenceScale) {
-        const nums = weights.map((x) => x / scale + alpha / scale);
+        const nums = weights.map((x) => {
+            const adjusted = x + alpha;
+            return Number.isFinite(adjusted) ? adjusted / scale : x / scale + alpha / scale;
+        });
         denominator = nums.reduce((a, b) => a + b, 0);
         nums.forEach((num, i) => {
             const p = num / denominator;

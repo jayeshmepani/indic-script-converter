@@ -191,7 +191,12 @@ def smoothed_distribution(weights: list[float], alpha: float) -> dict:
     denominator = None
     reason = 'No cue evidence' if not evidence_scale else None
     if evidence_scale:
-        numerators = [x / scale + alpha / scale for x in weights]
+        numerators = []
+        for x in weights:
+            adjusted = float(x) + float(alpha)
+            numerators.append(
+                adjusted / scale if math.isfinite(adjusted) else x / scale + alpha / scale
+            )
         denominator = sum(numerators)
         for i, numerator in enumerate(numerators):
             probability = numerator / denominator

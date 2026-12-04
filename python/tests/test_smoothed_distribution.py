@@ -45,3 +45,17 @@ def test_small_integer_weights_against_exact_rationals():
                 expected = [float((count + a) / denominator) for count in weights]
                 assert r['kind'] == 'observed'
                 assert r['probabilities'] == pytest.approx(expected, abs=1e-15)
+
+
+def test_subnormal_adjusted_weight_against_exact_rationals():
+    from fractions import Fraction
+
+    smallest = float.fromhex('0x0.0000000000001p-1022')
+    weights = [smallest, 2.0]
+    alpha = smallest
+    denominator = sum(map(Fraction, weights)) + len(weights) * Fraction(alpha)
+    expected = [float((Fraction(x) + Fraction(alpha)) / denominator) for x in weights]
+    result = smoothed_distribution(weights, alpha)
+    assert expected == [smallest, 1.0]
+    assert result['kind'] == 'observed'
+    assert result['probabilities'] == expected

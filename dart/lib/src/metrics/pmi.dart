@@ -210,7 +210,10 @@ Map<String, Object?> smoothedDistribution(List<num> weights, num alpha) {
   double? denominator;
   var reason = evidenceScale > 0 ? null : 'No cue evidence';
   if (evidenceScale > 0) {
-    final nums = weights.map((x) => x / scale + alpha / scale).toList();
+    final nums = weights.map((x) {
+      final adjusted = x.toDouble() + alpha.toDouble();
+      return adjusted.isFinite ? adjusted / scale : x / scale + alpha / scale;
+    }).toList();
     denominator = nums.fold<double>(0, (a, b) => a + b);
     for (var i = 0; i < nums.length; i++) {
       final p = nums[i] / denominator;
