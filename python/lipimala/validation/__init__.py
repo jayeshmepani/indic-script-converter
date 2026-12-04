@@ -5,6 +5,7 @@ from .accuracy import (
     boundary_metrics,
     brier_score,
     exact_pattern_match,
+    multiclass_confusion_metrics,
 )
 from .aggregation import aggregate_feature_utilities
 from .decision import candidate_decision
@@ -38,6 +39,7 @@ __all__ = [
     'kendall_exact_decimals',
     'kendall_exact_integers',
     'kendall_tau_b',
+    'multiclass_confusion_metrics',
     'not_applicable',
     'observed',
     'reference_min_max',

@@ -151,3 +151,74 @@ Map<String, Object?> exactPatternMatch(
     'excludedItems': reference.length - evaluated
   };
 }
+
+/// Micro/macro F1 from a square, unweighted single-label confusion matrix.
+Map<String, Object?> multiclassConfusionMetrics(List<List<int>> matrix) {
+  final n = matrix.length;
+  if (matrix.any((row) => row.length != n)) {
+    throw ArgumentError('Confusion matrix must be square');
+  }
+  var total = 0;
+  final support = List<int>.filled(n, 0);
+  final predicted = List<int>.filled(n, 0);
+  for (var i = 0; i < n; i++) {
+    for (var j = 0; j < n; j++) {
+      final count = matrix[i][j];
+      if (count < 0 || count > 9007199254740991 - total) {
+        throw RangeError(
+            'Counts must be nonnegative safe integers with a safe total');
+      }
+      total += count;
+      support[i] += count;
+      predicted[j] += count;
+    }
+  }
+  var correct = 0;
+  final classes = <Map<String, Object?>>[];
+  for (var i = 0; i < n; i++) {
+    final tp = matrix[i][i];
+    final pred = predicted[i];
+    final ref = support[i];
+    correct += tp;
+    classes.add({
+      'index': i,
+      'truePositive': tp,
+      'falsePositive': pred - tp,
+      'falseNegative': ref - tp,
+      'support': ref,
+      'predicted': pred,
+      'precision': pred > 0 ? tp / pred : null,
+      'recall': ref > 0 ? tp / ref : null,
+      'f1': ref > 0 && pred > 0 ? tp / (ref / 2 + pred / 2) : null
+    });
+  }
+  final complete = n > 0 && classes.every((c) => c['f1'] != null);
+  var macro = 0.0;
+  if (complete) {
+    for (final c in classes) {
+      macro += (c['f1']! as double) / n;
+    }
+  }
+  return {
+    'unit': 'item',
+    'matrix': matrix,
+    'classCount': n,
+    'totalCount': total,
+    'correctCount': correct,
+    'classes': classes,
+    'microF1': {
+      'kind': total > 0 ? 'observed' : 'unavailable',
+      'value': total > 0 ? correct / total : null,
+      'reason': total > 0 ? null : 'No evaluated items'
+    },
+    'macroF1': {
+      'kind': complete ? 'observed' : 'unavailable',
+      'value': complete ? macro : null,
+      'reason': complete
+          ? null
+          : n == 0
+              ? 'No declared classes'
+              : 'At least one declared class has undefined F1'
+    }
+  };
+}

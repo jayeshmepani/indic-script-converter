@@ -175,3 +175,75 @@ export function exactPatternMatch(reference, predicted) {
     };
 }
 export const exact_pattern_match = exactPatternMatch;
+
+/** Micro/macro F1 from a square single-label confusion matrix. */
+export function multiclassConfusionMetrics(matrix) {
+    if (!Array.isArray(matrix) || Array.from(matrix).some((row) => !Array.isArray(row))) {
+        throw new TypeError('Expected a square array of count rows');
+    }
+    const n = matrix.length;
+    if (matrix.some((row) => row.length !== n)) {
+        throw new RangeError('Confusion matrix must be square');
+    }
+    let total = 0;
+    const support = Array(n).fill(0),
+        predicted = Array(n).fill(0);
+    matrix.forEach((row, i) => {
+        for (let j = 0; j < n; j++) {
+            const count = row[j];
+            if (
+                !Number.isSafeInteger(count) ||
+                count < 0 ||
+                count > Number.MAX_SAFE_INTEGER - total
+            ) {
+                throw new RangeError('Counts must be nonnegative safe integers with a safe total');
+            }
+            total += count;
+            support[i] += count;
+            predicted[j] += count;
+        }
+    });
+    let correct = 0;
+    const classes = matrix.map((row, i) => {
+        const tp = row[i],
+            pred = predicted[i],
+            ref = support[i];
+        correct += tp;
+        return {
+            index: i,
+            truePositive: tp,
+            falsePositive: pred - tp,
+            falseNegative: ref - tp,
+            support: ref,
+            predicted: pred,
+            precision: pred ? tp / pred : null,
+            recall: ref ? tp / ref : null,
+            f1: ref && pred ? tp / (ref / 2 + pred / 2) : null,
+        };
+    });
+    const complete = n > 0 && classes.every((c) => c.f1 !== null);
+    const macro = complete ? classes.reduce((sum, c) => sum + c.f1 / n, 0) : null;
+    return {
+        unit: 'item',
+        matrix,
+        classCount: n,
+        totalCount: total,
+        correctCount: correct,
+        classes,
+        microF1: {
+            kind: total ? 'observed' : 'unavailable',
+            value: total ? correct / total : null,
+            reason: total ? null : 'No evaluated items',
+        },
+        macroF1: {
+            kind: complete ? 'observed' : 'unavailable',
+            value: macro,
+            reason: complete
+                ? null
+                : n === 0
+                  ? 'No declared classes'
+                  : 'At least one declared class has undefined F1',
+        },
+    };
+}
+export const multiclass_confusion_metrics = multiclassConfusionMetrics;

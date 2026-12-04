@@ -167,3 +167,72 @@ def exact_pattern_match(reference: list[str | None], predicted: list[str | None]
         'totalItems': len(reference),
         'excludedItems': len(reference) - evaluated,
     }
+
+
+def multiclass_confusion_metrics(matrix: list[list[int]]) -> dict:
+    """Micro/macro F1 for a square, unweighted single-label confusion matrix.
+
+    Rows are reference classes and columns predicted classes. F1 follows the
+    binary API policy: it is unavailable if precision or recall is unavailable.
+    Macro F1 requires every declared class to have an evaluable F1.
+    """
+    if not isinstance(matrix, list) or any(not isinstance(row, list) for row in matrix):
+        raise TypeError('Expected a square list of count rows')
+    n = len(matrix)
+    if any(len(row) != n for row in matrix):
+        raise ValueError('Confusion matrix must be square')
+    total = 0
+    support = [0] * n
+    predicted = [0] * n
+    for i, row in enumerate(matrix):
+        for j, count in enumerate(row):
+            if type(count) is not int or count < 0 or count > 9007199254740991 - total:
+                raise ValueError('Counts must be nonnegative safe integers with a safe total')
+            total += count
+            support[i] += count
+            predicted[j] += count
+    classes = []
+    correct = 0
+    for i in range(n):
+        tp = matrix[i][i]
+        correct += tp
+        pred = predicted[i]
+        ref = support[i]
+        f1 = tp / (ref / 2 + pred / 2) if ref and pred else None
+        classes.append(
+            {
+                'index': i,
+                'truePositive': tp,
+                'falsePositive': pred - tp,
+                'falseNegative': ref - tp,
+                'support': ref,
+                'predicted': pred,
+                'precision': tp / pred if pred else None,
+                'recall': tp / ref if ref else None,
+                'f1': f1,
+            }
+        )
+    complete = bool(n) and all(c['f1'] is not None for c in classes)
+    macro = sum(c['f1'] / n for c in classes) if complete else None
+    return {
+        'unit': 'item',
+        'matrix': matrix,
+        'classCount': n,
+        'totalCount': total,
+        'correctCount': correct,
+        'classes': classes,
+        'microF1': {
+            'kind': 'observed' if total else 'unavailable',
+            'value': correct / total if total else None,
+            'reason': None if total else 'No evaluated items',
+        },
+        'macroF1': {
+            'kind': 'observed' if complete else 'unavailable',
+            'value': macro,
+            'reason': None
+            if complete
+            else 'No declared classes'
+            if not n
+            else 'At least one declared class has undefined F1',
+        },
+    }
