@@ -207,3 +207,94 @@ def rouge_n_jackknife_recall(candidate: list[str], references: list[list[str]], 
         'leaveOneOutScores': leave_one_out,
         'pairwise': scores,
     }
+
+
+def corpus_bleu(
+    candidates: list[list[str]], references: list[list[list[str]]], max_order: int = 4
+) -> dict:
+    """Unsmoothed corpus BLEU with closest-length multiple references.
+
+    Units and segmentation are supplied by the caller; no normalization is applied.
+    """
+    from collections import Counter
+    import math
+
+    if type(max_order) is not int or max_order <= 0 or max_order > 9007199254740991:
+        raise ValueError('max_order must be a positive safe integer')
+    if (
+        not isinstance(candidates, list)
+        or not isinstance(references, list)
+        or len(candidates) != len(references)
+    ):
+        raise ValueError('Candidates and references must be equally sized lists')
+    for candidate, refs in zip(candidates, references, strict=True):
+        if not isinstance(candidate, list) or any(not isinstance(x, str) for x in candidate):
+            raise TypeError('Expected candidate lists of strings')
+        if not isinstance(refs, list) or not refs:
+            raise ValueError('Each candidate requires at least one reference')
+        if any(
+            not isinstance(ref, list) or any(not isinstance(x, str) for x in ref) for ref in refs
+        ):
+            raise TypeError('Expected reference lists of strings')
+    c = sum(map(len, candidates))
+    r = sum(
+        min((len(ref) for ref in refs), key=lambda x: (abs(x - len(candidate)), x))
+        for candidate, refs in zip(candidates, references, strict=True)
+    )
+    # If the maximum order has no candidate n-grams, no score can be computed;
+    # avoid allocating a potentially enormous caller-requested array.
+    if not c or max_order > max((len(x) for x in candidates), default=0):
+        return {
+            'kind': 'unavailable',
+            'value': None,
+            'reason': 'No candidate n-grams for at least one order',
+            'maxOrder': max_order,
+            'candidateLength': c,
+            'referenceLength': r,
+            'orders': None,
+            'brevityPenalty': None,
+            'unit': 'caller-supplied string',
+            'smoothing': 'none',
+        }
+    orders = []
+    for n in range(1, max_order + 1):
+        numerator = denominator = 0
+        for candidate, refs in zip(candidates, references, strict=True):
+
+            def counts(units, order):
+                return Counter(
+                    tuple(units[i : i + order]) for i in range(max(0, len(units) - order + 1))
+                )
+
+            cand = counts(candidate, n)
+            maxima = Counter()
+            for ref in refs:
+                maxima |= counts(ref, n)
+            numerator += sum(min(count, maxima[gram]) for gram, count in cand.items())
+            denominator += max(0, len(candidate) - n + 1)
+        orders.append(
+            {
+                'n': n,
+                'numerator': numerator,
+                'denominator': denominator,
+                'precision': numerator / denominator,
+            }
+        )
+    bp = math.exp(min(0.0, 1.0 - r / c))
+    value = (
+        0.0
+        if any(x['numerator'] == 0 for x in orders)
+        else bp * math.exp(sum(math.log(x['precision']) for x in orders) / max_order)
+    )
+    return {
+        'kind': 'observed',
+        'value': value,
+        'reason': None,
+        'maxOrder': max_order,
+        'candidateLength': c,
+        'referenceLength': r,
+        'orders': orders,
+        'brevityPenalty': bp,
+        'unit': 'caller-supplied string',
+        'smoothing': 'none',
+    }

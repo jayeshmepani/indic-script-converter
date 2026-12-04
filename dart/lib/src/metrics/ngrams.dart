@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 /// Distinct-n and repeat rate over supplied string units.
 Map<String, Object?> ngramStatistics(List<String> units, int n) {
@@ -25,7 +26,10 @@ Map<String, Object?> ngramStatistics(List<String> units, int n) {
 
 /// Novelty of generated n-grams compared with an explicit reference.
 Map<String, Object?> ngramNovelty(
-    List<String> generated, List<String> reference, int n) {
+  List<String> generated,
+  List<String> reference,
+  int n,
+) {
   if (n <= 0 || n > 9007199254740991) {
     throw RangeError('n must be a positive safe integer');
   }
@@ -34,8 +38,8 @@ Map<String, Object?> ngramNovelty(
   final reason = total == 0
       ? 'No generated n-grams available'
       : referenceTotal == 0
-          ? 'No reference n-grams available'
-          : null;
+      ? 'No reference n-grams available'
+      : null;
   var novelCount = 0;
   if (reason == null) {
     final seen = <String>{};
@@ -56,13 +60,16 @@ Map<String, Object?> ngramNovelty(
     'numerator': reason == null ? novelCount : null,
     'denominator': total,
     'referenceNgramCount': referenceTotal,
-    'value': reason == null ? novelCount / total : null
+    'value': reason == null ? novelCount / total : null,
   };
 }
 
 /// Single-reference clipped n-gram recall over supplied units.
 Map<String, Object?> rougeN(
-    List<String> candidate, List<String> reference, int n) {
+  List<String> candidate,
+  List<String> reference,
+  int n,
+) {
   if (n <= 0 || n > 9007199254740991) {
     throw RangeError('n must be a positive safe integer');
   }
@@ -92,13 +99,16 @@ Map<String, Object?> rougeN(
     'unit': 'caller-supplied string',
     'numerator': overlap,
     'denominator': referenceCount,
-    'candidateNgramCount': candidateCount
+    'candidateNgramCount': candidateCount,
   };
 }
 
 /// Single-reference clipped n-gram precision, recall and F1.
 Map<String, Object?> rougeNScores(
-    List<String> candidate, List<String> reference, int n) {
+  List<String> candidate,
+  List<String> reference,
+  int n,
+) {
   final base = rougeN(candidate, reference, n);
   final overlap = base['numerator']! as int;
   final candidateCount = base['candidateNgramCount']! as int;
@@ -109,14 +119,23 @@ Map<String, Object?> rougeNScores(
         'value': denominator == 0 ? null : numerator / denominator,
         'reason': denominator == 0 ? reason : null,
         'numerator': numerator,
-        'denominator': denominator
+        'denominator': denominator,
       };
-  final precision =
-      measure(overlap, candidateCount, 'No candidate n-grams available');
-  final recall =
-      measure(overlap, referenceCount, 'No reference n-grams available');
+  final precision = measure(
+    overlap,
+    candidateCount,
+    'No candidate n-grams available',
+  );
+  final recall = measure(
+    overlap,
+    referenceCount,
+    'No reference n-grams available',
+  );
   final f1 = measure(
-      2 * overlap, candidateCount + referenceCount, 'No n-grams available');
+    2 * overlap,
+    candidateCount + referenceCount,
+    'No n-grams available',
+  );
   if (candidateCount == 0 || referenceCount == 0) {
     f1['kind'] = 'unavailable';
     f1['value'] = null;
@@ -130,21 +149,24 @@ Map<String, Object?> rougeNScores(
     'referenceNgramCount': referenceCount,
     'precision': precision,
     'recall': recall,
-    'f1': f1
+    'f1': f1,
   };
 }
 
 /// Best pairwise ROUGE-N recall; every reference must be evaluable.
 Map<String, Object?> rougeNBestReference(
-    List<String> candidate, List<List<String>> references, int n) {
+  List<String> candidate,
+  List<List<String>> references,
+  int n,
+) {
   rougeN(candidate, [], n);
   final scores = references.map((ref) => rougeN(candidate, ref, n)).toList();
   final evaluated = scores.where((score) => score['kind'] == 'observed').length;
   final reason = scores.isEmpty
       ? 'No references supplied'
       : evaluated < scores.length
-          ? 'Reference n-grams unavailable'
-          : null;
+      ? 'Reference n-grams unavailable'
+      : null;
   double? value;
   List<int>? indices;
   if (reason == null) {
@@ -169,13 +191,16 @@ Map<String, Object?> rougeNBestReference(
     'referenceCount': scores.length,
     'evaluatedReferenceCount': evaluated,
     'bestReferenceIndices': indices,
-    'pairwise': scores
+    'pairwise': scores,
   };
 }
 
 /// Pooled-reference ROUGE-N recall over fully evaluable references.
 Map<String, Object?> rougeNPooledRecall(
-    List<String> candidate, List<List<String>> references, int n) {
+  List<String> candidate,
+  List<List<String>> references,
+  int n,
+) {
   final base = rougeNBestReference(candidate, references, n);
   final scores = base['pairwise']! as List<Map<String, Object?>>;
   var numerator = 0;
@@ -195,16 +220,20 @@ Map<String, Object?> rougeNPooledRecall(
     'denominator': denominator,
     'referenceCount': base['referenceCount'],
     'evaluatedReferenceCount': base['evaluatedReferenceCount'],
-    'pairwise': scores
+    'pairwise': scores,
   };
 }
 
 /// Mean of leave-one-reference-out best pairwise ROUGE-N recalls.
 Map<String, Object?> rougeNJackknifeRecall(
-    List<String> candidate, List<List<String>> references, int n) {
+  List<String> candidate,
+  List<List<String>> references,
+  int n,
+) {
   final base = rougeNBestReference(candidate, references, n);
   final scores = base['pairwise']! as List<Map<String, Object?>>;
-  final reason = base['reason'] ??
+  final reason =
+      base['reason'] ??
       (scores.length < 2 ? 'At least two references required' : null);
   List<double>? leaveOneOut;
   double? value;
@@ -223,7 +252,9 @@ Map<String, Object?> rougeNJackknifeRecall(
       }
     }
     leaveOneOut = List<double>.generate(
-        scores.length, (i) => i == bestIndex ? second : first);
+      scores.length,
+      (i) => i == bestIndex ? second : first,
+    );
     var total = 0.0;
     for (final x in leaveOneOut) {
       total += x;
@@ -240,6 +271,109 @@ Map<String, Object?> rougeNJackknifeRecall(
     'referenceCount': base['referenceCount'],
     'evaluatedReferenceCount': base['evaluatedReferenceCount'],
     'leaveOneOutScores': leaveOneOut,
-    'pairwise': scores
+    'pairwise': scores,
+  };
+}
+
+/// Unsmoothed corpus BLEU for caller-supplied units and multiple references.
+Map<String, Object?> corpusBleu(
+  List<List<String>> candidates,
+  List<List<List<String>>> references, [
+  int maxOrder = 4,
+]) {
+  if (maxOrder <= 0 || maxOrder > 9007199254740991) {
+    throw RangeError('maxOrder must be a positive safe integer');
+  }
+  if (candidates.length != references.length) {
+    throw ArgumentError(
+      'Candidates and references must be equally sized lists',
+    );
+  }
+  var c = 0;
+  var r = 0;
+  var longest = 0;
+  for (var i = 0; i < candidates.length; i++) {
+    final candidate = candidates[i];
+    final refs = references[i];
+    if (refs.isEmpty) {
+      throw ArgumentError('Each candidate requires at least one reference');
+    }
+    c += candidate.length;
+    longest = math.max(longest, candidate.length);
+    final lengths = refs.map((ref) => ref.length).toList()
+      ..sort((a, b) {
+        final cmp = (a - candidate.length).abs().compareTo(
+          (b - candidate.length).abs(),
+        );
+        return cmp != 0 ? cmp : a.compareTo(b);
+      });
+    r += lengths.first;
+  }
+  final base = <String, Object?>{
+    'maxOrder': maxOrder,
+    'candidateLength': c,
+    'referenceLength': r,
+    'unit': 'caller-supplied string',
+    'smoothing': 'none',
+  };
+  if (c == 0 || maxOrder > longest) {
+    return {
+      ...base,
+      'kind': 'unavailable',
+      'value': null,
+      'reason': 'No candidate n-grams for at least one order',
+      'orders': null,
+      'brevityPenalty': null,
+    };
+  }
+  Map<String, int> counts(List<String> units, int n) {
+    final result = <String, int>{};
+    for (var i = 0; i + n <= units.length; i++) {
+      final key = jsonEncode(units.sublist(i, i + n));
+      result[key] = (result[key] ?? 0) + 1;
+    }
+    return result;
+  }
+
+  final orders = <Map<String, Object>>[];
+  var sumLog = 0.0;
+  var zero = false;
+  for (var n = 1; n <= maxOrder; n++) {
+    var numerator = 0;
+    var denominator = 0;
+    for (var i = 0; i < candidates.length; i++) {
+      final cand = counts(candidates[i], n);
+      final maxima = <String, int>{};
+      for (final ref in references[i]) {
+        for (final entry in counts(ref, n).entries) {
+          maxima[entry.key] = math.max(maxima[entry.key] ?? 0, entry.value);
+        }
+      }
+      for (final entry in cand.entries) {
+        numerator += math.min(entry.value, maxima[entry.key] ?? 0);
+      }
+      denominator += math.max(0, candidates[i].length - n + 1);
+    }
+    final precision = numerator / denominator;
+    if (numerator == 0) {
+      zero = true;
+    } else {
+      sumLog += math.log(precision);
+    }
+    orders.add({
+      'n': n,
+      'numerator': numerator,
+      'denominator': denominator,
+      'precision': precision,
+    });
+  }
+  final bp = math.exp(math.min(0.0, 1.0 - r / c));
+  return {
+    ...base,
+    'kind': 'observed',
+    'value': zero ? 0.0 : bp * math.exp(sumLog / maxOrder),
+    'reason': null,
+    'orders': orders,
+    'brevityPenalty': bp,
   };
 }

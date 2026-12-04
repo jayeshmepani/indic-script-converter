@@ -243,3 +243,94 @@ export function rougeNJackknifeRecall(candidate, references, n) {
     };
 }
 export const rouge_n_jackknife_recall = rougeNJackknifeRecall;
+
+/** Corpus BLEU over caller-tokenized segments and multiple references; no smoothing. */
+export function corpusBleu(candidates, references, maxOrder = 4) {
+    if (!Number.isSafeInteger(maxOrder) || maxOrder <= 0) {
+        throw new RangeError('maxOrder must be a positive safe integer');
+    }
+    if (
+        !Array.isArray(candidates) ||
+        !Array.isArray(references) ||
+        candidates.length !== references.length
+    ) {
+        throw new TypeError('Candidates and references must be equally sized arrays');
+    }
+    let c = 0,
+        r = 0,
+        longest = 0;
+    for (let i = 0; i < candidates.length; i++) {
+        const candidate = candidates[i],
+            refs = references[i];
+        if (!Array.isArray(candidate) || Array.from(candidate).some((x) => typeof x !== 'string')) {
+            throw new TypeError('Expected candidate arrays of strings');
+        }
+        if (!Array.isArray(refs) || refs.length === 0) {
+            throw new TypeError('Each candidate requires at least one reference');
+        }
+        if (
+            Array.from(refs).some(
+                (ref) => !Array.isArray(ref) || Array.from(ref).some((x) => typeof x !== 'string'),
+            )
+        ) {
+            throw new TypeError('Expected reference arrays of strings');
+        }
+        c += candidate.length;
+        longest = Math.max(longest, candidate.length);
+        const lengths = refs
+            .map((ref) => ref.length)
+            .sort(
+                (a, b) => Math.abs(a - candidate.length) - Math.abs(b - candidate.length) || a - b,
+            );
+        r += lengths[0];
+    }
+    const base = {
+        maxOrder,
+        candidateLength: c,
+        referenceLength: r,
+        unit: 'caller-supplied string',
+        smoothing: 'none',
+    };
+    if (!c || maxOrder > longest) {
+        return {
+            ...base,
+            kind: 'unavailable',
+            value: null,
+            reason: 'No candidate n-grams for at least one order',
+            orders: null,
+            brevityPenalty: null,
+        };
+    }
+    const counts = (tokens, n) => {
+        const map = new Map();
+        for (let i = 0; i + n <= tokens.length; i++) {
+            const key = JSON.stringify(tokens.slice(i, i + n));
+            map.set(key, (map.get(key) ?? 0) + 1);
+        }
+        return map;
+    };
+    const orders = [];
+    for (let n = 1; n <= maxOrder; n++) {
+        let numerator = 0,
+            denominator = 0;
+        candidates.forEach((candidate, i) => {
+            const cand = counts(candidate, n),
+                maxima = new Map();
+            for (const ref of references[i]) {
+                for (const [key, count] of counts(ref, n)) {
+                    maxima.set(key, Math.max(maxima.get(key) ?? 0, count));
+                }
+            }
+            for (const [key, count] of cand) numerator += Math.min(count, maxima.get(key) ?? 0);
+            denominator += Math.max(0, candidate.length - n + 1);
+        });
+        orders.push({ n, numerator, denominator, precision: numerator / denominator });
+    }
+    const brevityPenalty = Math.exp(Math.min(0, 1 - r / c));
+    const value = orders.some((x) => x.numerator === 0)
+        ? 0
+        : brevityPenalty *
+          Math.exp(orders.reduce((a, x) => a + Math.log(x.precision), 0) / maxOrder);
+    return { ...base, kind: 'observed', value, reason: null, orders, brevityPenalty };
+}
+export const corpus_bleu = corpusBleu;

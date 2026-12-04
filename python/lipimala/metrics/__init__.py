@@ -28,6 +28,7 @@ from .maas import maas_a_squared
 from .mtld import mtld
 from .ndcg import ndcg_at_k
 from .ngrams import (
+    corpus_bleu,
     ngram_novelty,
     ngram_statistics,
     rouge_n,
@@ -63,6 +64,7 @@ __all__ = [
     'cooccurrence_louvain',
     'cooccurrence_modularity',
     'cooccurrence_pmi',
+    'corpus_bleu',
     'cosine_similarity',
     'hd_d',
     'herdan_c',
