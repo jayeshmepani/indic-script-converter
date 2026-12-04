@@ -167,6 +167,31 @@ Map<String, Object?> inspectGraphemes(String text) {
   };
 }
 
+/// Counts original extended grapheme clusters in first-appearance order.
+Map<String, Object?> inspectGraphemeFrequencies(String text) {
+  final clusters = inspectGraphemes(text)['clusters'] as List<String>?;
+  if (clusters == null) {
+    return {
+      'original': text,
+      'status': 'unavailable',
+      'graphemeCount': null,
+      'frequencies': null
+    };
+  }
+  final counts = <String, int>{};
+  for (final cluster in clusters) {
+    counts[cluster] = (counts[cluster] ?? 0) + 1;
+  }
+  return {
+    'original': text,
+    'status': 'observed',
+    'graphemeCount': clusters.length,
+    'frequencies': counts.entries
+        .map((entry) => {'grapheme': entry.key, 'count': entry.value})
+        .toList()
+  };
+}
+
 double _deterministicLog2(double probability) {
   var x = probability;
   var exponent = 0;

@@ -133,6 +133,30 @@ def inspect_graphemes(text: str) -> dict:
 inspectGraphemes = inspect_graphemes
 
 
+def inspect_grapheme_frequencies(text: str) -> dict:
+    """Count original extended grapheme clusters in first-appearance order."""
+    clusters = inspect_graphemes(text)['clusters']
+    if clusters is None:
+        return {
+            'original': text,
+            'status': 'unavailable',
+            'graphemeCount': None,
+            'frequencies': None,
+        }
+    counts = {}
+    for cluster in clusters:
+        counts[cluster] = counts.get(cluster, 0) + 1
+    return {
+        'original': text,
+        'status': 'observed',
+        'graphemeCount': len(clusters),
+        'frequencies': [{'grapheme': cluster, 'count': count} for cluster, count in counts.items()],
+    }
+
+
+inspectGraphemeFrequencies = inspect_grapheme_frequencies
+
+
 def _deterministic_log2(probability: float) -> float:
     """Use fixed-order binary64 arithmetic for probabilities in (0, 1]."""
     x = probability
@@ -251,11 +275,13 @@ def inspect_moving_average_ttr(tokens: list[str], window_size: int) -> dict:
 inspectMovingAverageTtr = inspect_moving_average_ttr
 
 __all__ = [
+    'inspectGraphemeFrequencies',
     'inspectGraphemes',
     'inspectMovingAverageTtr',
     'inspectScalarFrequencies',
     'inspectTokenStatistics',
     'inspectUnicodeScalars',
+    'inspect_grapheme_frequencies',
     'inspect_graphemes',
     'inspect_moving_average_ttr',
     'inspect_scalar_frequencies',

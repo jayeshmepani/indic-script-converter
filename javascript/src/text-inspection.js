@@ -111,6 +111,23 @@ export function inspectGraphemes(text) {
 
 export const inspect_graphemes = inspectGraphemes;
 
+/** Count original extended grapheme clusters in first-appearance order. */
+export function inspectGraphemeFrequencies(text) {
+    const { clusters } = inspectGraphemes(text);
+    if (clusters === null) {
+        return { original: text, status: 'unavailable', graphemeCount: null, frequencies: null };
+    }
+    const counts = new Map();
+    for (const cluster of clusters) counts.set(cluster, (counts.get(cluster) ?? 0) + 1);
+    return {
+        original: text,
+        status: 'observed',
+        graphemeCount: clusters.length,
+        frequencies: Array.from(counts, ([grapheme, count]) => ({ grapheme, count })),
+    };
+}
+export const inspect_grapheme_frequencies = inspectGraphemeFrequencies;
+
 // Range reduction followed by the atanh series gives the same operation order
 // on each runtime. Inputs here are probabilities in (0, 1].
 function deterministicLog2(probability) {
