@@ -186,3 +186,56 @@ Map<String, Object?> transitionEntropyFromStates(List<String> units) {
     'smoothing': 'none'
   };
 }
+
+/// Additive smoothing of caller-supplied nonnegative cue weights.
+Map<String, Object?> smoothedDistribution(List<num> weights, num alpha) {
+  if (!alpha.isFinite ||
+      alpha < 0 ||
+      weights.any((x) => !x.isFinite || x < 0)) {
+    throw ArgumentError('Weights and alpha must be finite nonnegative numbers');
+  }
+  var evidenceScale = 0.0;
+  for (final x in weights) {
+    evidenceScale = math.max(evidenceScale, x.toDouble());
+  }
+  var evidenceSum = 0.0;
+  if (evidenceScale > 0) {
+    for (final x in weights) {
+      evidenceSum += x / evidenceScale;
+    }
+  }
+  final scale = math.max(evidenceScale, alpha.toDouble());
+  final probabilities = List<double?>.filled(weights.length, null);
+  final underflow = <int>[];
+  double? denominator;
+  var reason = evidenceScale > 0 ? null : 'No cue evidence';
+  if (evidenceScale > 0) {
+    final nums = weights.map((x) => x / scale + alpha / scale).toList();
+    denominator = nums.fold<double>(0, (a, b) => a + b);
+    for (var i = 0; i < nums.length; i++) {
+      final p = nums[i] / denominator;
+      if (p == 0 && (weights[i] > 0 || alpha > 0)) {
+        underflow.add(i);
+      } else {
+        probabilities[i] = p;
+      }
+    }
+    if (underflow.isNotEmpty) {
+      reason = 'Positive probabilities underflow binary64';
+    }
+  }
+  return {
+    'kind': reason == null ? 'observed' : 'unavailable',
+    'reason': reason,
+    'probabilities': probabilities,
+    'underflowIndices': underflow,
+    'weights': weights,
+    'alpha': alpha,
+    'classCount': weights.length,
+    'evidenceScale': evidenceScale,
+    'scaledEvidenceTotal': evidenceSum,
+    'normalizationScale': scale,
+    'scaledDenominator': denominator,
+    'unit': 'probability'
+  };
+}

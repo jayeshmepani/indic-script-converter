@@ -33,6 +33,7 @@ from .ngrams import (
 from .pmi import (
     conditional_entropy,
     pointwise_mutual_information,
+    smoothed_distribution,
     surprisal_perplexity,
     transition_entropy,
     transition_entropy_from_states,
@@ -73,6 +74,7 @@ __all__ = [
     'rouge_n_jackknife_recall',
     'rouge_n_pooled_recall',
     'rouge_n_scores',
+    'smoothed_distribution',
     'surprisal_perplexity',
     'transition_entropy',
     'transition_entropy_from_states',

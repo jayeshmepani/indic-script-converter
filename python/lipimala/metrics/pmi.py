@@ -168,3 +168,50 @@ def transition_entropy_from_states(units: list[str]) -> dict:
         'unit': 'bits per transition',
         'smoothing': 'none',
     }
+
+
+def smoothed_distribution(weights: list[float], alpha: float) -> dict:
+    """Apply symmetric additive smoothing only when positive cue evidence exists."""
+    if not isinstance(weights, list):
+        raise TypeError('Weights must be a list of finite nonnegative numbers')
+    for x in [*weights, alpha]:
+        if type(x) not in (int, float):
+            raise TypeError('Weights and alpha must be finite nonnegative numbers')
+        try:
+            finite = math.isfinite(x)
+        except OverflowError as error:
+            raise ValueError('Weights and alpha must be finite nonnegative numbers') from error
+        if not finite or x < 0:
+            raise ValueError('Weights and alpha must be finite nonnegative numbers')
+    evidence_scale = max(weights, default=0.0)
+    evidence_sum = sum(x / evidence_scale for x in weights) if evidence_scale else 0.0
+    scale = max(evidence_scale, alpha)
+    probabilities = [None] * len(weights)
+    underflow = []
+    denominator = None
+    reason = 'No cue evidence' if not evidence_scale else None
+    if evidence_scale:
+        numerators = [x / scale + alpha / scale for x in weights]
+        denominator = sum(numerators)
+        for i, numerator in enumerate(numerators):
+            probability = numerator / denominator
+            if probability == 0 and (weights[i] > 0 or alpha > 0):
+                underflow.append(i)
+            else:
+                probabilities[i] = probability
+        if underflow:
+            reason = 'Positive probabilities underflow binary64'
+    return {
+        'kind': 'observed' if reason is None else 'unavailable',
+        'reason': reason,
+        'probabilities': probabilities,
+        'underflowIndices': underflow,
+        'weights': weights,
+        'alpha': alpha,
+        'classCount': len(weights),
+        'evidenceScale': evidence_scale,
+        'scaledEvidenceTotal': evidence_sum,
+        'normalizationScale': scale,
+        'scaledDenominator': denominator,
+        'unit': 'probability',
+    }

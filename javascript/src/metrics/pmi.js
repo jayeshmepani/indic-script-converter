@@ -178,3 +178,47 @@ export function transitionEntropyFromStates(units) {
     };
 }
 export const transition_entropy_from_states = transitionEntropyFromStates;
+
+/** Additive smoothing of caller-supplied nonnegative cue weights. */
+export function smoothedDistribution(weights, alpha) {
+    if (
+        !Array.isArray(weights) ||
+        [...weights, alpha].some((x) => typeof x !== 'number' || !Number.isFinite(x) || x < 0)
+    ) {
+        throw new RangeError('Weights and alpha must be finite nonnegative numbers');
+    }
+    let evidenceScale = 0;
+    for (const x of weights) evidenceScale = Math.max(evidenceScale, x);
+    let evidenceSum = 0;
+    if (evidenceScale) for (const x of weights) evidenceSum += x / evidenceScale;
+    const scale = Math.max(evidenceScale, alpha),
+        probabilities = Array(weights.length).fill(null),
+        underflow = [];
+    let denominator = null,
+        reason = evidenceScale ? null : 'No cue evidence';
+    if (evidenceScale) {
+        const nums = weights.map((x) => x / scale + alpha / scale);
+        denominator = nums.reduce((a, b) => a + b, 0);
+        nums.forEach((num, i) => {
+            const p = num / denominator;
+            if (p === 0 && (weights[i] > 0 || alpha > 0)) underflow.push(i);
+            else probabilities[i] = p;
+        });
+        if (underflow.length) reason = 'Positive probabilities underflow binary64';
+    }
+    return {
+        kind: reason === null ? 'observed' : 'unavailable',
+        reason,
+        probabilities,
+        underflowIndices: underflow,
+        weights,
+        alpha,
+        classCount: weights.length,
+        evidenceScale,
+        scaledEvidenceTotal: evidenceSum,
+        normalizationScale: scale,
+        scaledDenominator: denominator,
+        unit: 'probability',
+    };
+}
+export const smoothed_distribution = smoothedDistribution;
