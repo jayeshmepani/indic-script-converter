@@ -38,8 +38,8 @@ Map<String, Object?> ngramNovelty(
   final reason = total == 0
       ? 'No generated n-grams available'
       : referenceTotal == 0
-      ? 'No reference n-grams available'
-      : null;
+          ? 'No reference n-grams available'
+          : null;
   var novelCount = 0;
   if (reason == null) {
     final seen = <String>{};
@@ -165,8 +165,8 @@ Map<String, Object?> rougeNBestReference(
   final reason = scores.isEmpty
       ? 'No references supplied'
       : evaluated < scores.length
-      ? 'Reference n-grams unavailable'
-      : null;
+          ? 'Reference n-grams unavailable'
+          : null;
   double? value;
   List<int>? indices;
   if (reason == null) {
@@ -232,8 +232,7 @@ Map<String, Object?> rougeNJackknifeRecall(
 ) {
   final base = rougeNBestReference(candidate, references, n);
   final scores = base['pairwise']! as List<Map<String, Object?>>;
-  final reason =
-      base['reason'] ??
+  final reason = base['reason'] ??
       (scores.length < 2 ? 'At least two references required' : null);
   List<double>? leaveOneOut;
   double? value;
@@ -303,8 +302,8 @@ Map<String, Object?> corpusBleu(
     final lengths = refs.map((ref) => ref.length).toList()
       ..sort((a, b) {
         final cmp = (a - candidate.length).abs().compareTo(
-          (b - candidate.length).abs(),
-        );
+              (b - candidate.length).abs(),
+            );
         return cmp != 0 ? cmp : a.compareTo(b);
       });
     r += lengths.first;
