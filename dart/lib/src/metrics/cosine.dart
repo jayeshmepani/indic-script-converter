@@ -40,6 +40,7 @@ Map<String, Object?> weightedMeanVector(
     for (var j = 0; j < dimension; j++) {
       var valueScale = 0.0;
       var numerator = 0.0;
+      var correction = 0.0;
       for (var i = 0; i < vectors.length; i++) {
         if (weights[i] > 0) {
           valueScale = math.max(valueScale, vectors[i][j].toDouble().abs());
@@ -52,10 +53,15 @@ Map<String, Object?> weightedMeanVector(
             if (term == 0) {
               reason = 'Scaled nonzero contribution underflows binary64';
             }
-            numerator += term;
+            final updated = numerator + term;
+            correction += numerator.abs() >= term.abs()
+                ? (numerator - updated) + term
+                : (term - updated) + numerator;
+            numerator = updated;
           }
         }
       }
+      numerator += correction;
       final mean = (numerator / scaledWeightSum) * valueScale;
       if (reason != null || (numerator != 0 && mean == 0)) {
         reason = 'Scaled nonzero contribution underflows binary64';

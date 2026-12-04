@@ -34,7 +34,8 @@ export function weightedMeanVector(vectors, weights) {
         value = [];
         for (let j = 0; j < dimension; j++) {
             let valueScale = 0,
-                numerator = 0;
+                numerator = 0,
+                correction = 0;
             vectors.forEach((row, i) => {
                 if (weights[i]) valueScale = Math.max(valueScale, Math.abs(row[j]));
             });
@@ -44,10 +45,16 @@ export function weightedMeanVector(vectors, weights) {
                     if (weights[i] && row[j]) {
                         const term = (weights[i] / scale) * (row[j] / valueScale);
                         if (term === 0) reason = 'Scaled nonzero contribution underflows binary64';
-                        numerator += term;
+                        const updated = numerator + term;
+                        correction +=
+                            Math.abs(numerator) >= Math.abs(term)
+                                ? numerator - updated + term
+                                : term - updated + numerator;
+                        numerator = updated;
                     }
                 }
             }
+            numerator += correction;
             const mean = (numerator / scaledWeightSum) * valueScale;
             if (reason !== null || (numerator !== 0 && mean === 0)) {
                 reason = 'Scaled nonzero contribution underflows binary64';

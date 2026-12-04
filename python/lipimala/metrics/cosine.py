@@ -40,6 +40,7 @@ def weighted_mean_vector(vectors: list[list[float]], weights: list[float]) -> di
         for j in range(dimension):
             value_scale = max(abs(row[j]) for row, w in zip(vectors, weights, strict=True) if w)
             numerator = 0.0
+            correction = 0.0
             if value_scale:
                 for row, w in zip(vectors, weights, strict=True):
                     if w and row[j]:
@@ -47,7 +48,14 @@ def weighted_mean_vector(vectors: list[list[float]], weights: list[float]) -> di
                         if term == 0:
                             reason = 'Scaled nonzero contribution underflows binary64'
                             break
-                        numerator += term
+                        updated = numerator + term
+                        correction += (
+                            (numerator - updated) + term
+                            if abs(numerator) >= abs(term)
+                            else (term - updated) + numerator
+                        )
+                        numerator = updated
+            numerator += correction
             if reason is not None or (numerator and numerator / scaled_weight_sum == 0):
                 reason = 'Scaled nonzero contribution underflows binary64'
                 means = None
