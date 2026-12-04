@@ -110,3 +110,52 @@ export function adjacentCohesion(vectors) {
     };
 }
 export const adjacent_cohesion = adjacentCohesion;
+
+/** Mean absolute difference of equally ordered, already standardized features. */
+export function burrowsDelta(left, right) {
+    if (
+        !Array.isArray(left) ||
+        !Array.isArray(right) ||
+        [...left, ...right].some((x) => typeof x !== 'number')
+    ) {
+        throw new TypeError('Expected two arrays of finite numbers');
+    }
+    if (left.length !== right.length) throw new RangeError('Vector dimensions must match');
+    if ([...left, ...right].some((x) => !Number.isFinite(x))) {
+        throw new RangeError('Vector elements must be finite binary64 numbers');
+    }
+    const n = left.length;
+    if (!n) {
+        return {
+            kind: 'unavailable',
+            value: null,
+            reason: 'No common features',
+            dimension: 0,
+            scale: null,
+            scaledMean: null,
+            scaledByHalf: false,
+            unit: 'standardized feature',
+        };
+    }
+    let diffs = left.map((x, i) => Math.abs(x - right[i]));
+    const half = diffs.some((x) => !Number.isFinite(x));
+    if (half) diffs = left.map((x, i) => Math.abs(x / 2 - right[i] / 2));
+    let scale = 0;
+    for (const d of diffs) scale = Math.max(scale, d);
+    let mean = 0;
+    if (scale) for (const d of diffs) mean += d / scale / n;
+    let value = scale * mean;
+    if (half) value *= 2;
+    if (!Number.isFinite(value)) value = null;
+    return {
+        kind: value === null ? 'unavailable' : 'observed',
+        value,
+        reason: value === null ? 'Delta exceeds the finite numeric range' : null,
+        dimension: n,
+        scale,
+        scaledMean: mean,
+        scaledByHalf: half,
+        unit: 'standardized feature',
+    };
+}
+export const burrows_delta = burrowsDelta;

@@ -94,3 +94,55 @@ def adjacent_cohesion(vectors: list[list[float]]) -> dict:
         'comparisons': comparisons,
         'unit': 'adjacent vector pair',
     }
+
+
+def burrows_delta(left: list[float], right: list[float]) -> dict:
+    """Mean absolute difference of equally ordered, already standardized features."""
+    if not isinstance(left, list) or not isinstance(right, list):
+        raise TypeError('Expected two lists of finite numbers')
+    if len(left) != len(right):
+        raise ValueError('Vector dimensions must match')
+    for x in left + right:
+        if type(x) not in (int, float):
+            raise TypeError('Expected two lists of finite numbers')
+        try:
+            finite = math.isfinite(x)
+        except OverflowError as error:
+            raise ValueError('Vector elements must be finite binary64 numbers') from error
+        if not finite:
+            raise ValueError('Vector elements must be finite binary64 numbers')
+    n = len(left)
+    if not n:
+        return {
+            'kind': 'unavailable',
+            'value': None,
+            'reason': 'No common features',
+            'dimension': 0,
+            'scale': None,
+            'scaledMean': None,
+            'scaledByHalf': False,
+            'unit': 'standardized feature',
+        }
+    a = [float(x) for x in left]
+    b = [float(x) for x in right]
+    diffs = [abs(x - y) for x, y in zip(a, b, strict=True)]
+    half = any(not math.isfinite(d) for d in diffs)
+    if half:
+        diffs = [abs(x / 2 - y / 2) for x, y in zip(a, b, strict=True)]
+    scale = max(diffs)
+    mean = sum((d / scale) / n for d in diffs) if scale else 0.0
+    value = scale * mean
+    if half:
+        value *= 2
+    if not math.isfinite(value):
+        value = None
+    return {
+        'kind': 'observed' if value is not None else 'unavailable',
+        'value': value,
+        'reason': None if value is not None else 'Delta exceeds the finite numeric range',
+        'dimension': n,
+        'scale': scale,
+        'scaledMean': mean,
+        'scaledByHalf': half,
+        'unit': 'standardized feature',
+    }

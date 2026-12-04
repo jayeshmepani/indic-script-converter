@@ -11,7 +11,7 @@ from .cooccurrence import (
     cooccurrence_modularity,
     cooccurrence_pmi,
 )
-from .cosine import adjacent_cohesion, comparator_novelty, cosine_similarity
+from .cosine import adjacent_cohesion, burrows_delta, comparator_novelty, cosine_similarity
 from .dispersion import length_dispersion
 from .g2 import likelihood_ratio_g2
 from .hdd import hd_d
@@ -40,6 +40,7 @@ from .ranking import precision_at_k
 
 __all__ = [
     'adjacent_cohesion',
+    'burrows_delta',
     'comparator_novelty',
     'conditional_entropy',
     'constraint_information',

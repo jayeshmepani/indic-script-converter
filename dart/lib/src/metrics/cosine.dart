@@ -104,3 +104,57 @@ Map<String, Object?> adjacentCohesion(List<List<num>> vectors) {
     'unit': 'adjacent vector pair',
   };
 }
+
+/// Mean absolute difference of equally ordered, already standardized features.
+Map<String, Object?> burrowsDelta(List<num> left, List<num> right) {
+  if (left.length != right.length) {
+    throw ArgumentError('Vector dimensions must match');
+  }
+  if ([...left, ...right].any((x) => !x.isFinite)) {
+    throw ArgumentError('Vector elements must be finite binary64 numbers');
+  }
+  final n = left.length;
+  if (n == 0) {
+    return {
+      'kind': 'unavailable',
+      'value': null,
+      'reason': 'No common features',
+      'dimension': 0,
+      'scale': null,
+      'scaledMean': null,
+      'scaledByHalf': false,
+      'unit': 'standardized feature'
+    };
+  }
+  var diffs = List<double>.generate(
+      n, (i) => (left[i].toDouble() - right[i].toDouble()).abs());
+  final half = diffs.any((d) => !d.isFinite);
+  if (half) {
+    diffs = List<double>.generate(n, (i) => (left[i] / 2 - right[i] / 2).abs());
+  }
+  var scale = 0.0;
+  for (final d in diffs) {
+    scale = math.max(scale, d);
+  }
+  var mean = 0.0;
+  if (scale > 0) {
+    for (final d in diffs) {
+      mean += (d / scale) / n;
+    }
+  }
+  var value = scale * mean;
+  if (half) {
+    value *= 2;
+  }
+  final finite = value.isFinite;
+  return {
+    'kind': finite ? 'observed' : 'unavailable',
+    'value': finite ? value : null,
+    'reason': finite ? null : 'Delta exceeds the finite numeric range',
+    'dimension': n,
+    'scale': scale,
+    'scaledMean': mean,
+    'scaledByHalf': half,
+    'unit': 'standardized feature'
+  };
+}
