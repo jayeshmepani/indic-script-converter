@@ -75,6 +75,39 @@ Map<String, Object?> conditionalEntropy(List<List<int>> counts) {
   };
 }
 
+/// Mutual information I(X;Y) = H(Y) - H(Y|X) for joint counts.
+Map<String, Object?> mutualInformation(List<List<int>> counts) {
+  final report = conditionalEntropy(counts);
+  final total = report['totalCount']! as int;
+  final columns = List<int>.filled(counts.isEmpty ? 0 : counts.first.length, 0);
+  for (final row in counts) {
+    for (var i = 0; i < row.length; i++) {
+      columns[i] += row[i];
+    }
+  }
+  double? entropy;
+  if (total > 0) {
+    entropy = 0;
+    for (final n in columns) {
+      if (n > 0) {
+        entropy = entropy! - (n / total) * math.log(n / total) / math.ln2;
+      }
+    }
+  }
+  return {
+    'kind': report['kind'],
+    'value': total > 0 ? entropy! - (report['value']! as double) : null,
+    'reason': report['reason'],
+    'totalCount': total,
+    'rowTotals': report['rowTotals'],
+    'columnTotals': columns,
+    'entropyY': entropy,
+    'conditionalEntropyYGivenX': report['value'],
+    'unit': 'bits',
+    'smoothing': 'none'
+  };
+}
+
 /// Surprisal and perplexity for caller-supplied conditional probabilities.
 Map<String, Object?> surprisalPerplexity(List<num> probabilities) {
   if (probabilities.any((p) => !p.isFinite || p < 0 || p > 1)) {

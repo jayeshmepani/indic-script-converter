@@ -67,6 +67,26 @@ def conditional_entropy(counts: list[list[int]]) -> dict:
     }
 
 
+def mutual_information(counts: list[list[int]]) -> dict:
+    """I(X;Y) = H(Y) - H(Y|X) for caller-supplied joint counts."""
+    report = conditional_entropy(counts)
+    total = report['totalCount']
+    columns = [sum(row[i] for row in counts) for i in range(len(counts[0]) if counts else 0)]
+    entropy = -sum((n / total) * math.log2(n / total) for n in columns if n) if total else None
+    return {
+        'kind': report['kind'],
+        'value': entropy - report['value'] if total else None,
+        'reason': report['reason'],
+        'totalCount': total,
+        'rowTotals': report['rowTotals'],
+        'columnTotals': columns,
+        'entropyY': entropy,
+        'conditionalEntropyYGivenX': report['value'],
+        'unit': 'bits',
+        'smoothing': 'none',
+    }
+
+
 def surprisal_perplexity(probabilities: list[float]) -> dict:
     """Score supplied conditional probabilities; model and tokenization are caller-defined."""
     if not isinstance(probabilities, list) or any(

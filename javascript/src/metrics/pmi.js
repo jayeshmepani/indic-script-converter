@@ -66,6 +66,29 @@ export function conditionalEntropy(counts) {
 }
 export const conditional_entropy = conditionalEntropy;
 
+export function mutualInformation(counts) {
+    const report = conditionalEntropy(counts),
+        total = report.totalCount,
+        columns = Array(counts.length ? counts[0].length : 0).fill(0);
+    for (const row of counts) row.forEach((n, i) => (columns[i] += n));
+    const entropy = total
+        ? columns.reduce((sum, n) => (n ? sum - (n / total) * Math.log2(n / total) : sum), 0)
+        : null;
+    return {
+        kind: report.kind,
+        value: total ? entropy - report.value : null,
+        reason: report.reason,
+        totalCount: total,
+        rowTotals: report.rowTotals,
+        columnTotals: columns,
+        entropyY: entropy,
+        conditionalEntropyYGivenX: report.value,
+        unit: 'bits',
+        smoothing: 'none',
+    };
+}
+export const mutual_information = mutualInformation;
+
 export function surprisalPerplexity(probabilities) {
     if (
         !Array.isArray(probabilities) ||

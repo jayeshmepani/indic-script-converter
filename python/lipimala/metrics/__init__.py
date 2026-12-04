@@ -32,6 +32,7 @@ from .ngrams import (
 )
 from .pmi import (
     conditional_entropy,
+    mutual_information,
     pointwise_mutual_information,
     smoothed_distribution,
     surprisal_perplexity,
@@ -64,6 +65,7 @@ __all__ = [
     'likelihood_ratio_g2',
     'maas_a_squared',
     'mtld',
+    'mutual_information',
     'ndcg_at_k',
     'ngram_novelty',
     'ngram_statistics',
