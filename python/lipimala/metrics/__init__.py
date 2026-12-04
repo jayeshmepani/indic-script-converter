@@ -30,7 +30,12 @@ from .ngrams import (
     rouge_n_pooled_recall,
     rouge_n_scores,
 )
-from .pmi import conditional_entropy, pointwise_mutual_information, surprisal_perplexity
+from .pmi import (
+    conditional_entropy,
+    pointwise_mutual_information,
+    surprisal_perplexity,
+    transition_entropy,
+)
 from .ranking import precision_at_k
 
 __all__ = [
@@ -66,4 +71,5 @@ __all__ = [
     'rouge_n_pooled_recall',
     'rouge_n_scores',
     'surprisal_perplexity',
+    'transition_entropy',
 ]

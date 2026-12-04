@@ -99,3 +99,28 @@ export function surprisalPerplexity(probabilities) {
     };
 }
 export const surprisal_perplexity = surprisalPerplexity;
+
+/** First-order transition entropy from a square state-by-state count matrix. */
+export function transitionEntropy(counts) {
+    const report = conditionalEntropy(counts);
+    if (counts.some((row) => row.length !== counts.length)) {
+        throw new RangeError('Transition-count matrix must be square');
+    }
+    const total = report.totalCount,
+        rows = report.rowTotals;
+    return {
+        kind: report.kind,
+        value: report.value,
+        reason: total ? null : 'No transitions supplied',
+        totalCount: total,
+        rowTotals: rows,
+        counts,
+        startProportions: rows.map((n) => (total ? n / total : null)),
+        transitionProbabilities: counts.map((row, i) =>
+            row.map((n) => (rows[i] ? n / rows[i] : null)),
+        ),
+        unit: 'bits per transition',
+        smoothing: 'none',
+    };
+}
+export const transition_entropy = transitionEntropy;

@@ -107,3 +107,26 @@ Map<String, Object?> surprisalPerplexity(List<num> probabilities) {
     'probabilities': probabilities
   };
 }
+
+/// First-order transition entropy from a square state-by-state count matrix.
+Map<String, Object?> transitionEntropy(List<List<int>> counts) {
+  final report = conditionalEntropy(counts);
+  if (counts.any((row) => row.length != counts.length)) {
+    throw RangeError('Transition-count matrix must be square');
+  }
+  final total = report['totalCount']! as int;
+  final rows = report['rowTotals']! as List<int>;
+  return {
+    'kind': report['kind'],
+    'value': report['value'],
+    'reason': total > 0 ? null : 'No transitions supplied',
+    'totalCount': total,
+    'rowTotals': rows,
+    'counts': counts,
+    'startProportions': rows.map((n) => total > 0 ? n / total : null).toList(),
+    'transitionProbabilities': List.generate(counts.length,
+        (i) => counts[i].map((n) => rows[i] > 0 ? n / rows[i] : null).toList()),
+    'unit': 'bits per transition',
+    'smoothing': 'none'
+  };
+}

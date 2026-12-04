@@ -96,3 +96,27 @@ def surprisal_perplexity(probabilities: list[float]) -> dict:
         'zeroProbabilityCount': zero_count,
         'probabilities': probabilities,
     }
+
+
+def transition_entropy(counts: list[list[int]]) -> dict:
+    """First-order transition entropy from a square state-by-state count matrix."""
+    report = conditional_entropy(counts)
+    n = len(counts)
+    if any(len(row) != n for row in counts):
+        raise ValueError('Transition-count matrix must be square')
+    total = report['totalCount']
+    rows = report['rowTotals']
+    return {
+        'kind': report['kind'],
+        'value': report['value'],
+        'reason': None if total else 'No transitions supplied',
+        'totalCount': total,
+        'rowTotals': rows,
+        'counts': counts,
+        'startProportions': [row / total if total else None for row in rows],
+        'transitionProbabilities': [
+            [value / rows[i] if rows[i] else None for value in row] for i, row in enumerate(counts)
+        ],
+        'unit': 'bits per transition',
+        'smoothing': 'none',
+    }
