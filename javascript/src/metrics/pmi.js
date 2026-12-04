@@ -63,3 +63,39 @@ export function conditionalEntropy(counts) {
     };
 }
 export const conditional_entropy = conditionalEntropy;
+
+export function surprisalPerplexity(probabilities) {
+    if (
+        !Array.isArray(probabilities) ||
+        Array.from(probabilities).some(
+            (p) => typeof p !== 'number' || !Number.isFinite(p) || p < 0 || p > 1,
+        )
+    ) {
+        throw new RangeError('Probabilities must be finite numbers in [0, 1]');
+    }
+    const values = probabilities.map((p) => (p > 0 ? -Math.log2(p) : null)),
+        zeroCount = probabilities.filter((p) => p === 0).length;
+    let value = null,
+        reason = probabilities.length ? null : 'No conditional probabilities supplied';
+    if (zeroCount) {
+        reason = 'Zero probability implies infinite perplexity';
+    } else if (probabilities.length) {
+        value = Math.exp(
+            probabilities.reduce((sum, p) => sum - Math.log(p) / probabilities.length, 0),
+        );
+        if (!Number.isFinite(value)) {
+            value = null;
+            reason = 'Perplexity exceeds the finite numeric range';
+        }
+    }
+    return {
+        kind: value === null ? 'unavailable' : 'observed',
+        value,
+        reason,
+        surprisalBits: values,
+        count: probabilities.length,
+        zeroProbabilityCount: zeroCount,
+        probabilities,
+    };
+}
+export const surprisal_perplexity = surprisalPerplexity;

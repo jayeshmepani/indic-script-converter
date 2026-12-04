@@ -65,3 +65,34 @@ def conditional_entropy(counts: list[list[int]]) -> dict:
         'unit': 'bits',
         'smoothing': 'none',
     }
+
+
+def surprisal_perplexity(probabilities: list[float]) -> dict:
+    """Score supplied conditional probabilities; model and tokenization are caller-defined."""
+    if not isinstance(probabilities, list) or any(
+        type(p) not in (int, float) or not math.isfinite(p) or p < 0 or p > 1 for p in probabilities
+    ):
+        raise ValueError('Probabilities must be finite numbers in [0, 1]')
+    values = [-math.log2(p) if p > 0 else None for p in probabilities]
+    zero_count = sum(p == 0 for p in probabilities)
+    value = None
+    reason = 'No conditional probabilities supplied' if not probabilities else None
+    if zero_count:
+        reason = 'Zero probability implies infinite perplexity'
+    elif probabilities:
+        try:
+            value = math.exp(sum(-math.log(p) / len(probabilities) for p in probabilities))
+        except OverflowError:
+            reason = 'Perplexity exceeds the finite numeric range'
+        if value is not None and not math.isfinite(value):
+            value = None
+            reason = 'Perplexity exceeds the finite numeric range'
+    return {
+        'kind': 'observed' if value is not None else 'unavailable',
+        'value': value,
+        'reason': reason,
+        'surprisalBits': values,
+        'count': len(probabilities),
+        'zeroProbabilityCount': zero_count,
+        'probabilities': probabilities,
+    }

@@ -72,3 +72,38 @@ Map<String, Object?> conditionalEntropy(List<List<int>> counts) {
     'smoothing': 'none'
   };
 }
+
+/// Surprisal and perplexity for caller-supplied conditional probabilities.
+Map<String, Object?> surprisalPerplexity(List<num> probabilities) {
+  if (probabilities.any((p) => !p.isFinite || p < 0 || p > 1)) {
+    throw RangeError('Probabilities must be finite numbers in [0, 1]');
+  }
+  final values =
+      probabilities.map((p) => p > 0 ? -math.log(p) / math.ln2 : null).toList();
+  final zeros = probabilities.where((p) => p == 0).length;
+  double? value;
+  var reason =
+      probabilities.isEmpty ? 'No conditional probabilities supplied' : null;
+  if (zeros > 0) {
+    reason = 'Zero probability implies infinite perplexity';
+  } else if (probabilities.isNotEmpty) {
+    var sum = 0.0;
+    for (final p in probabilities) {
+      sum -= math.log(p) / probabilities.length;
+    }
+    value = math.exp(sum);
+    if (!value.isFinite) {
+      value = null;
+      reason = 'Perplexity exceeds the finite numeric range';
+    }
+  }
+  return {
+    'kind': value == null ? 'unavailable' : 'observed',
+    'value': value,
+    'reason': reason,
+    'surprisalBits': values,
+    'count': probabilities.length,
+    'zeroProbabilityCount': zeros,
+    'probabilities': probabilities
+  };
+}
