@@ -45,6 +45,7 @@ export {
 export { comparatorNovelty, comparator_novelty } from './metrics/cosine.js';
 
 export { adjacentCohesion, adjacent_cohesion } from './metrics/cosine.js';
+export { weightedMeanVector, weighted_mean_vector } from './metrics/cosine.js';
 
 export * from './phonology/edit-distance.js';
 

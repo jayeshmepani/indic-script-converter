@@ -1,5 +1,91 @@
 import 'dart:math' as math;
 
+/// Average finite vectors with nonnegative caller-supplied weights.
+Map<String, Object?> weightedMeanVector(
+    List<List<num>> vectors, List<num> weights) {
+  if (vectors.length != weights.length) {
+    throw ArgumentError('Expected equally sized vector and weight lists');
+  }
+  final dimension = vectors.isEmpty ? 0 : vectors.first.length;
+  if (vectors.any((row) => row.length != dimension)) {
+    throw ArgumentError('Vector dimensions must match');
+  }
+  if (weights.any((w) => !w.isFinite || w < 0) ||
+      vectors.any((row) => row.any((x) => !x.isFinite))) {
+    throw ArgumentError('Values must be finite and weights nonnegative');
+  }
+  var scale = 0.0;
+  for (final w in weights) {
+    scale = math.max(scale, w.toDouble());
+  }
+  var scaledWeightSum = 0.0;
+  if (scale > 0) {
+    for (final w in weights) {
+      scaledWeightSum += w / scale;
+    }
+  }
+  var reason = scale == 0
+      ? 'No positive weight'
+      : dimension == 0
+          ? 'No vector dimensions'
+          : null;
+  if (reason == null && weights.any((w) => w > 0 && w / scale == 0)) {
+    reason = 'Scaled nonzero contribution underflows binary64';
+  }
+  List<double>? value;
+  final dimensionScales = <double>[];
+  final scaledNumerators = <double>[];
+  if (reason == null) {
+    value = [];
+    for (var j = 0; j < dimension; j++) {
+      var valueScale = 0.0;
+      var numerator = 0.0;
+      for (var i = 0; i < vectors.length; i++) {
+        if (weights[i] > 0) {
+          valueScale = math.max(valueScale, vectors[i][j].toDouble().abs());
+        }
+      }
+      if (valueScale > 0) {
+        for (var i = 0; i < vectors.length; i++) {
+          if (weights[i] > 0 && vectors[i][j] != 0) {
+            final term = (weights[i] / scale) * (vectors[i][j] / valueScale);
+            if (term == 0) {
+              reason = 'Scaled nonzero contribution underflows binary64';
+            }
+            numerator += term;
+          }
+        }
+      }
+      final mean = (numerator / scaledWeightSum) * valueScale;
+      if (reason != null || (numerator != 0 && mean == 0)) {
+        reason = 'Scaled nonzero contribution underflows binary64';
+        value = null;
+        break;
+      }
+      value!.add(mean);
+      dimensionScales.add(valueScale);
+      scaledNumerators.add(numerator);
+    }
+    if (value != null && value.any((x) => !x.isFinite)) {
+      value = null;
+      reason = 'Computed result exceeds finite binary64 range';
+    }
+  }
+  return {
+    'kind': reason == null ? 'observed' : 'unavailable',
+    'reason': reason,
+    'value': value,
+    'vectorCount': vectors.length,
+    'dimension': dimension,
+    'weights': weights,
+    'weightScale': scale,
+    'scaledWeightSum': scaledWeightSum,
+    'dimensionScales': dimensionScales,
+    'scaledNumerators': scaledNumerators,
+    'unit': 'caller-supplied feature vector'
+  };
+}
+
 /// Cosine similarity for caller-supplied finite feature vectors.
 Map<String, Object?> cosineSimilarity(List<num> left, List<num> right) {
   if (left.length != right.length) {

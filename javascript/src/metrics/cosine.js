@@ -1,3 +1,84 @@
+/** Average finite vectors with nonnegative caller-supplied weights. */
+export function weightedMeanVector(vectors, weights) {
+    if (
+        !Array.isArray(vectors) ||
+        !Array.isArray(weights) ||
+        vectors.length !== weights.length ||
+        Array.from(vectors).some((v) => !Array.isArray(v))
+    ) {
+        throw new RangeError('Expected equally sized vector and weight lists');
+    }
+    const dimension = vectors.length ? vectors[0].length : 0;
+    if (vectors.some((row) => row.length !== dimension)) {
+        throw new RangeError('Vector dimensions must match');
+    }
+    if (
+        [...weights, ...vectors.flatMap((row) => Array.from(row))].some(
+            (x) => typeof x !== 'number' || !Number.isFinite(x),
+        ) ||
+        weights.some((w) => w < 0)
+    ) {
+        throw new RangeError('Values must be finite and weights nonnegative');
+    }
+    let scale = 0;
+    for (const weight of weights) scale = Math.max(scale, weight);
+    const scaledWeightSum = scale ? weights.reduce((sum, w) => sum + w / scale, 0) : 0;
+    const dimensionScales = [],
+        scaledNumerators = [];
+    let value = null,
+        reason = !scale ? 'No positive weight' : !dimension ? 'No vector dimensions' : null;
+    if (reason === null && weights.some((w) => w > 0 && w / scale === 0)) {
+        reason = 'Scaled nonzero contribution underflows binary64';
+    }
+    if (reason === null) {
+        value = [];
+        for (let j = 0; j < dimension; j++) {
+            let valueScale = 0,
+                numerator = 0;
+            vectors.forEach((row, i) => {
+                if (weights[i]) valueScale = Math.max(valueScale, Math.abs(row[j]));
+            });
+            if (valueScale) {
+                for (let i = 0; i < vectors.length; i++) {
+                    const row = vectors[i];
+                    if (weights[i] && row[j]) {
+                        const term = (weights[i] / scale) * (row[j] / valueScale);
+                        if (term === 0) reason = 'Scaled nonzero contribution underflows binary64';
+                        numerator += term;
+                    }
+                }
+            }
+            const mean = (numerator / scaledWeightSum) * valueScale;
+            if (reason !== null || (numerator !== 0 && mean === 0)) {
+                reason = 'Scaled nonzero contribution underflows binary64';
+                value = null;
+                break;
+            }
+            value.push(mean);
+            dimensionScales.push(valueScale);
+            scaledNumerators.push(numerator);
+        }
+        if (value !== null && value.some((x) => !Number.isFinite(x))) {
+            value = null;
+            reason = 'Computed result exceeds finite binary64 range';
+        }
+    }
+    return {
+        kind: reason === null ? 'observed' : 'unavailable',
+        reason,
+        value,
+        vectorCount: vectors.length,
+        dimension,
+        weights,
+        weightScale: scale,
+        scaledWeightSum,
+        dimensionScales,
+        scaledNumerators,
+        unit: 'caller-supplied feature vector',
+    };
+}
+export const weighted_mean_vector = weightedMeanVector;
+
 /** Cosine similarity for caller-supplied finite feature vectors. */
 export function cosineSimilarity(left, right) {
     if (

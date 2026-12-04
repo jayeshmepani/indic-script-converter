@@ -3,6 +3,81 @@
 import math
 
 
+def weighted_mean_vector(vectors: list[list[float]], weights: list[float]) -> dict:
+    """Average finite vectors with nonnegative caller-supplied weights."""
+    if (
+        not isinstance(vectors, list)
+        or not isinstance(weights, list)
+        or len(vectors) != len(weights)
+    ):
+        raise ValueError('Expected equally sized vector and weight lists')
+    if any(not isinstance(row, list) for row in vectors):
+        raise ValueError('Vectors must be lists')
+    dimension = len(vectors[0]) if vectors else 0
+    if any(len(row) != dimension for row in vectors):
+        raise ValueError('Vector dimensions must match')
+    for value in [*weights, *(x for row in vectors for x in row)]:
+        if type(value) not in (int, float):
+            raise ValueError('Values must be finite numbers')
+        try:
+            finite = math.isfinite(value)
+        except OverflowError as error:
+            raise ValueError('Values must be finite numbers') from error
+        if not finite:
+            raise ValueError('Values must be finite numbers')
+    if any(w < 0 for w in weights):
+        raise ValueError('Weights must be nonnegative')
+    scale = max(weights, default=0)
+    scaled_weight_sum = sum(w / scale for w in weights) if scale else 0.0
+    means, dimension_scales, numerators = None, [], []
+    reason = (
+        'No positive weight' if not scale else 'No vector dimensions' if not dimension else None
+    )
+    if reason is None and any(w and w / scale == 0 for w in weights):
+        reason = 'Scaled nonzero contribution underflows binary64'
+    if reason is None:
+        means = []
+        for j in range(dimension):
+            value_scale = max(abs(row[j]) for row, w in zip(vectors, weights, strict=True) if w)
+            numerator = 0.0
+            if value_scale:
+                for row, w in zip(vectors, weights, strict=True):
+                    if w and row[j]:
+                        term = (w / scale) * (row[j] / value_scale)
+                        if term == 0:
+                            reason = 'Scaled nonzero contribution underflows binary64'
+                            break
+                        numerator += term
+            if reason is not None or (numerator and numerator / scaled_weight_sum == 0):
+                reason = 'Scaled nonzero contribution underflows binary64'
+                means = None
+                break
+            mean = (numerator / scaled_weight_sum) * value_scale
+            if numerator and mean == 0:
+                reason = 'Scaled nonzero contribution underflows binary64'
+                means = None
+                break
+            means.append(mean)
+            dimension_scales.append(value_scale)
+            numerators.append(numerator)
+        if means is not None and any(not math.isfinite(x) for x in means):
+            means = None
+            reason = 'Computed result exceeds finite binary64 range'
+    return {
+        'kind': 'observed' if reason is None else 'unavailable',
+        'reason': reason,
+        'value': means,
+        'vectorCount': len(vectors),
+        'dimension': dimension,
+        'weights': weights,
+        'weightScale': scale,
+        'scaledWeightSum': scaled_weight_sum,
+        'dimensionScales': dimension_scales,
+        'scaledNumerators': numerators,
+        'unit': 'caller-supplied feature vector',
+    }
+
+
 def cosine_similarity(left: list[float], right: list[float]) -> dict:
     """Compute cosine with per-vector scaling to reduce overflow."""
     if not isinstance(left, list) or not isinstance(right, list):

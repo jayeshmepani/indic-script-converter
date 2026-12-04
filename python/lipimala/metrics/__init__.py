@@ -11,7 +11,13 @@ from .cooccurrence import (
     cooccurrence_modularity,
     cooccurrence_pmi,
 )
-from .cosine import adjacent_cohesion, burrows_delta, comparator_novelty, cosine_similarity
+from .cosine import (
+    adjacent_cohesion,
+    burrows_delta,
+    comparator_novelty,
+    cosine_similarity,
+    weighted_mean_vector,
+)
 from .dispersion import length_dispersion
 from .g2 import likelihood_ratio_g2
 from .hdd import hd_d
@@ -82,4 +88,5 @@ __all__ = [
     'surprisal_perplexity',
     'transition_entropy',
     'transition_entropy_from_states',
+    'weighted_mean_vector',
 ]
