@@ -108,6 +108,51 @@ Map<String, Object?> mutualInformation(List<List<int>> counts) {
   };
 }
 
+/// Jensen–Shannon divergence of two empirical distributions, in bits.
+Map<String, Object?> jensenShannonDivergence(
+    List<int> pCounts, List<int> qCounts) {
+  final report = conditionalEntropy([pCounts, qCounts]);
+  final totals = report['rowTotals']! as List<int>;
+  final pTotal = totals[0];
+  final qTotal = totals[1];
+  double? hp;
+  double? hq;
+  double? hm;
+  double? value;
+  if (pTotal > 0 && qTotal > 0) {
+    final p = pCounts.map((n) => n / pTotal).toList();
+    final q = qCounts.map((n) => n / qTotal).toList();
+    double entropy(List<double> values) {
+      var sum = 0.0;
+      for (final x in values) {
+        if (x > 0) {
+          sum -= x * math.log(x) / math.ln2;
+        }
+      }
+      return sum;
+    }
+
+    hp = entropy(p);
+    hq = entropy(q);
+    hm = entropy(List.generate(p.length, (i) => (p[i] + q[i]) / 2));
+    value = hm - (hp + hq) / 2;
+  }
+  return {
+    'kind': value == null ? 'unavailable' : 'observed',
+    'reason': value == null ? 'Both samples require positive evidence' : null,
+    'value': value,
+    'pCounts': pCounts,
+    'qCounts': qCounts,
+    'pTotal': pTotal,
+    'qTotal': qTotal,
+    'entropyP': hp,
+    'entropyQ': hq,
+    'entropyMixture': hm,
+    'unit': 'bits',
+    'smoothing': 'none'
+  };
+}
+
 /// Surprisal and perplexity for caller-supplied conditional probabilities.
 Map<String, Object?> surprisalPerplexity(List<num> probabilities) {
   if (probabilities.any((p) => !p.isFinite || p < 0 || p > 1)) {

@@ -87,6 +87,37 @@ def mutual_information(counts: list[list[int]]) -> dict:
     }
 
 
+def jensen_shannon_divergence(p_counts: list[int], q_counts: list[int]) -> dict:
+    """Jensen-Shannon divergence of two empirical distributions, in bits."""
+    report = conditional_entropy([p_counts, q_counts])
+    p_total, q_total = report['rowTotals']
+    hp = hq = hm = value = None
+    if p_total and q_total:
+        p = [n / p_total for n in p_counts]
+        q = [n / q_total for n in q_counts]
+
+        def entropy(values):
+            return -sum(x * math.log2(x) for x in values if x)
+
+        hp, hq = entropy(p), entropy(q)
+        hm = entropy([(a + b) / 2 for a, b in zip(p, q, strict=True)])
+        value = hm - (hp + hq) / 2
+    return {
+        'kind': 'observed' if value is not None else 'unavailable',
+        'reason': None if value is not None else 'Both samples require positive evidence',
+        'value': value,
+        'pCounts': p_counts,
+        'qCounts': q_counts,
+        'pTotal': p_total,
+        'qTotal': q_total,
+        'entropyP': hp,
+        'entropyQ': hq,
+        'entropyMixture': hm,
+        'unit': 'bits',
+        'smoothing': 'none',
+    }
+
+
 def surprisal_perplexity(probabilities: list[float]) -> dict:
     """Score supplied conditional probabilities; model and tokenization are caller-defined."""
     if not isinstance(probabilities, list) or any(

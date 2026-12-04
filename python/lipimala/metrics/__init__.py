@@ -32,6 +32,7 @@ from .ngrams import (
 )
 from .pmi import (
     conditional_entropy,
+    jensen_shannon_divergence,
     mutual_information,
     pointwise_mutual_information,
     smoothed_distribution,
@@ -61,6 +62,7 @@ __all__ = [
     'herdan_c',
     'honore_r',
     'jaccard_similarity',
+    'jensen_shannon_divergence',
     'length_dispersion',
     'likelihood_ratio_g2',
     'maas_a_squared',

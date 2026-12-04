@@ -89,6 +89,40 @@ export function mutualInformation(counts) {
 }
 export const mutual_information = mutualInformation;
 
+export function jensenShannonDivergence(pCounts, qCounts) {
+    const report = conditionalEntropy([pCounts, qCounts]);
+    const [pTotal, qTotal] = report.rowTotals;
+    let hp = null,
+        hq = null,
+        hm = null,
+        value = null;
+    if (pTotal && qTotal) {
+        const p = pCounts.map((n) => n / pTotal),
+            q = qCounts.map((n) => n / qTotal);
+        const entropy = (values) =>
+            values.reduce((sum, x) => (x ? sum - x * Math.log2(x) : sum), 0);
+        hp = entropy(p);
+        hq = entropy(q);
+        hm = entropy(p.map((x, i) => (x + q[i]) / 2));
+        value = hm - (hp + hq) / 2;
+    }
+    return {
+        kind: value === null ? 'unavailable' : 'observed',
+        reason: value === null ? 'Both samples require positive evidence' : null,
+        value,
+        pCounts,
+        qCounts,
+        pTotal,
+        qTotal,
+        entropyP: hp,
+        entropyQ: hq,
+        entropyMixture: hm,
+        unit: 'bits',
+        smoothing: 'none',
+    };
+}
+export const jensen_shannon_divergence = jensenShannonDivergence;
+
 export function surprisalPerplexity(probabilities) {
     if (
         !Array.isArray(probabilities) ||
