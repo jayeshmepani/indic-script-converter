@@ -572,3 +572,73 @@ Map<String, Object?> pairedRankBiserial(List<int> differences) {
     'tiedGroups': ties
   };
 }
+
+/// Cliff's delta for two independent samples of safe integer observations.
+Map<String, Object?> cliffsDelta(List<int> first, List<int> second) {
+  for (final x in [...first, ...second]) {
+    if (x < -9007199254740991 || x > 9007199254740991) {
+      throw RangeError('Observations must be safe integers');
+    }
+  }
+  final n = first.length;
+  final m = second.length;
+  if (m > 0 && n > 9007199254740991 ~/ m) {
+    throw RangeError('Pair count exceeds safe integer range');
+  }
+  final base = <String, Object?>{
+    'firstCount': n,
+    'secondCount': m,
+    'orientation': 'first compared with second'
+  };
+  if (n == 0 || m == 0) {
+    return {
+      ...base,
+      'kind': 'unavailable',
+      'value': null,
+      'reason': 'An independent sample is empty',
+      'wins': 0,
+      'losses': 0,
+      'ties': 0,
+      'numerator': 0,
+      'denominator': 0
+    };
+  }
+  final sorted = List<int>.of(second)..sort();
+  var wins = 0;
+  var losses = 0;
+  var ties = 0;
+  for (final x in first) {
+    int bound(bool upper) {
+      var low = 0;
+      var high = m;
+      while (low < high) {
+        final mid = low + (high - low) ~/ 2;
+        if (sorted[mid] < x || (upper && sorted[mid] == x)) {
+          low = mid + 1;
+        } else {
+          high = mid;
+        }
+      }
+      return low;
+    }
+
+    final low = bound(false);
+    final high = bound(true);
+    wins += low;
+    ties += high - low;
+    losses += m - high;
+  }
+  final numerator = wins - losses;
+  final denominator = n * m;
+  return {
+    ...base,
+    'kind': 'observed',
+    'value': numerator / denominator,
+    'reason': null,
+    'wins': wins,
+    'losses': losses,
+    'ties': ties,
+    'numerator': numerator,
+    'denominator': denominator
+  };
+}

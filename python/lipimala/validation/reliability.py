@@ -508,3 +508,48 @@ def paired_rank_biserial(differences: list[int]) -> dict:
         'denominator': denominator,
         'tiedGroups': ties,
     }
+
+
+def cliffs_delta(first: list[int], second: list[int]) -> dict:
+    """Independent-sample ordinal dominance for safe integer observations."""
+    from bisect import bisect_left, bisect_right
+
+    if not isinstance(first, list) or not isinstance(second, list):
+        raise TypeError('Expected two lists of integer observations')
+    if any(type(x) is not int or abs(x) > 9007199254740991 for x in first + second):
+        raise ValueError('Observations must be safe integers')
+    n, m = len(first), len(second)
+    if n * m > 9007199254740991:
+        raise ValueError('Pair count exceeds safe integer range')
+    base = {'firstCount': n, 'secondCount': m, 'orientation': 'first compared with second'}
+    if not n or not m:
+        return {
+            **base,
+            'kind': 'unavailable',
+            'value': None,
+            'reason': 'An independent sample is empty',
+            'wins': 0,
+            'losses': 0,
+            'ties': 0,
+            'numerator': 0,
+            'denominator': 0,
+        }
+    ordered = sorted(second)
+    wins = losses = ties = 0
+    for x in first:
+        low, high = bisect_left(ordered, x), bisect_right(ordered, x)
+        wins += low
+        ties += high - low
+        losses += m - high
+    numerator = wins - losses
+    return {
+        **base,
+        'kind': 'observed',
+        'value': numerator / (n * m),
+        'reason': None,
+        'wins': wins,
+        'losses': losses,
+        'ties': ties,
+        'numerator': numerator,
+        'denominator': n * m,
+    }

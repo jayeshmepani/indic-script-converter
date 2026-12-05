@@ -517,3 +517,67 @@ export function pairedRankBiserial(differences) {
     };
 }
 export const paired_rank_biserial = pairedRankBiserial;
+
+/** Cliff's delta for two independent samples of safe integer observations. */
+export function cliffsDelta(first, second) {
+    if (!Array.isArray(first) || !Array.isArray(second)) {
+        throw new TypeError('Expected two arrays of integer observations');
+    }
+    if ([...first, ...second].some((x) => !Number.isSafeInteger(x))) {
+        throw new RangeError('Observations must be safe integers');
+    }
+    const n = first.length,
+        m = second.length;
+    if (m && n > Math.floor(Number.MAX_SAFE_INTEGER / m)) {
+        throw new RangeError('Pair count exceeds safe integer range');
+    }
+    const base = { firstCount: n, secondCount: m, orientation: 'first compared with second' };
+    if (!n || !m) {
+        return {
+            ...base,
+            kind: 'unavailable',
+            value: null,
+            reason: 'An independent sample is empty',
+            wins: 0,
+            losses: 0,
+            ties: 0,
+            numerator: 0,
+            denominator: 0,
+        };
+    }
+    const sorted = [...second].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    let wins = 0,
+        losses = 0,
+        ties = 0;
+    for (const x of first) {
+        const bound = (upper) => {
+            let low = 0,
+                high = m;
+            while (low < high) {
+                const mid = low + Math.floor((high - low) / 2);
+                if (sorted[mid] < x || (upper && sorted[mid] === x)) low = mid + 1;
+                else high = mid;
+            }
+            return low;
+        };
+        const low = bound(false),
+            high = bound(true);
+        wins += low;
+        ties += high - low;
+        losses += m - high;
+    }
+    const numerator = wins - losses,
+        denominator = n * m;
+    return {
+        ...base,
+        kind: 'observed',
+        value: numerator / denominator,
+        reason: null,
+        wins,
+        losses,
+        ties,
+        numerator,
+        denominator,
+    };
+}
+export const cliffs_delta = cliffsDelta;

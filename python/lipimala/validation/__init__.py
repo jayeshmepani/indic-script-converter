@@ -13,6 +13,7 @@ from .multiple_testing import adjust_p_values, exact_paired_sign_flip
 from .normalization import reference_min_max, reference_percentile_clip, reference_z_score
 from .reliability import (
     bland_altman,
+    cliffs_delta,
     cohen_kappa,
     fleiss_kappa,
     kendall_exact_decimals,
@@ -34,6 +35,7 @@ __all__ = [
     'boundary_metrics',
     'brier_score',
     'candidate_decision',
+    'cliffs_delta',
     'cohen_kappa',
     'exact_paired_sign_flip',
     'exact_pattern_match',
