@@ -341,3 +341,64 @@ Map<String, Object?> inspectMovingAverageTtr(
     'movingAverageTtr': total / windowCount,
   };
 }
+
+/// Validate a caller-supplied visible monotonic scalar-interval partition.
+Map<String, Object?> validateScalarSpanPartition(
+    String source, String target, List<List<int>> spans) {
+  for (final span in spans) {
+    if (span.length != 4) {
+      throw ArgumentError('Each span must contain four offsets');
+    }
+    if (span.any((x) => x < 0 || x > 9007199254740991)) {
+      throw RangeError('Offsets must be nonnegative safe integers');
+    }
+  }
+  final s = inspectUnicodeScalars(source)['scalarCount'] as int?;
+  final t = inspectUnicodeScalars(target)['scalarCount'] as int?;
+  final base = <String, Object?>{
+    'source': source,
+    'target': target,
+    'sourceScalarCount': s,
+    'targetScalarCount': t,
+    'spanCount': spans.length,
+    'coordinateUnit': 'Unicode scalar',
+    'interval': 'half-open'
+  };
+  if (s == null || t == null) {
+    return {
+      ...base,
+      'kind': 'unavailable',
+      'valid': null,
+      'issue': {'code': 'invalid-scalar-input', 'index': null}
+    };
+  }
+  var sourcePos = 0;
+  var targetPos = 0;
+  Map<String, Object?>? issue;
+  for (var i = 0; i < spans.length; i++) {
+    final span = spans[i];
+    final ss = span[0];
+    final se = span[1];
+    final ts = span[2];
+    final te = span[3];
+    final code = ss != sourcePos || ts != targetPos
+        ? 'noncontiguous'
+        : se < ss || te < ts
+            ? 'reversed'
+            : se > s || te > t
+                ? 'out-of-bounds'
+                : ss == se && ts == te
+                    ? 'empty-span'
+                    : null;
+    if (code != null) {
+      issue = {'code': code, 'index': i};
+      break;
+    }
+    sourcePos = se;
+    targetPos = te;
+  }
+  if (issue == null && (sourcePos != s || targetPos != t)) {
+    issue = {'code': 'incomplete', 'index': null};
+  }
+  return {...base, 'kind': 'observed', 'valid': issue == null, 'issue': issue};
+}

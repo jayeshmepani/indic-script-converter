@@ -313,4 +313,64 @@ __all__ = [
     'inspect_scalar_frequencies',
     'inspect_token_statistics',
     'inspect_unicode_scalars',
+    'validateScalarSpanPartition',
+    'validate_scalar_span_partition',
 ]
+
+
+def validate_scalar_span_partition(source: str, target: str, spans: list[list[int]]) -> dict:
+    """Validate a caller-supplied visible monotonic partition in scalar coordinates.
+
+    Each span is [source start, source end, target start, target end]. A span
+    may be empty on either side, but not both. This validates structural
+    coverage only; it does not infer correspondence or recover a conversion.
+    """
+    if not isinstance(spans, list):
+        raise TypeError('Expected a list of four-offset spans')
+    for span in spans:
+        if not isinstance(span, list) or len(span) != 4:
+            raise ValueError('Each span must contain four offsets')
+        if any(type(x) is not int or x < 0 or x > 9007199254740991 for x in span):
+            raise ValueError('Offsets must be nonnegative safe integers')
+    s = inspect_unicode_scalars(source)['scalarCount']
+    t = inspect_unicode_scalars(target)['scalarCount']
+    base = {
+        'source': source,
+        'target': target,
+        'sourceScalarCount': s,
+        'targetScalarCount': t,
+        'spanCount': len(spans),
+        'coordinateUnit': 'Unicode scalar',
+        'interval': 'half-open',
+    }
+    if s is None or t is None:
+        return {
+            **base,
+            'kind': 'unavailable',
+            'valid': None,
+            'issue': {'code': 'invalid-scalar-input', 'index': None},
+        }
+    source_pos = target_pos = 0
+    issue = None
+    for i, (ss, se, ts, te) in enumerate(spans):
+        code = (
+            'noncontiguous'
+            if ss != source_pos or ts != target_pos
+            else 'reversed'
+            if se < ss or te < ts
+            else 'out-of-bounds'
+            if se > s or te > t
+            else 'empty-span'
+            if ss == se and ts == te
+            else None
+        )
+        if code is not None:
+            issue = {'code': code, 'index': i}
+            break
+        source_pos, target_pos = se, te
+    if issue is None and (source_pos != s or target_pos != t):
+        issue = {'code': 'incomplete', 'index': None}
+    return {**base, 'kind': 'observed', 'valid': issue is None, 'issue': issue}
+
+
+validateScalarSpanPartition = validate_scalar_span_partition

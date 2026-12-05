@@ -274,3 +274,62 @@ export function inspectMovingAverageTtr(tokens, windowSize) {
 }
 
 export const inspect_moving_average_ttr = inspectMovingAverageTtr;
+
+/** Validate a caller-supplied visible monotonic scalar-interval partition. */
+export function validateScalarSpanPartition(source, target, spans) {
+    if (!Array.isArray(spans)) throw new TypeError('Expected an array of four-offset spans');
+    for (const span of Array.from(spans)) {
+        if (!Array.isArray(span) || span.length !== 4) {
+            throw new RangeError('Each span must contain four offsets');
+        }
+        if (Array.from(span).some((x) => !Number.isSafeInteger(x) || x < 0)) {
+            throw new RangeError('Offsets must be nonnegative safe integers');
+        }
+    }
+    const s = inspectUnicodeScalars(source).scalarCount,
+        t = inspectUnicodeScalars(target).scalarCount;
+    const base = {
+        source,
+        target,
+        sourceScalarCount: s,
+        targetScalarCount: t,
+        spanCount: spans.length,
+        coordinateUnit: 'Unicode scalar',
+        interval: 'half-open',
+    };
+    if (s === null || t === null) {
+        return {
+            ...base,
+            kind: 'unavailable',
+            valid: null,
+            issue: { code: 'invalid-scalar-input', index: null },
+        };
+    }
+    let sourcePos = 0,
+        targetPos = 0,
+        issue = null;
+    for (let i = 0; i < spans.length; i++) {
+        const [ss, se, ts, te] = spans[i];
+        const code =
+            ss !== sourcePos || ts !== targetPos
+                ? 'noncontiguous'
+                : se < ss || te < ts
+                  ? 'reversed'
+                  : se > s || te > t
+                    ? 'out-of-bounds'
+                    : ss === se && ts === te
+                      ? 'empty-span'
+                      : null;
+        if (code !== null) {
+            issue = { code, index: i };
+            break;
+        }
+        sourcePos = se;
+        targetPos = te;
+    }
+    if (issue === null && (sourcePos !== s || targetPos !== t)) {
+        issue = { code: 'incomplete', index: null };
+    }
+    return { ...base, kind: 'observed', valid: issue === null, issue };
+}
+export const validate_scalar_span_partition = validateScalarSpanPartition;
