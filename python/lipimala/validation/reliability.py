@@ -447,3 +447,64 @@ def spearman_exact_decimals(x, y):
 def kendall_exact_decimals(x, y):
     """Compute Kendall tau-b from plain decimal strings with exact input ordering."""
     return kendall_exact_integers(_decimal_integer_strings(x), _decimal_integer_strings(y))
+
+
+def paired_rank_biserial(differences: list[int]) -> dict:
+    """Matched-pairs rank-biserial effect on safe integer differences.
+
+    Remove zero differences, assign midranks to tied absolute magnitudes, and
+    return (positive rank sum - negative rank sum) / total rank sum.
+    """
+    if not isinstance(differences, list):
+        raise TypeError('Expected a list of integer differences')
+    if any(type(x) is not int or abs(x) > 9007199254740991 for x in differences):
+        raise ValueError('Differences must be safe integers')
+    values = sorted((x for x in differences if x != 0), key=abs)
+    n = len(values)
+    if n > 94906265:
+        raise ValueError('Doubled rank sum exceeds safe integer range')
+    base = {
+        'pairCount': len(differences),
+        'nonzeroCount': n,
+        'zeroCount': len(differences) - n,
+        'tiePolicy': 'absolute-value midranks',
+        'zeroPolicy': 'exclude',
+    }
+    if not n:
+        return {
+            **base,
+            'kind': 'unavailable',
+            'value': None,
+            'reason': 'No nonzero differences',
+            'positiveRankSumTimesTwo': 0,
+            'negativeRankSumTimesTwo': 0,
+            'numerator': 0,
+            'denominator': 0,
+            'tiedGroups': 0,
+        }
+    pos = neg = ties = 0
+    i = 0
+    while i < n:
+        j = i + 1
+        while j < n and abs(values[j]) == abs(values[i]):
+            j += 1
+        rank2 = i + 1 + j
+        ties += j - i > 1
+        for value in values[i:j]:
+            if value > 0:
+                pos += rank2
+            else:
+                neg += rank2
+        i = j
+    denominator = pos + neg
+    return {
+        **base,
+        'kind': 'observed',
+        'value': (pos - neg) / denominator,
+        'reason': None,
+        'positiveRankSumTimesTwo': pos,
+        'negativeRankSumTimesTwo': neg,
+        'numerator': pos - neg,
+        'denominator': denominator,
+        'tiedGroups': ties,
+    }

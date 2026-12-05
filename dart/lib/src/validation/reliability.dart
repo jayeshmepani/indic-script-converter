@@ -504,3 +504,71 @@ Map<String, Object?> spearmanExactDecimals(List<String?> x, List<String?> y) =>
 /// Compute Kendall tau-b for plain decimal strings with exact input ordering.
 Map<String, Object?> kendallExactDecimals(List<String?> x, List<String?> y) =>
     kendallExactIntegers(_decimalIntegerStrings(x), _decimalIntegerStrings(y));
+
+/// Matched-pairs rank-biserial effect for safe integer differences.
+Map<String, Object?> pairedRankBiserial(List<int> differences) {
+  for (final x in differences) {
+    if (x < -9007199254740991 || x > 9007199254740991) {
+      throw RangeError('Differences must be safe integers');
+    }
+  }
+  final values = differences.where((x) => x != 0).toList()
+    ..sort((a, b) => a.abs().compareTo(b.abs()));
+  final n = values.length;
+  if (n > 94906265) {
+    throw RangeError('Doubled rank sum exceeds safe integer range');
+  }
+  final base = <String, Object?>{
+    'pairCount': differences.length,
+    'nonzeroCount': n,
+    'zeroCount': differences.length - n,
+    'tiePolicy': 'absolute-value midranks',
+    'zeroPolicy': 'exclude'
+  };
+  if (n == 0) {
+    return {
+      ...base,
+      'kind': 'unavailable',
+      'value': null,
+      'reason': 'No nonzero differences',
+      'positiveRankSumTimesTwo': 0,
+      'negativeRankSumTimesTwo': 0,
+      'numerator': 0,
+      'denominator': 0,
+      'tiedGroups': 0
+    };
+  }
+  var pos = 0;
+  var neg = 0;
+  var ties = 0;
+  var i = 0;
+  while (i < n) {
+    var j = i + 1;
+    while (j < n && values[j].abs() == values[i].abs()) {
+      j++;
+    }
+    final rank2 = i + 1 + j;
+    if (j - i > 1) ties++;
+    for (var k = i; k < j; k++) {
+      if (values[k] > 0) {
+        pos += rank2;
+      } else {
+        neg += rank2;
+      }
+    }
+    i = j;
+  }
+  final numerator = pos - neg;
+  final denominator = pos + neg;
+  return {
+    ...base,
+    'kind': 'observed',
+    'value': numerator / denominator,
+    'reason': null,
+    'positiveRankSumTimesTwo': pos,
+    'negativeRankSumTimesTwo': neg,
+    'numerator': numerator,
+    'denominator': denominator,
+    'tiedGroups': ties
+  };
+}

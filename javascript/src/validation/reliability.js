@@ -456,3 +456,64 @@ export function spearmanExactDecimals(x, y) {
 export function kendallExactDecimals(x, y) {
     return kendallExactIntegers(decimalIntegerStrings(x), decimalIntegerStrings(y));
 }
+
+/** Matched-pairs rank-biserial effect for safe integer differences. */
+export function pairedRankBiserial(differences) {
+    if (!Array.isArray(differences)) {
+        throw new TypeError('Expected an array of integer differences');
+    }
+    if (Array.from(differences).some((x) => !Number.isSafeInteger(x))) {
+        throw new RangeError('Differences must be safe integers');
+    }
+    const values = differences.filter((x) => x !== 0).sort((a, b) => Math.abs(a) - Math.abs(b));
+    const n = values.length;
+    if (n > 94906265) throw new RangeError('Doubled rank sum exceeds safe integer range');
+    const base = {
+        pairCount: differences.length,
+        nonzeroCount: n,
+        zeroCount: differences.length - n,
+        tiePolicy: 'absolute-value midranks',
+        zeroPolicy: 'exclude',
+    };
+    if (!n) {
+        return {
+            ...base,
+            kind: 'unavailable',
+            value: null,
+            reason: 'No nonzero differences',
+            positiveRankSumTimesTwo: 0,
+            negativeRankSumTimesTwo: 0,
+            numerator: 0,
+            denominator: 0,
+            tiedGroups: 0,
+        };
+    }
+    let pos = 0,
+        neg = 0,
+        ties = 0;
+    for (let i = 0; i < n;) {
+        let j = i + 1;
+        while (j < n && Math.abs(values[j]) === Math.abs(values[i])) j++;
+        const rank2 = i + 1 + j;
+        if (j - i > 1) ties++;
+        for (let k = i; k < j; k++) {
+            if (values[k] > 0) pos += rank2;
+            else neg += rank2;
+        }
+        i = j;
+    }
+    const denominator = pos + neg,
+        numerator = pos - neg;
+    return {
+        ...base,
+        kind: 'observed',
+        value: numerator / denominator,
+        reason: null,
+        positiveRankSumTimesTwo: pos,
+        negativeRankSumTimesTwo: neg,
+        numerator,
+        denominator,
+        tiedGroups: ties,
+    };
+}
+export const paired_rank_biserial = pairedRankBiserial;
