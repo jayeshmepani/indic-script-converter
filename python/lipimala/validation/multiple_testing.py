@@ -43,12 +43,19 @@ def adjust_p_values(values: list[float], method: str) -> dict:
     }
 
 
-def exact_paired_sign_flip(differences: list[int]) -> dict:
-    """Enumerate two-sided sign flips of up to 20 integer paired differences.
+def exact_paired_sign_flip(differences: list[int], alternative: str = 'two-sided') -> dict:
+    """Enumerate directional or two-sided sign flips of integer paired differences.
 
     Statistical validity requires an appropriate paired randomization design or
     joint sign-exchangeability under the null; this function cannot verify it.
     """
+    if alternative not in ('two-sided', 'greater', 'less'):
+        raise ValueError('Unknown alternative')
+    label = {
+        'two-sided': 'two-sided absolute sum',
+        'greater': 'greater signed sum',
+        'less': 'less signed sum',
+    }[alternative]
     if not isinstance(differences, list):
         raise TypeError('Expected a list of integer paired differences')
     if len(differences) > 20:
@@ -67,7 +74,7 @@ def exact_paired_sign_flip(differences: list[int]) -> dict:
             'observedSum': None,
             'extremeCount': 0,
             'assignmentCount': 0,
-            'alternative': 'two-sided absolute sum',
+            'alternative': label,
             'method': 'exact sign flips',
         }
     observed = sum(differences)
@@ -75,7 +82,13 @@ def exact_paired_sign_flip(differences: list[int]) -> dict:
     extreme = 0
     for mask in range(assignments):
         total = sum(d if (mask >> i) & 1 else -d for i, d in enumerate(differences))
-        extreme += abs(total) >= abs(observed)
+        extreme += (
+            abs(total) >= abs(observed)
+            if alternative == 'two-sided'
+            else total >= observed
+            if alternative == 'greater'
+            else total <= observed
+        )
     return {
         'kind': 'observed',
         'value': extreme / assignments,
@@ -84,6 +97,6 @@ def exact_paired_sign_flip(differences: list[int]) -> dict:
         'observedSum': observed,
         'extremeCount': extreme,
         'assignmentCount': assignments,
-        'alternative': 'two-sided absolute sum',
+        'alternative': label,
         'method': 'exact sign flips',
     }

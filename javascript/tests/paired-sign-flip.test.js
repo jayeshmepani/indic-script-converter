@@ -24,3 +24,23 @@ test('exact paired sign flips use shared cases', () => {
         assert.throws(() => exactPairedSignFlip(bad));
     }
 });
+
+test('directional exact sign flips use shared cases', () => {
+    const cases = JSON.parse(
+        readFileSync(new URL('./paired-sign-flip-alternatives.json', import.meta.url), 'utf8'),
+    );
+    for (const c of cases) {
+        const r = exactPairedSignFlip(c.differences, c.inputAlternative);
+        for (const key of [
+            'kind',
+            'alternative',
+            'observedSum',
+            'extremeCount',
+            'assignmentCount',
+            'value',
+        ]) {
+            assert.equal(r[key], c[key]);
+        }
+    }
+    for (const bad of ['invalid', '', null]) assert.throws(() => exactPairedSignFlip([], bad));
+});

@@ -46,7 +46,16 @@ Map<String, Object?> adjustPValues(List<num> values, String method) {
 }
 
 /// Exact two-sided sign-flip test for up to 20 integer paired differences.
-Map<String, Object?> exactPairedSignFlip(List<int> differences) {
+Map<String, Object?> exactPairedSignFlip(List<int> differences,
+    [String alternative = 'two-sided']) {
+  if (!['two-sided', 'greater', 'less'].contains(alternative)) {
+    throw ArgumentError('Unknown alternative');
+  }
+  final label = alternative == 'two-sided'
+      ? 'two-sided absolute sum'
+      : alternative == 'greater'
+          ? 'greater signed sum'
+          : 'less signed sum';
   if (differences.length > 20) {
     throw RangeError('At most 20 paired differences are supported');
   }
@@ -64,7 +73,7 @@ Map<String, Object?> exactPairedSignFlip(List<int> differences) {
   final n = differences.length;
   final base = <String, Object?>{
     'pairCount': n,
-    'alternative': 'two-sided absolute sum',
+    'alternative': label,
     'method': 'exact sign flips'
   };
   if (n == 0) {
@@ -86,7 +95,13 @@ Map<String, Object?> exactPairedSignFlip(List<int> differences) {
     for (var i = 0; i < n; i++) {
       total += ((mask >> i) & 1) == 1 ? differences[i] : -differences[i];
     }
-    if (total.abs() >= observed.abs()) extreme++;
+    if (alternative == 'two-sided'
+        ? total.abs() >= observed.abs()
+        : alternative == 'greater'
+            ? total >= observed
+            : total <= observed) {
+      extreme++;
+    }
   }
   return {
     ...base,

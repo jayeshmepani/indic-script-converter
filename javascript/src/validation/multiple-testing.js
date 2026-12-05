@@ -41,7 +41,16 @@ export function adjustPValues(values, method) {
 export const adjust_p_values = adjustPValues;
 
 /** Exact two-sided sign-flip test for integer paired differences; maximum 20 pairs. */
-export function exactPairedSignFlip(differences) {
+export function exactPairedSignFlip(differences, alternative = 'two-sided') {
+    if (!['two-sided', 'greater', 'less'].includes(alternative)) {
+        throw new RangeError('Unknown alternative');
+    }
+    const label =
+        alternative === 'two-sided'
+            ? 'two-sided absolute sum'
+            : alternative === 'greater'
+              ? 'greater signed sum'
+              : 'less signed sum';
     if (!Array.isArray(differences)) {
         throw new TypeError('Expected an array of integer paired differences');
     }
@@ -61,7 +70,7 @@ export function exactPairedSignFlip(differences) {
     const n = differences.length;
     const base = {
         pairCount: n,
-        alternative: 'two-sided absolute sum',
+        alternative: label,
         method: 'exact sign flips',
     };
     if (!n) {
@@ -81,7 +90,15 @@ export function exactPairedSignFlip(differences) {
     for (let mask = 0; mask < assignmentCount; mask++) {
         let total = 0;
         for (let i = 0; i < n; i++) total += (mask >> i) & 1 ? differences[i] : -differences[i];
-        if (Math.abs(total) >= Math.abs(observedSum)) extremeCount++;
+        if (
+            alternative === 'two-sided'
+                ? Math.abs(total) >= Math.abs(observedSum)
+                : alternative === 'greater'
+                  ? total >= observedSum
+                  : total <= observedSum
+        ) {
+            extremeCount++;
+        }
     }
     return {
         ...base,
