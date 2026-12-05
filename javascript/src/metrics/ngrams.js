@@ -393,3 +393,50 @@ export function chrf(candidate, reference, maxOrder = 6, beta = 2) {
         meanRecall: r,
     };
 }
+
+/** Mean unsmoothed leave-one-out segment BLEU on supplied token sequences. */
+export function selfBleu(segments, maxOrder = 4) {
+    corpusBleu([], [], maxOrder);
+    if (
+        !Array.isArray(segments) ||
+        Array.from(segments).some(
+            (s) => !Array.isArray(s) || Array.from(s).some((x) => typeof x !== 'string'),
+        )
+    ) {
+        throw new TypeError('Expected an array of token arrays');
+    }
+    const base = {
+        maxOrder,
+        unit: 'caller-supplied string',
+        smoothing: 'none',
+        segmentCount: segments.length,
+        referencePolicy: 'leave-one-out',
+    };
+    if (segments.length < 2) {
+        return {
+            ...base,
+            kind: 'unavailable',
+            value: null,
+            reason: 'At least two segments required',
+            scores: [],
+            evaluatedCount: 0,
+        };
+    }
+    const scores = segments.map((s, i) =>
+        corpusBleu([s], [[...segments.slice(0, i), ...segments.slice(i + 1)]], maxOrder),
+    );
+    const evaluatedCount = scores.filter((x) => x.kind === 'observed').length;
+    const value =
+        evaluatedCount === scores.length
+            ? scores.reduce((sum, x) => sum + x.value, 0) / scores.length
+            : null;
+    return {
+        ...base,
+        kind: value === null ? 'unavailable' : 'observed',
+        value,
+        reason: value === null ? 'At least one segment score is unavailable' : null,
+        scores,
+        evaluatedCount,
+    };
+}
+export const self_bleu = selfBleu;

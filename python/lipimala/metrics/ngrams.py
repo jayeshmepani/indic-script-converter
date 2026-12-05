@@ -363,3 +363,43 @@ def chrf(candidate: list[str], reference: list[str], max_order: int = 6, beta: f
         'meanPrecision': p,
         'meanRecall': r,
     }
+
+
+def self_bleu(segments: list[list[str]], max_order: int = 4) -> dict:
+    """Mean unsmoothed leave-one-out segment BLEU over supplied token sequences."""
+    corpus_bleu([], [], max_order)
+    if not isinstance(segments, list):
+        raise TypeError('Expected a list of token lists')
+    for segment in segments:
+        if not isinstance(segment, list) or any(not isinstance(x, str) for x in segment):
+            raise TypeError('Expected a list of token lists')
+    base = {
+        'maxOrder': max_order,
+        'unit': 'caller-supplied string',
+        'smoothing': 'none',
+        'segmentCount': len(segments),
+        'referencePolicy': 'leave-one-out',
+    }
+    if len(segments) < 2:
+        return {
+            **base,
+            'kind': 'unavailable',
+            'value': None,
+            'reason': 'At least two segments required',
+            'scores': [],
+            'evaluatedCount': 0,
+        }
+    scores = [
+        corpus_bleu([segment], [segments[:i] + segments[i + 1 :]], max_order)
+        for i, segment in enumerate(segments)
+    ]
+    evaluated = sum(x['kind'] == 'observed' for x in scores)
+    value = sum(x['value'] for x in scores) / len(scores) if evaluated == len(scores) else None
+    return {
+        **base,
+        'kind': 'observed' if value is not None else 'unavailable',
+        'value': value,
+        'reason': None if value is not None else 'At least one segment score is unavailable',
+        'scores': scores,
+        'evaluatedCount': evaluated,
+    }

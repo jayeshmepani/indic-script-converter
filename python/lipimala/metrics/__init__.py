@@ -37,6 +37,7 @@ from .ngrams import (
     rouge_n_jackknife_recall,
     rouge_n_pooled_recall,
     rouge_n_scores,
+    self_bleu,
 )
 from .pmi import (
     conditional_entropy,
@@ -88,6 +89,7 @@ __all__ = [
     'rouge_n_jackknife_recall',
     'rouge_n_pooled_recall',
     'rouge_n_scores',
+    'self_bleu',
     'smoothed_distribution',
     'surprisal_perplexity',
     'transition_entropy',

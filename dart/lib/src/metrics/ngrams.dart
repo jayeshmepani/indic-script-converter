@@ -441,3 +441,49 @@ Map<String, Object?> chrf(List<String> candidate, List<String> reference,
     'meanRecall': r
   };
 }
+
+/// Mean unsmoothed leave-one-out segment BLEU on supplied token sequences.
+Map<String, Object?> selfBleu(List<List<String>> segments, [int maxOrder = 4]) {
+  corpusBleu([], [], maxOrder);
+  final base = <String, Object?>{
+    'maxOrder': maxOrder,
+    'unit': 'caller-supplied string',
+    'smoothing': 'none',
+    'segmentCount': segments.length,
+    'referencePolicy': 'leave-one-out'
+  };
+  if (segments.length < 2) {
+    return {
+      ...base,
+      'kind': 'unavailable',
+      'value': null,
+      'reason': 'At least two segments required',
+      'scores': <Map<String, Object?>>[],
+      'evaluatedCount': 0
+    };
+  }
+  final scores = <Map<String, Object?>>[];
+  var evaluated = 0;
+  var sum = 0.0;
+  for (var i = 0; i < segments.length; i++) {
+    final refs = <List<String>>[
+      ...segments.sublist(0, i),
+      ...segments.sublist(i + 1)
+    ];
+    final score = corpusBleu([segments[i]], [refs], maxOrder);
+    scores.add(score);
+    if (score['kind'] == 'observed') {
+      evaluated++;
+      sum += score['value']! as double;
+    }
+  }
+  final complete = evaluated == segments.length;
+  return {
+    ...base,
+    'kind': complete ? 'observed' : 'unavailable',
+    'value': complete ? sum / segments.length : null,
+    'reason': complete ? null : 'At least one segment score is unavailable',
+    'scores': scores,
+    'evaluatedCount': evaluated
+  };
+}
