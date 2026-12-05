@@ -333,3 +333,52 @@ export function validateScalarSpanPartition(source, target, spans) {
     return { ...base, kind: 'observed', valid: issue === null, issue };
 }
 export const validate_scalar_span_partition = validateScalarSpanPartition;
+
+/** Conservatively project a nonempty scalar interval through supplied groups. */
+export function projectScalarSpan(source, target, spans, start, end, direction = 'forward') {
+    if (!['forward', 'reverse'].includes(direction)) {
+        throw new RangeError('Unknown projection direction');
+    }
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end <= start) {
+        throw new RangeError('Expected a nonempty nonnegative safe-integer interval');
+    }
+    const partition = validateScalarSpanPartition(source, target, spans);
+    const base = {
+        direction,
+        inputInterval: [start, end],
+        coordinateUnit: 'Unicode scalar',
+        interval: 'half-open',
+        boundaryPolicy: 'exclude boundary insertions',
+    };
+    if (partition.kind !== 'observed' || !partition.valid) {
+        return {
+            ...base,
+            kind: 'unavailable',
+            reason: 'Partition is unavailable or invalid',
+            issue: partition.issue,
+            outputInterval: null,
+            spanIndices: null,
+        };
+    }
+    const count =
+        direction === 'forward' ? partition.sourceScalarCount : partition.targetScalarCount;
+    if (end > count) throw new RangeError('Interval exceeds input scalar count');
+    const groups =
+        direction === 'forward' ? spans : spans.map(([ss, se, ts, te]) => [ts, te, ss, se]);
+    const selected = [];
+    groups.forEach(([a, b], i) => {
+        if (a < end && b > start && a < b) selected.push(i);
+    });
+    const first = selected[0],
+        last = selected[selected.length - 1];
+    const partial = start > groups[first][0] || end < groups[last][1];
+    return {
+        ...base,
+        kind: partial ? 'uncertain' : 'observed',
+        reason: partial ? 'Input interval cuts through a supplied span' : null,
+        issue: null,
+        outputInterval: [groups[first][2], groups[last][3]],
+        spanIndices: Array.from({ length: last - first + 1 }, (_, i) => first + i),
+    };
+}
+export const project_scalar_span = projectScalarSpan;

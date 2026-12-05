@@ -402,3 +402,58 @@ Map<String, Object?> validateScalarSpanPartition(
   }
   return {...base, 'kind': 'observed', 'valid': issue == null, 'issue': issue};
 }
+
+/// Conservatively project a nonempty scalar interval through supplied groups.
+Map<String, Object?> projectScalarSpan(
+    String source, String target, List<List<int>> spans, int start, int end,
+    [String direction = 'forward']) {
+  if (!['forward', 'reverse'].contains(direction)) {
+    throw ArgumentError('Unknown projection direction');
+  }
+  if (start < 0 || end <= start || end > 9007199254740991) {
+    throw RangeError('Expected a nonempty nonnegative safe-integer interval');
+  }
+  final partition = validateScalarSpanPartition(source, target, spans);
+  final base = <String, Object?>{
+    'direction': direction,
+    'inputInterval': [start, end],
+    'coordinateUnit': 'Unicode scalar',
+    'interval': 'half-open',
+    'boundaryPolicy': 'exclude boundary insertions'
+  };
+  if (partition['kind'] != 'observed' || partition['valid'] != true) {
+    return {
+      ...base,
+      'kind': 'unavailable',
+      'reason': 'Partition is unavailable or invalid',
+      'issue': partition['issue'],
+      'outputInterval': null,
+      'spanIndices': null
+    };
+  }
+  final count = (direction == 'forward'
+      ? partition['sourceScalarCount']
+      : partition['targetScalarCount'])! as int;
+  if (end > count) throw RangeError('Interval exceeds input scalar count');
+  final groups = direction == 'forward'
+      ? spans
+      : spans.map((x) => <int>[x[2], x[3], x[0], x[1]]).toList();
+  final selected = <int>[];
+  for (var i = 0; i < groups.length; i++) {
+    final g = groups[i];
+    if (g[0] < end && g[1] > start && g[0] < g[1]) {
+      selected.add(i);
+    }
+  }
+  final first = selected.first;
+  final last = selected.last;
+  final partial = start > groups[first][0] || end < groups[last][1];
+  return {
+    ...base,
+    'kind': partial ? 'uncertain' : 'observed',
+    'reason': partial ? 'Input interval cuts through a supplied span' : null,
+    'issue': null,
+    'outputInterval': [groups[first][2], groups[last][3]],
+    'spanIndices': List<int>.generate(last - first + 1, (i) => first + i)
+  };
+}

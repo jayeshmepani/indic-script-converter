@@ -313,6 +313,8 @@ __all__ = [
     'inspect_scalar_frequencies',
     'inspect_token_statistics',
     'inspect_unicode_scalars',
+    'projectScalarSpan',
+    'project_scalar_span',
     'validateScalarSpanPartition',
     'validate_scalar_span_partition',
 ]
@@ -374,3 +376,61 @@ def validate_scalar_span_partition(source: str, target: str, spans: list[list[in
 
 
 validateScalarSpanPartition = validate_scalar_span_partition
+
+
+def project_scalar_span(
+    source: str,
+    target: str,
+    spans: list[list[int]],
+    start: int,
+    end: int,
+    direction: str = 'forward',
+) -> dict:
+    """Project a nonempty scalar interval conservatively through supplied groups."""
+    if direction not in ('forward', 'reverse'):
+        raise ValueError('Unknown projection direction')
+    if (
+        type(start) is not int
+        or type(end) is not int
+        or start < 0
+        or end <= start
+        or end > 9007199254740991
+    ):
+        raise ValueError('Expected a nonempty nonnegative safe-integer interval')
+    partition = validate_scalar_span_partition(source, target, spans)
+    base = {
+        'direction': direction,
+        'inputInterval': [start, end],
+        'coordinateUnit': 'Unicode scalar',
+        'interval': 'half-open',
+        'boundaryPolicy': 'exclude boundary insertions',
+    }
+    if partition['kind'] != 'observed' or not partition['valid']:
+        return {
+            **base,
+            'kind': 'unavailable',
+            'reason': 'Partition is unavailable or invalid',
+            'issue': partition['issue'],
+            'outputInterval': None,
+            'spanIndices': None,
+        }
+    input_count = (
+        partition['sourceScalarCount'] if direction == 'forward' else partition['targetScalarCount']
+    )
+    if end > input_count:
+        raise ValueError('Interval exceeds input scalar count')
+    groups = spans if direction == 'forward' else [[ts, te, ss, se] for ss, se, ts, te in spans]
+    selected = [i for i, (a, b, _, _) in enumerate(groups) if a < end and b > start and a < b]
+    first, last = selected[0], selected[-1]
+    partial = start > groups[first][0] or end < groups[last][1]
+    return {
+        **base,
+        'kind': 'uncertain' if partial else 'observed',
+        'reason': 'Input interval cuts through a supplied span' if partial else None,
+        'issue': None,
+        'outputInterval': [groups[first][2], groups[last][3]],
+        'spanIndices': list(range(first, last + 1)),
+    }
+
+
+projectScalarSpan = project_scalar_span
