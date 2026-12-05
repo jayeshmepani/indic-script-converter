@@ -11,6 +11,21 @@ permissions:
   contents: read
 
 jobs:
+  fixture-consistency:
+    name: Analysis Fixture Consistency
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify shared fixture copies
+        run: |
+          python tools/verify_shared_fixtures.py
+          python -m unittest discover -s tools -p 'test_verify_shared_fixtures.py'
+
   dart-tests:
     name: Dart Tests
     runs-on: ubuntu-latest
