@@ -9,7 +9,7 @@ from .accuracy import (
 )
 from .aggregation import aggregate_feature_utilities
 from .decision import candidate_decision
-from .multiple_testing import adjust_p_values
+from .multiple_testing import adjust_p_values, exact_paired_sign_flip
 from .normalization import reference_min_max, reference_percentile_clip, reference_z_score
 from .reliability import (
     bland_altman,
@@ -34,6 +34,7 @@ __all__ = [
     'brier_score',
     'candidate_decision',
     'cohen_kappa',
+    'exact_paired_sign_flip',
     'exact_pattern_match',
     'fleiss_kappa',
     'kendall_exact_decimals',

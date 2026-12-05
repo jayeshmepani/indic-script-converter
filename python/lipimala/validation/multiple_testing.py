@@ -41,3 +41,49 @@ def adjust_p_values(values: list[float], method: str) -> dict:
         'method': method,
         'familySize': n,
     }
+
+
+def exact_paired_sign_flip(differences: list[int]) -> dict:
+    """Enumerate two-sided sign flips of up to 20 integer paired differences.
+
+    Statistical validity requires an appropriate paired randomization design or
+    joint sign-exchangeability under the null; this function cannot verify it.
+    """
+    if not isinstance(differences, list):
+        raise TypeError('Expected a list of integer paired differences')
+    if len(differences) > 20:
+        raise ValueError('At most 20 paired differences are supported')
+    if any(type(d) is not int or abs(d) > 9007199254740991 for d in differences):
+        raise ValueError('Differences must be safe integers')
+    if sum(abs(d) for d in differences) > 9007199254740991:
+        raise ValueError('Sum of absolute differences exceeds safe integer range')
+    n = len(differences)
+    if not n:
+        return {
+            'kind': 'unavailable',
+            'value': None,
+            'reason': 'No paired differences',
+            'pairCount': 0,
+            'observedSum': None,
+            'extremeCount': 0,
+            'assignmentCount': 0,
+            'alternative': 'two-sided absolute sum',
+            'method': 'exact sign flips',
+        }
+    observed = sum(differences)
+    assignments = 1 << n
+    extreme = 0
+    for mask in range(assignments):
+        total = sum(d if (mask >> i) & 1 else -d for i, d in enumerate(differences))
+        extreme += abs(total) >= abs(observed)
+    return {
+        'kind': 'observed',
+        'value': extreme / assignments,
+        'reason': None,
+        'pairCount': n,
+        'observedSum': observed,
+        'extremeCount': extreme,
+        'assignmentCount': assignments,
+        'alternative': 'two-sided absolute sum',
+        'method': 'exact sign flips',
+    }

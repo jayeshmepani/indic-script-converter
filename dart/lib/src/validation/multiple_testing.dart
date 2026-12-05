@@ -44,3 +44,57 @@ Map<String, Object?> adjustPValues(List<num> values, String method) {
     'familySize': n
   };
 }
+
+/// Exact two-sided sign-flip test for up to 20 integer paired differences.
+Map<String, Object?> exactPairedSignFlip(List<int> differences) {
+  if (differences.length > 20) {
+    throw RangeError('At most 20 paired differences are supported');
+  }
+  var magnitude = 0;
+  for (final d in differences) {
+    if (d < -9007199254740991 || d > 9007199254740991) {
+      throw RangeError('Differences must be safe integers');
+    }
+    if (d.abs() > 9007199254740991 - magnitude) {
+      throw RangeError(
+          'Sum of absolute differences exceeds safe integer range');
+    }
+    magnitude += d.abs();
+  }
+  final n = differences.length;
+  final base = <String, Object?>{
+    'pairCount': n,
+    'alternative': 'two-sided absolute sum',
+    'method': 'exact sign flips'
+  };
+  if (n == 0) {
+    return {
+      ...base,
+      'kind': 'unavailable',
+      'value': null,
+      'reason': 'No paired differences',
+      'observedSum': null,
+      'extremeCount': 0,
+      'assignmentCount': 0
+    };
+  }
+  final observed = differences.fold<int>(0, (sum, x) => sum + x);
+  final assignments = 1 << n;
+  var extreme = 0;
+  for (var mask = 0; mask < assignments; mask++) {
+    var total = 0;
+    for (var i = 0; i < n; i++) {
+      total += ((mask >> i) & 1) == 1 ? differences[i] : -differences[i];
+    }
+    if (total.abs() >= observed.abs()) extreme++;
+  }
+  return {
+    ...base,
+    'kind': 'observed',
+    'value': extreme / assignments,
+    'reason': null,
+    'observedSum': observed,
+    'extremeCount': extreme,
+    'assignmentCount': assignments
+  };
+}
