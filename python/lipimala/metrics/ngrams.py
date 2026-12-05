@@ -298,3 +298,68 @@ def corpus_bleu(
         'unit': 'caller-supplied string',
         'smoothing': 'none',
     }
+
+
+def chrf(candidate: list[str], reference: list[str], max_order: int = 6, beta: float = 2.0) -> dict:
+    """Single-reference chrF over caller-supplied character units, without smoothing."""
+    import math
+
+    if type(max_order) is not int or max_order <= 0 or max_order > 9007199254740991:
+        raise ValueError('max_order must be a positive safe integer')
+    if isinstance(beta, bool) or not isinstance(beta, (int, float)):
+        raise ValueError('beta must be a positive finite number')
+    try:
+        beta = float(beta)
+    except OverflowError as exc:
+        raise ValueError('beta must be a positive finite number') from exc
+    if not math.isfinite(beta) or beta <= 0:
+        raise ValueError('beta must be a positive finite number')
+    rouge_n(candidate, reference, 1)  # Validate both supplied unit lists.
+    base = {
+        'maxOrder': max_order,
+        'beta': beta,
+        'unit': 'caller-supplied character unit',
+        'whitespace': 'as supplied',
+        'smoothing': 'none',
+    }
+    if max_order > min(len(candidate), len(reference)):
+        return {
+            **base,
+            'kind': 'unavailable',
+            'value': None,
+            'reason': 'An n-gram order is unavailable',
+            'orders': None,
+            'meanPrecision': None,
+            'meanRecall': None,
+        }
+    orders = []
+    for n in range(1, max_order + 1):
+        score = rouge_n(candidate, reference, n)
+        overlap = score['numerator']
+        ct = score['candidateNgramCount']
+        rt = score['denominator']
+        orders.append(
+            {
+                'n': n,
+                'overlap': overlap,
+                'candidateCount': ct,
+                'referenceCount': rt,
+                'precision': overlap / ct,
+                'recall': overlap / rt,
+            }
+        )
+    p = sum(item['precision'] for item in orders) / max_order
+    r = sum(item['recall'] for item in orders) / max_order
+    inv = 1 / beta if beta > 1 else beta
+    square = inv * inv
+    weight = 1 / (1 + square) if beta > 1 else square / (1 + square)
+    value = p * r / (weight * p + (1 - weight) * r) if p and r else 0.0
+    return {
+        **base,
+        'kind': 'observed',
+        'value': value,
+        'reason': None,
+        'orders': orders,
+        'meanPrecision': p,
+        'meanRecall': r,
+    }

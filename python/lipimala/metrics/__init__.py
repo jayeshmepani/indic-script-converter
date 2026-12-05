@@ -28,6 +28,7 @@ from .maas import maas_a_squared
 from .mtld import mtld
 from .ndcg import ndcg_at_k
 from .ngrams import (
+    chrf,
     corpus_bleu,
     ngram_novelty,
     ngram_statistics,
@@ -52,6 +53,7 @@ from .ranking import precision_at_k
 __all__ = [
     'adjacent_cohesion',
     'burrows_delta',
+    'chrf',
     'comparator_novelty',
     'conditional_entropy',
     'constraint_information',

@@ -376,3 +376,68 @@ Map<String, Object?> corpusBleu(
     'brevityPenalty': bp,
   };
 }
+
+/// Single-reference chrF over caller-supplied character units, without smoothing.
+Map<String, Object?> chrf(List<String> candidate, List<String> reference,
+    [int maxOrder = 6, double beta = 2.0]) {
+  if (maxOrder <= 0 || maxOrder > 9007199254740991) {
+    throw RangeError('maxOrder must be a positive safe integer');
+  }
+  if (!beta.isFinite || beta <= 0) {
+    throw ArgumentError('beta must be a positive finite number');
+  }
+  final base = <String, Object?>{
+    'maxOrder': maxOrder,
+    'beta': beta,
+    'unit': 'caller-supplied character unit',
+    'whitespace': 'as supplied',
+    'smoothing': 'none'
+  };
+  if (maxOrder > math.min(candidate.length, reference.length)) {
+    return {
+      ...base,
+      'kind': 'unavailable',
+      'value': null,
+      'reason': 'An n-gram order is unavailable',
+      'orders': null,
+      'meanPrecision': null,
+      'meanRecall': null
+    };
+  }
+  final orders = <Map<String, Object>>[];
+  var p = 0.0;
+  var r = 0.0;
+  for (var n = 1; n <= maxOrder; n++) {
+    final score = rougeN(candidate, reference, n);
+    final overlap = score['numerator']! as int;
+    final ct = score['candidateNgramCount']! as int;
+    final rt = score['denominator']! as int;
+    final precision = overlap / ct;
+    final recall = overlap / rt;
+    p += precision;
+    r += recall;
+    orders.add({
+      'n': n,
+      'overlap': overlap,
+      'candidateCount': ct,
+      'referenceCount': rt,
+      'precision': precision,
+      'recall': recall
+    });
+  }
+  p /= maxOrder;
+  r /= maxOrder;
+  final inv = beta > 1 ? 1 / beta : beta;
+  final square = inv * inv;
+  final weight = beta > 1 ? 1 / (1 + square) : square / (1 + square);
+  final value = p > 0 && r > 0 ? p * r / (weight * p + (1 - weight) * r) : 0.0;
+  return {
+    ...base,
+    'kind': 'observed',
+    'value': value,
+    'reason': null,
+    'orders': orders,
+    'meanPrecision': p,
+    'meanRecall': r
+  };
+}

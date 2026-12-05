@@ -334,3 +334,62 @@ export function corpusBleu(candidates, references, maxOrder = 4) {
     return { ...base, kind: 'observed', value, reason: null, orders, brevityPenalty };
 }
 export const corpus_bleu = corpusBleu;
+
+/** Single-reference chrF for caller-supplied character units, without smoothing. */
+export function chrf(candidate, reference, maxOrder = 6, beta = 2) {
+    if (!Number.isSafeInteger(maxOrder) || maxOrder <= 0) {
+        throw new RangeError('maxOrder must be a positive safe integer');
+    }
+    if (typeof beta !== 'number' || !Number.isFinite(beta) || beta <= 0) {
+        throw new RangeError('beta must be a positive finite number');
+    }
+    rougeN(candidate, reference, 1);
+    const base = {
+        maxOrder,
+        beta,
+        unit: 'caller-supplied character unit',
+        whitespace: 'as supplied',
+        smoothing: 'none',
+    };
+    if (maxOrder > Math.min(candidate.length, reference.length)) {
+        return {
+            ...base,
+            kind: 'unavailable',
+            value: null,
+            reason: 'An n-gram order is unavailable',
+            orders: null,
+            meanPrecision: null,
+            meanRecall: null,
+        };
+    }
+    const orders = [];
+    for (let n = 1; n <= maxOrder; n++) {
+        const score = rougeN(candidate, reference, n);
+        const overlap = score.numerator,
+            ct = score.candidateNgramCount,
+            rt = score.denominator;
+        orders.push({
+            n,
+            overlap,
+            candidateCount: ct,
+            referenceCount: rt,
+            precision: overlap / ct,
+            recall: overlap / rt,
+        });
+    }
+    const p = orders.reduce((sum, x) => sum + x.precision, 0) / maxOrder;
+    const r = orders.reduce((sum, x) => sum + x.recall, 0) / maxOrder;
+    const inv = beta > 1 ? 1 / beta : beta,
+        square = inv * inv;
+    const weight = beta > 1 ? 1 / (1 + square) : square / (1 + square);
+    const value = p && r ? (p * r) / (weight * p + (1 - weight) * r) : 0;
+    return {
+        ...base,
+        kind: 'observed',
+        value,
+        reason: null,
+        orders,
+        meanPrecision: p,
+        meanRecall: r,
+    };
+}
